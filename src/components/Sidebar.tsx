@@ -82,49 +82,49 @@ export const Sidebar: React.FC<SidebarProps> = ({
         }`}
       >
         {/* App Brand Header */}
-        <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div className="h-14 px-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div
-            className="flex items-center gap-3 cursor-pointer"
+            className="flex items-center gap-2.5 cursor-pointer"
             onClick={() => {
               onSelectView('overview');
               onCloseMobile();
             }}
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-              <DatabaseIcon className="w-5 h-5" />
+            <div className="w-7 h-7 rounded-md bg-blue-600 flex items-center justify-center text-white shadow-xs">
+              <DatabaseIcon className="w-4 h-4" />
             </div>
-            <div>
-              <h1 className="font-bold text-slate-900 dark:text-white text-base leading-tight">
+            <div className="flex items-center gap-1.5">
+              <span className="font-semibold text-slate-900 dark:text-white text-sm tracking-tight">
                 Cơ Sở Dữ Liệu
-              </h1>
-              <p className="text-xs text-blue-600 dark:text-blue-400 font-medium">
-                SQL Playground 2026
-              </p>
+              </span>
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-medium border border-slate-200 dark:border-slate-700">
+                SQL.JS
+              </span>
             </div>
           </div>
         </div>
 
         {/* Course Quick Progress Bar */}
-        <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
-          <div className="flex items-center justify-between text-xs mb-1.5">
+        <div className="px-3.5 py-2.5 bg-slate-50/70 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800">
+          <div className="flex items-center justify-between text-[11px] mb-1">
             <span className="text-slate-500 dark:text-slate-400 font-medium">Tiến độ</span>
-            <span className="font-bold text-blue-600 dark:text-blue-400">
+            <span className="font-mono font-medium text-slate-700 dark:text-slate-300 tabular-nums">
               {completedLessons.length}/{totalLessons} ({percentComplete}%)
             </span>
           </div>
-          <div className="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+          <div className="w-full bg-slate-200 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
             <div
-              className="bg-gradient-to-r from-blue-600 to-indigo-500 h-full rounded-full transition-all duration-500"
+              className="bg-blue-600 dark:bg-blue-500 h-full rounded-full transition-all duration-300"
               style={{ width: `${percentComplete}%` }}
             />
           </div>
         </div>
 
         {/* Scrollable Navigation */}
-        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+        <div className="flex-1 overflow-y-auto px-3 py-3 space-y-5">
           {/* Main Views */}
-          <div className="space-y-1">
-            <p className="px-2 text-[11px] font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+          <div className="space-y-0.5">
+            <p className="px-2 pb-1 text-[10px] font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
               Chức năng
             </p>
             {navItems.map((item) => {
@@ -137,18 +137,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onSelectView(item.id);
                     onCloseMobile();
                   }}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  className={`w-full relative flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium transition-all ${
                     isActive
-                      ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 font-semibold before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-0.5 before:bg-blue-600 before:rounded-r'
+                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200'
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
-                    <Icon className={`w-4 h-4 ${isActive ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
+                    <Icon className={`w-4 h-4 ${isActive ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 dark:text-slate-500'}`} />
                     <span>{item.label}</span>
                   </div>
                   {item.count && (
-                    <span className="text-[11px] text-slate-400 font-normal">
+                    <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 tabular-nums border border-slate-200/60 dark:border-slate-700/60">
                       {item.count}
                     </span>
                   )}
@@ -158,14 +158,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
 
           {/* Chapters & Lessons Tree */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between px-2">
-              <p className="text-[11px] font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+          <div className="space-y-1">
+            <div className="flex items-center justify-between px-2 pb-1">
+              <p className="text-[10px] font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
                 Bài giảng
               </p>
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               {courseChapters.map((ch) => {
                 const isExpanded = !!expandedChapters[ch.id];
                 const isChapterActive = currentChapterId === ch.id && currentView === 'lesson';
@@ -176,13 +176,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   chapterCompletedCount === ch.lessons.length && ch.lessons.length > 0;
 
                 return (
-                  <div key={ch.id} className="rounded-lg overflow-hidden">
+                  <div key={ch.id} className="rounded-md overflow-hidden">
                     <button
                       onClick={() => toggleChapter(ch.id)}
-                      className={`w-full flex items-center justify-between p-2 rounded-lg text-left text-xs font-medium transition-colors ${
+                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-left text-xs font-medium transition-colors ${
                         isChapterActive
                           ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold'
-                          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800/70'
+                          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
                       }`}
                     >
                       <div className="flex items-center gap-2 flex-1 pr-2 truncate">
@@ -198,7 +198,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       {isAllChapterCompleted ? (
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                       ) : (
-                        <span className="text-[10px] text-slate-400 shrink-0">
+                        <span className="font-mono text-[10px] text-slate-400 shrink-0 tabular-nums">
                           {chapterCompletedCount}/{ch.lessons.length}
                         </span>
                       )}
@@ -206,7 +206,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                     {/* Lessons list */}
                     {isExpanded && (
-                      <div className="pl-6 pr-1 py-1 space-y-0.5 border-l-2 border-slate-200 dark:border-slate-800 ml-4 my-1">
+                      <div className="pl-5 pr-1 py-0.5 space-y-0.5 border-l border-slate-200 dark:border-slate-800 ml-3.5 my-0.5">
                         {ch.lessons.map((lesson) => {
                           const isLessonActive =
                             currentView === 'lesson' && currentLessonId === lesson.id;
@@ -219,9 +219,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                 onSelectView('lesson', ch.id, lesson.id);
                                 onCloseMobile();
                               }}
-                              className={`w-full flex items-center justify-between py-1.5 px-2 rounded-md text-xs text-left transition-colors ${
+                              className={`w-full flex items-center justify-between py-1 px-2 rounded text-[11px] text-left transition-colors ${
                                 isLessonActive
-                                  ? 'bg-blue-600 text-white font-medium shadow-sm'
+                                  ? 'bg-blue-600 text-white font-medium shadow-xs'
                                   : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
                               }`}
                             >
@@ -246,9 +246,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Footer info */}
-        <div className="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
-          <span>CSDL 2026</span>
-          <span className="font-mono text-[10px] text-slate-400">v2.0</span>
+        <div className="h-10 px-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between font-mono">
+          <span className="flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            <span>SQLite WASM</span>
+          </span>
+          <span className="text-[10px] text-slate-400">v2.0</span>
         </div>
       </aside>
     </>

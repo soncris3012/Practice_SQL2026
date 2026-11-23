@@ -86,28 +86,28 @@ export const LessonView: React.FC<LessonViewProps> = ({
         <div className="flex flex-wrap items-center gap-3 pt-1">
           <button
             onClick={handleCompleteClick}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold transition-all ${
               isCompleted
-                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-500/20'
-                : 'bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
             }`}
           >
-            <CheckCircle2 className={`w-4 h-4 ${isCompleted ? 'text-white' : 'text-slate-400'}`} />
-            {isCompleted ? 'Đã học' : 'Đánh dấu hoàn thành'}
+            <CheckCircle2 className={`w-3.5 h-3.5 ${isCompleted ? 'text-white' : 'text-slate-400'}`} />
+            <span>{isCompleted ? 'Đã hoàn thành' : 'Đánh dấu hoàn thành'}</span>
           </button>
         </div>
       </div>
 
       {/* 1. MỤC TIÊU CẦN ĐẠT */}
-      <section className="p-5 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-900/40 space-y-3">
-        <div className="flex items-center gap-2 text-blue-700 dark:text-blue-300 font-bold text-sm">
-          <Target className="w-4 h-4" />
-          <span>1. Mục tiêu</span>
+      <section className="p-4 rounded-lg bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/60 dark:border-blue-900/40 space-y-2.5">
+        <div className="flex items-center gap-2 text-blue-700 dark:text-blue-300 font-bold text-xs uppercase tracking-wider font-mono">
+          <Target className="w-3.5 h-3.5" />
+          <span>1. Mục tiêu bài học</span>
         </div>
-        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 dark:text-slate-300">
           {lesson.objectives.map((obj, idx) => (
             <li key={idx} className="flex items-start gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2 shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-1.5 shrink-0" />
               <span>{obj}</span>
             </li>
           ))}
@@ -292,7 +292,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
             {lesson.examples.map((ex, idx) => (
               <div
                 key={idx}
-                className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3"
+                className="p-4 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5"
               >
                 <h4 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
                   <span className="w-6 h-6 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400 text-xs flex items-center justify-center font-bold">
@@ -388,12 +388,12 @@ export const LessonView: React.FC<LessonViewProps> = ({
       )}
 
       {/* 9. TÓM TẮT KIẾN THỨC TRỌNG TÂM */}
-      <section className="p-5 rounded-2xl bg-gradient-to-br from-slate-900 to-indigo-950 text-white space-y-3 shadow-md">
-        <h4 className="font-bold text-sm flex items-center gap-2 text-indigo-300">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>9. Tóm tắt</span>
+      <section className="p-4 rounded-lg bg-slate-900 text-white space-y-2.5 border border-slate-800">
+        <h4 className="font-semibold text-xs flex items-center gap-2 text-indigo-300 font-mono uppercase tracking-wider">
+          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+          <span>9. Tóm tắt kiến thức cốt lõi</span>
         </h4>
-        <ul className="space-y-1.5 text-xs sm:text-sm text-slate-200">
+        <ul className="space-y-1.5 text-xs text-slate-200">
           {lesson.summary.map((sum, idx) => (
             <li key={idx} className="flex items-start gap-2">
               <span className="text-emerald-400 font-bold">✓</span>
@@ -405,13 +405,13 @@ export const LessonView: React.FC<LessonViewProps> = ({
 
       {/* 10. CÂU HỎI TỰ KIỂM TRA KIẾN THỨC */}
       {lesson.selfCheckQuestions && lesson.selfCheckQuestions.length > 0 && (
-        <section className="space-y-4">
-          <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-lg border-b border-slate-200 dark:border-slate-800 pb-2">
-            <HelpCircle className="w-5 h-5 text-blue-600" />
+        <section className="space-y-3">
+          <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm border-b border-slate-200 dark:border-slate-800 pb-2">
+            <HelpCircle className="w-4 h-4 text-blue-600 dark:text-blue-400" />
             <span>10. Câu hỏi ôn tập</span>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-3">
             {lesson.selfCheckQuestions.map((q, idx) => {
               const selected = selectedAnswers[idx];
               const showExpl = showAnswerExplanations[idx];
@@ -419,7 +419,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
               return (
                 <div
                   key={idx}
-                  className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3"
+                  className="p-4 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5"
                 >
                   <p className="font-semibold text-sm text-slate-900 dark:text-white">
                     Câu {idx + 1}: {q.question}

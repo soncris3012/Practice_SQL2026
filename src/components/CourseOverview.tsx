@@ -72,111 +72,109 @@ export const CourseOverview: React.FC<CourseOverviewProps> = ({
     .slice(0, 4);
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8 py-2">
-      {/* Hero Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-700 via-indigo-700 to-slate-900 text-white p-6 sm:p-10 shadow-xl">
-        <div className="relative z-10 max-w-2xl space-y-4">
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+    <div className="max-w-6xl mx-auto space-y-6 py-1">
+      {/* Hero Workbench Banner */}
+      <div className="relative overflow-hidden rounded-lg bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-xs">
+        {/* Subtle grid pattern background */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#f8fafc_1px,transparent_1px),linear-gradient(to_bottom,#f8fafc_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-[size:20px_20px] pointer-events-none opacity-60" />
+
+        <div className="relative z-10 max-w-2xl space-y-3.5">
+          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 border border-blue-200/80 dark:border-blue-900/60 font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400" />
+            <span>SQLite 3 • WebAssembly</span>
+          </div>
+
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             Cơ Sở Dữ Liệu
           </h1>
 
-          <div className="pt-2 flex flex-wrap items-center gap-3">
+          <div className="pt-1 flex flex-wrap items-center gap-2.5">
             <button
               onClick={() => onNavigate('lesson', resumeChapterId, resumeLessonId)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-blue-900 font-bold text-sm shadow-lg hover:bg-blue-50 transition-all transform hover:-translate-y-0.5"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs shadow-xs transition-colors cursor-pointer"
             >
-              <Play className="w-4 h-4 fill-blue-900 text-blue-900" />
+              <Play className="w-3.5 h-3.5 fill-white" />
               Tiếp tục học
             </button>
 
             <button
               onClick={() => onNavigate('playground')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-800/60 hover:bg-blue-800/80 text-white font-medium text-sm border border-white/20 transition-all"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium text-xs border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
             >
-              <Terminal className="w-4 h-4" />
+              <Terminal className="w-3.5 h-3.5 text-slate-500" />
               SQL Playground
             </button>
           </div>
 
-          <div className="pt-2 text-xs text-blue-200/80 flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5" />
-            <span>{resumeLessonTitle}</span>
+          <div className="pt-1 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-mono">
+            <Clock className="w-3.5 h-3.5 text-slate-400" />
+            <span className="truncate">{resumeLessonTitle}</span>
           </div>
-        </div>
-
-        {/* Decorative background shapes */}
-        <div className="absolute right-0 bottom-0 translate-x-10 translate-y-10 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute right-10 top-10 opacity-10 hidden md:block pointer-events-none">
-          <Terminal className="w-72 h-72 text-white" />
         </div>
       </div>
 
       {/* Metrics Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
-          <div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Chương</p>
-            <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">13</p>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="bg-white dark:bg-[#0F172A] p-4 rounded-lg border border-slate-200 dark:border-slate-800 shadow-xs">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <span className="font-medium">Chương</span>
+            <BookOpen className="w-3.5 h-3.5 text-slate-400" />
           </div>
-          <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-            <BookOpen className="w-6 h-6" />
-          </div>
+          <p className="text-2xl font-bold font-mono tracking-tight text-slate-900 dark:text-white tabular-nums">
+            13
+          </p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
-          <div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Tiến độ</p>
-            <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
-              {percentComplete}%
-            </p>
+        <div className="bg-white dark:bg-[#0F172A] p-4 rounded-lg border border-slate-200 dark:border-slate-800 shadow-xs">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <span className="font-medium">Tiến độ</span>
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
           </div>
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-            <CheckCircle2 className="w-6 h-6" />
-          </div>
+          <p className="text-2xl font-bold font-mono tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums">
+            {percentComplete}%
+          </p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
-          <div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Bài tập</p>
-            <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mt-1">
-              {solvedExercises.length}/{totalExercises}
-            </p>
+        <div className="bg-white dark:bg-[#0F172A] p-4 rounded-lg border border-slate-200 dark:border-slate-800 shadow-xs">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <span className="font-medium">Bài tập</span>
+            <Code2 className="w-3.5 h-3.5 text-blue-500" />
           </div>
-          <div className="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-            <Code2 className="w-6 h-6" />
-          </div>
+          <p className="text-2xl font-bold font-mono tracking-tight text-slate-900 dark:text-white tabular-nums">
+            {solvedExercises.length}<span className="text-slate-400 text-sm font-normal">/{totalExercises}</span>
+          </p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
-          <div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Đề thi</p>
-            <p className="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">40 Câu</p>
+        <div className="bg-white dark:bg-[#0F172A] p-4 rounded-lg border border-slate-200 dark:border-slate-800 shadow-xs">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <span className="font-medium">Đề thi</span>
+            <Trophy className="w-3.5 h-3.5 text-amber-500" />
           </div>
-          <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-            <Trophy className="w-6 h-6" />
-          </div>
+          <p className="text-2xl font-bold font-mono tracking-tight text-slate-900 dark:text-white tabular-nums">
+            40 <span className="text-xs font-normal text-slate-400">câu</span>
+          </p>
         </div>
       </div>
 
       {/* Two Column Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Left 2 Cols: Chapters Roadmap */}
-        <div className="lg:col-span-2 space-y-4">
+        <div className="lg:col-span-2 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Compass className="w-5 h-5 text-blue-600" />
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+              <Compass className="w-4 h-4 text-blue-600" />
               Lộ trình học
             </h2>
             <button
               onClick={() => onNavigate('summary')}
-              className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
+              className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
             >
               Tóm tắt
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2">
             {courseChapters.map((ch) => {
               const chDone = ch.lessons.filter((l) => completedLessons.includes(l.id)).length;
               const chTotal = ch.lessons.length;
@@ -185,33 +183,31 @@ export const CourseOverview: React.FC<CourseOverviewProps> = ({
               return (
                 <div
                   key={ch.id}
-                  className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-800 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="p-3.5 bg-white dark:bg-[#0F172A] rounded-lg border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">
+                      <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                         Chương {ch.chapterNumber}
                       </span>
                       {isDoneAll && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> Hoàn thành
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                          <CheckCircle2 className="w-3 h-3" /> Hoàn thành
                         </span>
                       )}
                     </div>
-                    <h3 className="font-semibold text-sm text-slate-800 dark:text-slate-200">
+                    <h3 className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-slate-100">
                       {ch.shortTitle}
                     </h3>
                   </div>
 
-                  <div className="flex items-center gap-3 shrink-0">
-                    <div className="text-right text-xs">
-                      <span className="font-semibold text-slate-700 dark:text-slate-300">
-                        {chDone}/{chTotal}
-                      </span>
-                    </div>
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <span className="font-mono text-xs text-slate-500 tabular-nums">
+                      {chDone}/{chTotal}
+                    </span>
                     <button
                       onClick={() => onNavigate('lesson', ch.id, ch.lessons[0]?.id)}
-                      className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors"
+                      className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors"
                     >
                       Vào học
                     </button>
@@ -223,40 +219,40 @@ export const CourseOverview: React.FC<CourseOverviewProps> = ({
         </div>
 
         {/* Right 1 Col: Quick practice & Pending tasks */}
-        <div className="space-y-6">
+        <div className="space-y-4">
           {/* Pending Exercises Card */}
-          <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div className="bg-white dark:bg-[#0F172A] p-4 rounded-lg border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                <Code2 className="w-4 h-4 text-emerald-500" />
+              <h3 className="font-semibold text-xs text-slate-900 dark:text-white flex items-center gap-2">
+                <Code2 className="w-3.5 h-3.5 text-blue-500" />
                 Bài tập
               </h3>
               <button
                 onClick={() => onNavigate('exercises')}
-                className="text-xs font-semibold text-blue-600 hover:underline"
+                className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
               >
                 Tất cả ({totalExercises})
               </button>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {pendingExercises.map((ex) => (
                 <div
                   key={ex.id}
                   onClick={() => onNavigate('exercises', undefined, undefined, ex.id)}
-                  className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 cursor-pointer transition-colors"
+                  className="p-2.5 rounded-md bg-slate-50 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800 cursor-pointer transition-colors"
                 >
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-800 dark:text-slate-200 truncate pr-2">
+                    <span className="font-medium text-slate-800 dark:text-slate-200 truncate pr-2">
                       {ex.title}
                     </span>
                     <span
-                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                      className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${
                         ex.level === 'Cơ bản'
-                          ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900'
                           : ex.level === 'Trung bình'
-                          ? 'bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-400'
-                          : 'bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-400'
+                          ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-900'
+                          : 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-400 border border-purple-200 dark:border-purple-900'
                       }`}
                     >
                       {ex.level}
@@ -268,16 +264,16 @@ export const CourseOverview: React.FC<CourseOverviewProps> = ({
           </div>
 
           {/* Quick Tools Promo */}
-          <div className="bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-slate-800/80 dark:to-indigo-950/30 p-5 rounded-2xl border border-indigo-200/60 dark:border-indigo-800/40 space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20">
-              <Calculator className="w-5 h-5" />
+          <div className="bg-white dark:bg-[#0F172A] p-4 rounded-lg border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5">
+            <div className="flex items-center gap-2">
+              <Calculator className="w-4 h-4 text-purple-500" />
+              <h4 className="font-semibold text-xs text-slate-900 dark:text-white">
+                Công cụ chuẩn hóa
+              </h4>
             </div>
-            <h4 className="font-bold text-sm text-slate-900 dark:text-white">
-              Công cụ chuẩn hóa
-            </h4>
             <button
               onClick={() => onNavigate('tools')}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-purple-600 hover:bg-purple-700 text-white text-xs font-medium transition-colors shadow-xs"
             >
               Mở công cụ
               <ArrowRight className="w-3.5 h-3.5" />
@@ -285,16 +281,16 @@ export const CourseOverview: React.FC<CourseOverviewProps> = ({
           </div>
 
           {/* Mock Exam Promo */}
-          <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
-            <div className="flex items-center gap-2 text-amber-600">
-              <GraduationCap className="w-5 h-5" />
-              <h4 className="font-bold text-sm text-slate-900 dark:text-white">
+          <div className="bg-white dark:bg-[#0F172A] p-4 rounded-lg border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5">
+            <div className="flex items-center gap-2">
+              <GraduationCap className="w-4 h-4 text-amber-500" />
+              <h4 className="font-semibold text-xs text-slate-900 dark:text-white">
                 Thi thử
               </h4>
             </div>
             <button
               onClick={() => onNavigate('quiz')}
-              className="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition-colors shadow-sm"
+              className="w-full py-1.5 rounded-md bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition-colors shadow-xs"
             >
               Làm bài thi
             </button>

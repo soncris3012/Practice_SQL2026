@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Brain, ArrowRight, BookOpen, Layers, CheckCircle2 } from 'lucide-react';
+import { Brain, ArrowRight, BookOpen, Layers, CheckCircle2, Network } from 'lucide-react';
 import { mindmapNodes } from '@/data/summaryData';
 import { courseChapters } from '@/data/courseData';
 
@@ -35,19 +35,29 @@ export const MindmapView: React.FC<MindmapViewProps> = ({ onNavigateToChapter })
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8 pb-16">
+    <div className="max-w-6xl mx-auto space-y-4 pb-16">
       {/* Header */}
-      <div className="p-6 rounded-2xl bg-gradient-to-r from-blue-700 via-indigo-700 to-slate-900 text-white shadow-lg space-y-2">
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-          Sơ Đồ Tư Duy
-        </h1>
+      <div className="bg-white dark:bg-slate-900 px-5 py-4 rounded-lg border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-md bg-blue-600/10 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-500/20">
+            <Network className="w-4 h-4" />
+          </div>
+          <div>
+            <h1 className="font-semibold text-sm text-slate-900 dark:text-white">
+              Sơ Đồ Mối Quan Hệ & Cấu Trúc Khóa Học
+            </h1>
+            <p className="text-[11px] font-mono text-slate-400">
+              Mạng lưới liên kết khái niệm: ERD, Quan hệ, Đại số quan hệ, Chuẩn hóa, SQL và Giao dịch
+            </p>
+          </div>
+        </div>
       </div>
 
       {/* Main Layout: Nodes Grid on Left + Details Inspector on Right */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Nodes Grid (2 Cols) */}
-        <div className="lg:col-span-2 space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Nodes Grid (8 Cols) */}
+        <div className="lg:col-span-8 space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {mindmapNodes.map((node) => {
               const isSelected = selectedNodeId === node.id;
               const colorClasses = getCategoryColor(node.category);
@@ -56,33 +66,33 @@ export const MindmapView: React.FC<MindmapViewProps> = ({ onNavigateToChapter })
                 <div
                   key={node.id}
                   onClick={() => setSelectedNodeId(node.id)}
-                  className={`p-4 rounded-2xl border-2 transition-all cursor-pointer space-y-2 relative shadow-sm ${
+                  className={`p-3.5 rounded-lg border transition-all cursor-pointer space-y-1.5 relative shadow-xs ${
                     isSelected
-                      ? `${colorClasses} ring-2 ring-blue-500 shadow-md`
+                      ? `${colorClasses} ring-1 ring-blue-500`
                       : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
                 >
-                  <div className="flex items-center justify-between text-xs font-bold">
-                    <span className="uppercase tracking-wider opacity-75">
+                  <div className="flex items-center justify-between text-xs font-mono">
+                    <span className="uppercase tracking-wider opacity-75 text-[10px] font-semibold">
                       {node.category}
                     </span>
-                    <span className="font-mono text-[10px] text-slate-400">
+                    <span className="text-[10px] text-slate-400">
                       {node.id.toUpperCase()}
                     </span>
                   </div>
 
-                  <h3 className="font-bold text-sm text-slate-900 dark:text-white leading-tight">
+                  <h3 className="font-semibold text-xs text-slate-900 dark:text-white leading-tight">
                     {node.label}
                   </h3>
 
-                  <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
                     {node.description}
                   </p>
 
                   {node.connections.length > 0 && (
-                    <div className="pt-2 text-[10px] text-slate-400 flex items-center gap-1">
+                    <div className="pt-1.5 text-[10px] font-mono text-slate-400 flex items-center gap-1 border-t border-slate-100 dark:border-slate-800/60">
                       <span>Liên kết:</span>
-                      <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">
+                      <span className="font-semibold text-blue-600 dark:text-blue-400">
                         {node.connections.map((c) => c.toUpperCase()).join(', ')}
                       </span>
                     </div>
@@ -93,48 +103,50 @@ export const MindmapView: React.FC<MindmapViewProps> = ({ onNavigateToChapter })
           </div>
         </div>
 
-        {/* Selected Node Details Inspector (1 Col) */}
-        <div className="space-y-4">
-          <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 sticky top-20">
-            <div className="space-y-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                Chi tiết
+        {/* Selected Node Details Inspector (4 Cols) */}
+        <div className="lg:col-span-4 space-y-4">
+          <div className="bg-white dark:bg-slate-900 p-4 rounded-lg border border-slate-200 dark:border-slate-800 shadow-xs space-y-3 sticky top-20">
+            <div className="space-y-0.5">
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                Chi tiết khái niệm
               </span>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                 {selectedNode.label}
               </h2>
             </div>
 
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
               {selectedNode.description}
             </p>
 
             {relatedChapter && (
-              <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-                <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  {relatedChapter.pdfFilename}
+              <div className="space-y-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+                <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
+                  Tài liệu: {relatedChapter.pdfFilename}
                 </div>
 
-                <div className="space-y-1.5">
-                  <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                    Bài học:
+                <div className="space-y-1">
+                  <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
+                    Bài học liên quan:
                   </span>
-                  {relatedChapter.lessons.map((les) => (
-                    <div
-                      key={les.id}
-                      className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 text-xs font-medium text-slate-800 dark:text-slate-200"
-                    >
-                      • {les.title}
-                    </div>
-                  ))}
+                  <div className="space-y-1">
+                    {relatedChapter.lessons.map((les) => (
+                      <div
+                        key={les.id}
+                        className="px-2 py-1.5 rounded-md bg-slate-50 dark:bg-slate-800 text-[11px] font-medium text-slate-800 dark:text-slate-200"
+                      >
+                        • {les.title}
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
                 <button
                   onClick={() => onNavigateToChapter(selectedNode.chapterId || 'chuong-1')}
-                  className="w-full mt-2 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-500/20 transition-all flex items-center justify-center gap-1.5"
+                  className="w-full mt-2 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-xs transition-colors flex items-center justify-center gap-1.5"
                 >
-                  <BookOpen className="w-4 h-4" />
-                  Xem bài học
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>Vào học chương này</span>
                 </button>
               </div>
             )}
