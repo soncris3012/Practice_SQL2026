@@ -113,23 +113,16 @@ export const QuizView: React.FC<QuizViewProps> = ({ onNavigateToChapter }) => {
     <div className="max-w-4xl mx-auto space-y-8 pb-16">
       {/* Header */}
       <div className="p-6 rounded-2xl bg-gradient-to-r from-amber-600 via-orange-600 to-slate-900 text-white shadow-lg space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur text-xs font-semibold text-amber-200">
-          <GraduationCap className="w-3.5 h-3.5 text-white" />
-          Hệ Thống Đánh Giá Năng Lực Trực Tuyến
-        </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-          Kiểm Tra Kiến Thức & Thi Thử Chuẩn Hóa
+          Kiểm Tra Kiến Thức
         </h1>
-        <p className="text-sm text-amber-100 max-w-2xl leading-relaxed">
-          Đánh giá năng lực toàn diện với hệ thống câu hỏi trắc nghiệm khách quan: phân tích câu lệnh SQL, dự đoán kết quả truy vấn, tìm lỗi cú pháp và bài toán chuẩn hóa.
-        </p>
       </div>
 
       {/* Quiz Selector & Timer Bar */}
       <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <label className="text-xs font-bold text-slate-600 dark:text-slate-300 shrink-0">
-            Chọn bài kiểm tra:
+            Đề thi:
           </label>
           <select
             value={selectedQuizId}
@@ -159,7 +152,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ onNavigateToChapter }) => {
           <button
             onClick={handleResetQuiz}
             className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-            title="Làm lại từ đầu"
+            title="Đặt lại"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
@@ -177,14 +170,14 @@ export const QuizView: React.FC<QuizViewProps> = ({ onNavigateToChapter }) => {
         >
           <div className="space-y-1">
             <div className="text-xs font-bold uppercase tracking-wider">
-              {score >= 7.0 ? 'Chúc mừng! Bạn đã ĐẠT bài thi' : 'Chưa đạt yêu cầu (Cần >= 7.0/10)'}
+              {score >= 7.0 ? 'Đạt' : 'Chưa đạt'}
             </div>
             <div className="text-3xl font-extrabold">
               {score} / 10 Điểm
             </div>
             <p className="text-xs opacity-90">
               Đúng {Math.round((score / 10) * currentQuizObj.questions.length)} /{' '}
-              {currentQuizObj.questions.length} câu hỏi. Xem chi tiết giải thích bên dưới.
+              {currentQuizObj.questions.length} câu
             </p>
           </div>
 
@@ -192,7 +185,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ onNavigateToChapter }) => {
             onClick={handleResetQuiz}
             className="px-5 py-2.5 rounded-xl bg-white dark:bg-slate-900 font-bold text-xs text-slate-900 dark:text-white shadow-md hover:bg-slate-50 transition-colors shrink-0"
           >
-            Làm lại bài thi
+            Làm lại
           </button>
         </div>
       )}
@@ -294,7 +287,6 @@ export const QuizView: React.FC<QuizViewProps> = ({ onNavigateToChapter }) => {
       {!isSubmitted && (
         <div className="sticky bottom-4 z-20 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl flex items-center justify-between">
           <div className="text-xs text-slate-500 dark:text-slate-400">
-            Đã chọn{' '}
             <strong className="text-blue-600">
               {Object.keys(userAnswers).length}
             </strong>{' '}
@@ -305,7 +297,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ onNavigateToChapter }) => {
             onClick={handleSubmitQuiz}
             className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-500/20 transition-all cursor-pointer"
           >
-            Nộp bài & Chấm điểm
+            Nộp bài
           </button>
         </div>
       )}

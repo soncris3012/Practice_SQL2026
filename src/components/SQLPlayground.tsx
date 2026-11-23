@@ -169,14 +169,11 @@ export const SQLPlayground: React.FC<SQLPlaygroundProps> = ({
           </div>
           <div>
             <h1 className="font-bold text-base sm:text-lg text-slate-900 dark:text-white flex items-center gap-2">
-              SQL Playground Trực Tuyến
+              SQL Playground
               <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800">
-                SQLite WASM Engine
+                SQLite WASM
               </span>
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Thực thi truy vấn SQL thực tế 100% ngay trên trình duyệt • Không dùng kết quả dựng sẵn
-            </p>
           </div>
         </div>
 
@@ -184,7 +181,7 @@ export const SQLPlayground: React.FC<SQLPlaygroundProps> = ({
         <div className="flex items-center gap-2">
           <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5 shrink-0">
             <Database className="w-3.5 h-3.5 text-blue-500" />
-            CSDL mẫu:
+            CSDL:
           </label>
           <select
             value={selectedDb}
@@ -208,15 +205,15 @@ export const SQLPlayground: React.FC<SQLPlaygroundProps> = ({
             <div className="p-3.5 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <span className="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                 <Table className="w-4 h-4 text-blue-600" />
-                Cấu trúc CSDL ({currentDbConfig.tables.length} bảng)
+                Cấu trúc ({currentDbConfig.tables.length})
               </span>
               <button
                 onClick={handleResetDb}
-                title="Khôi phục lại dữ liệu ban đầu"
+                title="Khôi phục dữ liệu ban đầu"
                 className="text-[11px] font-semibold text-rose-600 hover:text-rose-700 dark:text-rose-400 flex items-center gap-1 px-2 py-1 rounded bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 transition-colors"
               >
                 <RotateCcw className="w-3 h-3" />
-                Đặt lại DB
+                Đặt lại
               </button>
             </div>
 
@@ -245,17 +242,14 @@ export const SQLPlayground: React.FC<SQLPlaygroundProps> = ({
                     <div>
                       <h4 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
                         <Table className="w-4 h-4 text-blue-600" />
-                        Bảng: {currentTableObj.name}
+                        {currentTableObj.name}
                       </h4>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        {currentTableObj.description}
-                      </p>
                     </div>
                     <button
                       onClick={() => handleInsertToken(currentTableObj.name)}
                       className="text-[10px] font-semibold px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-900/40 text-blue-600 hover:bg-blue-100 transition-colors"
                     >
-                      + Chèn tên
+                      Chèn
                     </button>
                   </div>
 
@@ -268,11 +262,11 @@ export const SQLPlayground: React.FC<SQLPlaygroundProps> = ({
                       >
                         <div className="flex items-center gap-1.5 truncate pr-2">
                           {col.pk ? (
-                            <span title="Khóa chính (PK)">
+                            <span title="PK">
                               <Key className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                             </span>
                           ) : col.fk ? (
-                            <span title={`Khóa ngoại (FK -> ${col.fk.table})`}>
+                            <span title={`FK -> ${col.fk.table}`}>
                               <Columns className="w-3.5 h-3.5 text-blue-500 shrink-0" />
                             </span>
                           ) : (
@@ -281,7 +275,7 @@ export const SQLPlayground: React.FC<SQLPlaygroundProps> = ({
                           <span
                             onClick={() => handleInsertToken(col.name)}
                             className="font-mono text-slate-800 dark:text-slate-200 cursor-pointer hover:underline truncate"
-                            title="Nhấp để chèn vào câu SQL"
+                            title="Chèn"
                           >
                             {col.name}
                           </span>
@@ -309,7 +303,7 @@ export const SQLPlayground: React.FC<SQLPlaygroundProps> = ({
                   <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                     <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
                       <Eye className="w-3.5 h-3.5 text-slate-400" />
-                      Dữ liệu mẫu trong bảng ({tableDataPreview?.values.length || 0} dòng):
+                      Dữ liệu mẫu ({tableDataPreview?.values.length || 0}):
                     </span>
                     {tableDataPreview && (
                       <div className="overflow-x-auto max-h-48 rounded-xl border border-slate-200 dark:border-slate-800 text-[11px]">
@@ -357,12 +351,12 @@ export const SQLPlayground: React.FC<SQLPlaygroundProps> = ({
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-500/20 transition-all cursor-pointer"
                 >
                   <Play className={`w-4 h-4 fill-white ${isRunning ? 'animate-spin' : ''}`} />
-                  {isRunning ? 'Đang thực thi...' : 'Chạy SQL (F5)'}
+                  {isRunning ? 'Đang chạy...' : 'Chạy SQL'}
                 </button>
 
                 <button
                   onClick={() => setSqlCode('')}
-                  title="Xóa trắng mã lệnh"
+                  title="Xóa"
                   className="p-2 rounded-xl text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -402,7 +396,7 @@ export const SQLPlayground: React.FC<SQLPlaygroundProps> = ({
             <div className="p-2.5 bg-slate-50 dark:bg-slate-900 flex items-center gap-2">
               <input
                 type="text"
-                placeholder="Đặt tên để lưu câu truy vấn vào Cloud..."
+                placeholder="Tiêu đề..."
                 value={saveTitle}
                 onChange={(e) => setSaveTitle(e.target.value)}
                 className="flex-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-blue-500"
@@ -413,12 +407,12 @@ export const SQLPlayground: React.FC<SQLPlaygroundProps> = ({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors shrink-0"
               >
                 <Save className="w-3.5 h-3.5" />
-                {isSaving ? 'Đang lưu...' : 'Lưu Cloud'}
+                {isSaving ? 'Đang lưu...' : 'Lưu'}
               </button>
             </div>
           </div>
 
-          {/* Results & Output Container */}
+          {/* Results & Output Panel */}
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col min-h-[300px]">
             {/* Tabs & Metrics Header */}
             <div className="p-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
@@ -431,7 +425,7 @@ export const SQLPlayground: React.FC<SQLPlaygroundProps> = ({
                       : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200'
                   }`}
                 >
-                  Kết quả truy vấn
+                  Kết quả
                 </button>
                 <button
                   onClick={() => setActiveTab('saved')}
@@ -441,7 +435,7 @@ export const SQLPlayground: React.FC<SQLPlaygroundProps> = ({
                       : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200'
                   }`}
                 >
-                  Câu truy vấn đã lưu ({savedQueries.length})
+                  Đã lưu ({savedQueries.length})
                 </button>
               </div>
 
@@ -464,7 +458,7 @@ export const SQLPlayground: React.FC<SQLPlaygroundProps> = ({
                       className="inline-flex items-center gap-1 text-[11px] text-blue-600 hover:underline"
                     >
                       <Copy className="w-3 h-3" />
-                      {copiedStatus ? 'Đã sao chép CSV' : 'Sao chép CSV'}
+                      {copiedStatus ? 'Đã sao chép' : 'Sao chép CSV'}
                     </button>
                   )}
                 </div>
@@ -477,14 +471,14 @@ export const SQLPlayground: React.FC<SQLPlaygroundProps> = ({
                 {!executionResult ? (
                   <div className="h-48 flex flex-col items-center justify-center text-slate-400 text-xs space-y-2">
                     <Terminal className="w-8 h-8 text-slate-300 dark:text-slate-700" />
-                    <span>Nhấn "Chạy SQL" để xem kết quả thực thi truy vấn tại đây.</span>
+                    <span>Chưa có kết quả</span>
                   </div>
                 ) : !executionResult.success ? (
                   /* Error display */
                   <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-900 dark:text-rose-200 text-xs sm:text-sm space-y-2">
                     <div className="flex items-center gap-2 font-bold text-rose-700 dark:text-rose-400">
                       <AlertCircle className="w-4 h-4" />
-                      <span>Lỗi cú pháp hoặc thực thi SQLite:</span>
+                      <span>Lỗi:</span>
                     </div>
                     <pre className="font-mono text-xs whitespace-pre-wrap">{executionResult.error}</pre>
                   </div>
@@ -492,7 +486,7 @@ export const SQLPlayground: React.FC<SQLPlaygroundProps> = ({
                   /* Success with 0 result sets (e.g. DDL / DML) */
                   <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs sm:text-sm flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                    <span>Câu lệnh thực thi thành công! (Dữ liệu đã được cập nhật hoặc bảng đã được khởi tạo).</span>
+                    <span>Thành công</span>
                   </div>
                 ) : (
                   /* Table view of result rows */
@@ -516,7 +510,7 @@ export const SQLPlayground: React.FC<SQLPlaygroundProps> = ({
                             {res.values.length === 0 ? (
                               <tr>
                                 <td colSpan={res.columns.length + 1} className="p-4 text-center text-slate-400">
-                                  Truy vấn không trả về dòng dữ liệu nào (0 rows).
+                                  0 dòng dữ liệu
                                 </td>
                               </tr>
                             ) : (
@@ -551,7 +545,7 @@ export const SQLPlayground: React.FC<SQLPlaygroundProps> = ({
               <div className="flex-1 p-4 overflow-y-auto space-y-3">
                 {savedQueries.length === 0 ? (
                   <p className="text-xs text-slate-400 text-center py-8">
-                    Chưa có câu truy vấn nào được lưu trên Cloud. Hãy nhập tiêu đề và nhấn "Lưu Cloud".
+                    Chưa có câu truy vấn
                   </p>
                 ) : (
                   savedQueries.map((item, idx) => (
@@ -567,7 +561,7 @@ export const SQLPlayground: React.FC<SQLPlaygroundProps> = ({
                           {item.sql_code}
                         </div>
                         <div className="text-[10px] text-slate-400 mt-0.5">
-                          CSDL: {item.database_name} • {item.created_at ? new Date(item.created_at).toLocaleDateString() : ''}
+                          {item.database_name} • {item.created_at ? new Date(item.created_at).toLocaleDateString() : ''}
                         </div>
                       </div>
                       <button
@@ -578,7 +572,7 @@ export const SQLPlayground: React.FC<SQLPlaygroundProps> = ({
                         }}
                         className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors shrink-0"
                       >
-                        Tải vào Editor
+                        Sử dụng
                       </button>
                     </div>
                   ))

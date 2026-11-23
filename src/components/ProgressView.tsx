@@ -58,23 +58,16 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
     <div className="max-w-5xl mx-auto space-y-8 pb-16">
       {/* Header */}
       <div className="p-6 rounded-2xl bg-gradient-to-r from-blue-700 via-indigo-700 to-slate-900 text-white shadow-lg space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur text-xs font-semibold text-blue-200">
-          <BarChart3 className="w-3.5 h-3.5 text-amber-300" />
-          Bảng Điều Khiển Học Tập Cá Nhân
-        </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-          Tiến Độ Học Tập & Thống Kê Năng Lực
+          Tiến Độ Học Tập
         </h1>
-        <p className="text-sm text-blue-100 max-w-2xl leading-relaxed">
-          Theo dõi chi tiết số bài học đã hoàn thành, số câu truy vấn SQL đã giải, điểm số bài thi và các đề xuất kiến thức cần ôn tập bổ sung.
-        </p>
       </div>
 
       {/* Top 3 Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-xs text-slate-500 font-medium">Hoàn thành lý thuyết</p>
+            <p className="text-xs text-slate-500 font-medium">Lý thuyết</p>
             <p className="text-2xl font-extrabold text-blue-600 dark:text-blue-400 mt-1">
               {percentLessons}%
             </p>
@@ -89,7 +82,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
 
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-xs text-slate-500 font-medium">Thực hành SQL</p>
+            <p className="text-xs text-slate-500 font-medium">Thực hành</p>
             <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">
               {percentExercises}%
             </p>
@@ -104,11 +97,11 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
 
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-xs text-slate-500 font-medium">Lịch sử làm bài</p>
+            <p className="text-xs text-slate-500 font-medium">Lượt chạy SQL</p>
             <p className="text-2xl font-extrabold text-purple-600 dark:text-purple-400 mt-1">
               {submissionHistory.length}
             </p>
-            <p className="text-xs text-slate-400 mt-0.5">Lượt thực thi SQL</p>
+            <p className="text-xs text-slate-400 mt-0.5">Lượt thực thi</p>
           </div>
           <div className="w-12 h-12 rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 flex items-center justify-center">
             <TrendingUp className="w-6 h-6" />
@@ -120,7 +113,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
       <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
         <h3 className="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
           <Layers className="w-4 h-4 text-blue-600" />
-          Tiến độ chi tiết từng chương (13 Chương)
+          Tiến độ chương
         </h3>
 
         <div className="space-y-3">
@@ -162,7 +155,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
         <div className="p-5 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 space-y-3">
           <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200 font-bold text-sm">
             <AlertCircle className="w-4 h-4 text-amber-600" />
-            <span>Đề xuất các bài học cần hoàn thành tiếp theo:</span>
+            <span>Bài học đề xuất:</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -194,12 +187,12 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
       <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
         <h3 className="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
           <Clock className="w-4 h-4 text-purple-600" />
-          Nhật ký thực hành SQL gần đây
+          Nhật ký thực hành
         </h3>
 
         {submissionHistory.length === 0 ? (
           <p className="text-xs text-slate-400 py-4 text-center">
-            Chưa có lịch sử làm bài. Hãy vào mục "Bài tập thực hành SQL" để bắt đầu!
+            Chưa có lịch sử làm bài.
           </p>
         ) : (
           <div className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
@@ -228,7 +221,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                   onClick={() => onNavigateToExercise(sub.exerciseId)}
                   className="text-xs text-blue-600 dark:text-blue-400 hover:underline shrink-0"
                 >
-                  Mở bài tập
+                  Xem bài
                 </button>
               </div>
             ))}

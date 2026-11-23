@@ -38,16 +38,9 @@ export const MindmapView: React.FC<MindmapViewProps> = ({ onNavigateToChapter })
     <div className="max-w-6xl mx-auto space-y-8 pb-16">
       {/* Header */}
       <div className="p-6 rounded-2xl bg-gradient-to-r from-blue-700 via-indigo-700 to-slate-900 text-white shadow-lg space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur text-xs font-semibold text-blue-200">
-          <Brain className="w-3.5 h-3.5 text-amber-300" />
-          Sơ Đồ Mối Liên Hệ Kiến Thức
-        </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-          Sơ Đồ Tư Duy Hệ Thống Môn Học (Knowledge Mindmap)
+          Sơ Đồ Tư Duy
         </h1>
-        <p className="text-sm text-blue-100 max-w-2xl leading-relaxed">
-          Trực quan hóa lộ trình và mối liên kết hữu cơ giữa 13 chương: từ Mô hình quan niệm ER đến Lý thuyết toán học chuẩn hóa, Kiến trúc vật lý và Kỹ thuật lập trình SQL nâng cao.
-        </p>
       </div>
 
       {/* Main Layout: Nodes Grid on Left + Details Inspector on Right */}
@@ -88,7 +81,7 @@ export const MindmapView: React.FC<MindmapViewProps> = ({ onNavigateToChapter })
 
                   {node.connections.length > 0 && (
                     <div className="pt-2 text-[10px] text-slate-400 flex items-center gap-1">
-                      <span>Dẫn xuất sang:</span>
+                      <span>Liên kết:</span>
                       <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">
                         {node.connections.map((c) => c.toUpperCase()).join(', ')}
                       </span>
@@ -105,7 +98,7 @@ export const MindmapView: React.FC<MindmapViewProps> = ({ onNavigateToChapter })
           <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 sticky top-20">
             <div className="space-y-1">
               <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                Chi tiết khối kiến thức
+                Chi tiết
               </span>
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                 {selectedNode.label}
@@ -119,12 +112,12 @@ export const MindmapView: React.FC<MindmapViewProps> = ({ onNavigateToChapter })
             {relatedChapter && (
               <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
                 <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Tài liệu gốc: {relatedChapter.pdfFilename} ({relatedChapter.totalPages} slides)
+                  {relatedChapter.pdfFilename}
                 </div>
 
                 <div className="space-y-1.5">
                   <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                    Các bài học trong chương:
+                    Bài học:
                   </span>
                   {relatedChapter.lessons.map((les) => (
                     <div
@@ -141,7 +134,7 @@ export const MindmapView: React.FC<MindmapViewProps> = ({ onNavigateToChapter })
                   className="w-full mt-2 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-500/20 transition-all flex items-center justify-center gap-1.5"
                 >
                   <BookOpen className="w-4 h-4" />
-                  Mở bài học chi tiết của chương
+                  Xem bài học
                 </button>
               </div>
             )}

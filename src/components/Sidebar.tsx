@@ -51,16 +51,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }));
   };
 
-  const navItems = [
-    { id: 'overview', label: 'Tổng quan khóa học', icon: Compass },
-    { id: 'playground', label: 'SQL Playground', icon: Terminal, badge: 'Thực tế' },
-    { id: 'exercises', label: 'Bài tập thực hành SQL', icon: Code2, count: '30 bài' },
-    { id: 'projects', label: 'Bài tập tổng hợp cuối chương', icon: Layers },
-    { id: 'summary', label: 'Tổng hợp kiến thức & Ôn thi', icon: Sparkles, badge: 'Quan trọng' },
-    { id: 'tools', label: 'Công cụ Tính Bao Đóng & Khóa', icon: Calculator },
-    { id: 'mindmap', label: 'Sơ đồ tư duy (Mindmap)', icon: Brain },
-    { id: 'quiz', label: 'Kiểm tra & Đề thi thử', icon: GraduationCap },
-    { id: 'progress', label: 'Tiến độ học tập', icon: BarChart3 },
+  const navItems: Array<{ id: string; label: string; icon: any; count?: string }> = [
+    { id: 'overview', label: 'Tổng quan', icon: Compass },
+    { id: 'playground', label: 'SQL Playground', icon: Terminal },
+    { id: 'exercises', label: 'Bài tập SQL', icon: Code2, count: '30' },
+    { id: 'projects', label: 'Bài tập lớn', icon: Layers },
+    { id: 'summary', label: 'Tổng hợp kiến thức', icon: Sparkles },
+    { id: 'tools', label: 'Công cụ chuẩn hóa', icon: Calculator },
+    { id: 'mindmap', label: 'Sơ đồ tư duy', icon: Brain },
+    { id: 'quiz', label: 'Thi thử', icon: GraduationCap },
+    { id: 'progress', label: 'Tiến độ', icon: BarChart3 },
   ];
 
   const totalLessons = courseChapters.reduce((acc, ch) => acc + ch.lessons.length, 0);
@@ -107,7 +107,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Course Quick Progress Bar */}
         <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center justify-between text-xs mb-1.5">
-            <span className="text-slate-500 dark:text-slate-400 font-medium">Tiến độ tổng</span>
+            <span className="text-slate-500 dark:text-slate-400 font-medium">Tiến độ</span>
             <span className="font-bold text-blue-600 dark:text-blue-400">
               {completedLessons.length}/{totalLessons} ({percentComplete}%)
             </span>
@@ -125,7 +125,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* Main Views */}
           <div className="space-y-1">
             <p className="px-2 text-[11px] font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
-              Chức năng chính
+              Chức năng
             </p>
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -147,11 +147,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <Icon className={`w-4 h-4 ${isActive ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
                     <span>{item.label}</span>
                   </div>
-                  {item.badge && (
-                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300">
-                      {item.badge}
-                    </span>
-                  )}
                   {item.count && (
                     <span className="text-[11px] text-slate-400 font-normal">
                       {item.count}
@@ -166,9 +161,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="space-y-2">
             <div className="flex items-center justify-between px-2">
               <p className="text-[11px] font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
-                Bài giảng (13 Chương)
+                Bài giảng
               </p>
-              <span className="text-[11px] text-slate-400">PDF Chu Thị Hường</span>
             </div>
 
             <div className="space-y-1">
@@ -253,7 +247,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Footer info */}
         <div className="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
-          <span>Học viện Kỹ thuật Quân sự</span>
+          <span>CSDL 2026</span>
           <span className="font-mono text-[10px] text-slate-400">v2.0</span>
         </div>
       </aside>

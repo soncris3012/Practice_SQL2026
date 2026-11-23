@@ -89,44 +89,37 @@ export const ToolsView: React.FC = () => {
     <div className="max-w-5xl mx-auto space-y-8 pb-16">
       {/* Header */}
       <div className="p-6 rounded-2xl bg-gradient-to-r from-purple-700 via-indigo-700 to-slate-900 text-white shadow-lg space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur text-xs font-semibold text-purple-200">
-          <Calculator className="w-3.5 h-3.5 text-amber-300" />
-          Bộ Công Cụ Toán Học CSDL
-        </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-          Máy Tính Bao Đóng, Thuật Toán Tìm Khóa & Kiểm Tra Dạng Chuẩn
+          Công Cụ Chuẩn Hóa
         </h1>
-        <p className="text-sm text-purple-100 max-w-2xl leading-relaxed">
-          Tự động hóa toàn bộ các bài toán lý thuyết chuẩn hóa trong giáo trình: Tính bao đóng $X^+$, tìm tất cả các khóa qua phân hoạch L/R/D/O và nhận diện vi phạm 1NF, 2NF, 3NF, BCNF kèm chứng minh từng bước.
-        </p>
       </div>
 
       {/* Preset Scenarios Buttons */}
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="font-semibold text-slate-500 dark:text-slate-400">Ví dụ mẫu bài giảng:</span>
+        <span className="font-semibold text-slate-500 dark:text-slate-400">Ví dụ:</span>
         <button
           onClick={() => handleLoadPreset('ch4')}
           className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300"
         >
-          Slide 37 Chương 4 (Tìm Bao Đóng)
+          Ví dụ 1
         </button>
         <button
           onClick={() => handleLoadPreset('ch5')}
           className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300"
         >
-          Slide 25 Chương 5 (Tìm Tất Cả Khóa)
+          Ví dụ 2
         </button>
         <button
           onClick={() => handleLoadPreset('ch6')}
           className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300"
         >
-          Slide 55 Chương 6 (Chuẩn Hóa 3NF)
+          Ví dụ 3
         </button>
         <button
           onClick={() => handleLoadPreset('qlsv')}
           className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300"
         >
-          Mô hình Điểm Sinh Viên
+          Ví dụ 4
         </button>
       </div>
 
@@ -136,39 +129,39 @@ export const ToolsView: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
           <div className="space-y-1">
             <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-              1. Tập thuộc tính quan hệ R:
+              Thuộc tính R:
             </label>
             <input
               type="text"
               value={attributesInput}
               onChange={(e) => setAttributesInput(e.target.value)}
-              placeholder="Ví dụ: A, B, C, D, E hoặc MaSV, HoTen, MaLop"
+              placeholder="A, B, C, D, E"
               className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-mono text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-purple-500"
             />
           </div>
 
           <div className="space-y-1">
             <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-              2. Tập phụ thuộc hàm F (mỗi dòng một PTH):
+              Phụ thuộc hàm F:
             </label>
             <textarea
               rows={6}
               value={fdsInput}
               onChange={(e) => setFdsInput(e.target.value)}
-              placeholder="Ví dụ:&#10;AB -> C&#10;C -> A&#10;BC -> D"
+              placeholder="AB -> C"
               className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-mono text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-purple-500"
             />
           </div>
 
           <div className="space-y-1">
             <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-              3. Tập thuộc tính X cần tính bao đóng X+:
+              Tập X:
             </label>
             <input
               type="text"
               value={targetClosureInput}
               onChange={(e) => setTargetClosureInput(e.target.value)}
-              placeholder="Ví dụ: A, B hoặc MaSV"
+              placeholder="A, B"
               className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-mono text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-purple-500"
             />
           </div>
@@ -178,19 +171,19 @@ export const ToolsView: React.FC = () => {
               onClick={handleComputeClosure}
               className="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-colors shadow-sm"
             >
-              1. Tính Bao Đóng X+
+              Tính bao đóng
             </button>
             <button
               onClick={handleFindAllKeys}
               className="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors shadow-sm"
             >
-              2. Tìm Tất Cả Khóa
+              Tìm khóa
             </button>
             <button
               onClick={handleAnalyzeNF}
               className="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors shadow-sm"
             >
-              3. Kiểm Tra Dạng Chuẩn
+              Dạng chuẩn
             </button>
           </div>
         </div>
@@ -200,7 +193,7 @@ export const ToolsView: React.FC = () => {
           <div className="space-y-4">
             <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
               <Sparkles className="w-4 h-4 text-amber-500" />
-              Kết quả giải toán chi tiết
+              Kết quả
             </h3>
 
             {/* Output 1: Closure Steps */}
@@ -306,7 +299,7 @@ export const ToolsView: React.FC = () => {
             {!closureResult && !keysResult && !normalFormResult && (
               <div className="text-center py-12 text-slate-400 text-xs space-y-2">
                 <Calculator className="w-10 h-10 text-slate-300 dark:text-slate-700 mx-auto" />
-                <p>Nhập dữ liệu bên trái và nhấn một trong ba nút phân tích để xem lời giải toán học tại đây.</p>
+                <p>Chưa có kết quả</p>
               </div>
             )}
           </div>

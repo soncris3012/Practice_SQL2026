@@ -59,16 +59,9 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
     <div className="max-w-5xl mx-auto space-y-8 pb-16">
       {/* Header */}
       <div className="p-6 rounded-2xl bg-gradient-to-r from-indigo-700 via-blue-700 to-slate-900 text-white shadow-lg space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur text-xs font-semibold text-blue-200">
-          <Layers className="w-3.5 h-3.5 text-amber-300" />
-          Bài Tập Tình Huống Doanh Nghiệp
-        </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-          Bài Tập Tổng Hợp Cuối Chương & Đồ Án Môn Học
+          Bài Tập Tổng Hợp
         </h1>
-        <p className="text-sm text-blue-100 max-w-2xl leading-relaxed">
-          Rèn luyện năng lực giải quyết bài toán lớn xuyên suốt: từ thiết kế mô hình thực thể ERD, chuẩn hóa 3NF, đến xây dựng CSDL, viết truy vấn thống kê nhiều bảng, thủ tục và triggers.
-        </p>
       </div>
 
       {/* Project Selector Bar */}
@@ -105,9 +98,9 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
         {/* Tasks Checklist */}
         <div className="space-y-4">
           <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center justify-between">
-            <span>Danh sách các nhiệm vụ cần thực hiện ({project.tasks.length} phần):</span>
+            <span>Nhiệm vụ ({project.tasks.length}):</span>
             <span className="text-xs font-normal text-slate-400">
-              Đã xong {completedTasks.length}/{project.tasks.length}
+              {completedTasks.length}/{project.tasks.length}
             </span>
           </h3>
 
@@ -155,7 +148,7 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-900/40 hover:bg-blue-100 text-blue-700 dark:text-blue-300 text-xs font-semibold shrink-0"
                     >
                       <Terminal className="w-3.5 h-3.5" />
-                      Mở trong SQL Playground
+                      SQL Playground
                     </button>
                   </div>
 
@@ -166,19 +159,19 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
                       className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline flex items-center gap-1"
                     >
                       {isSolutionOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
-                      {isSolutionOpen ? 'Ẩn đáp án & Hướng dẫn' : 'Xem đáp án tham khảo & Hướng dẫn giải'}
+                      {isSolutionOpen ? 'Ẩn đáp án' : 'Xem đáp án'}
                     </button>
 
                     {isSolutionOpen && (
                       <div className="mt-3 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-2 text-xs">
                         <div className="font-bold text-slate-700 dark:text-slate-300">
-                          Mã giải pháp:
+                          Lời giải:
                         </div>
                         <div className="p-3 rounded-lg bg-slate-900 text-slate-100 font-mono text-xs overflow-x-auto shadow-inner">
                           <pre>{task.solution}</pre>
                         </div>
                         <p className="text-slate-500 dark:text-slate-400 italic">
-                          * Giải thích: {task.explanation}
+                          {task.explanation}
                         </p>
                       </div>
                     )}

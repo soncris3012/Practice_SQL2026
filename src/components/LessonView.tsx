@@ -74,7 +74,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
         {/* Source Citation Badge */}
         <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/40 text-[11px] font-medium">
           <FileText className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-          <span>Nguồn: {lesson.source.pdf} • {lesson.source.slides}</span>
+          <span>{lesson.source.pdf} • {lesson.source.slides}</span>
         </div>
       </div>
 
@@ -93,7 +93,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
             }`}
           >
             <CheckCircle2 className={`w-4 h-4 ${isCompleted ? 'text-white' : 'text-slate-400'}`} />
-            {isCompleted ? 'Đã hoàn thành bài học' : 'Đánh dấu đã hoàn thành'}
+            {isCompleted ? 'Đã học' : 'Đánh dấu hoàn thành'}
           </button>
         </div>
       </div>
@@ -102,7 +102,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
       <section className="p-5 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-900/40 space-y-3">
         <div className="flex items-center gap-2 text-blue-700 dark:text-blue-300 font-bold text-sm">
           <Target className="w-4 h-4" />
-          <span>1. Mục tiêu cần đạt sau bài học</span>
+          <span>1. Mục tiêu</span>
         </div>
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
           {lesson.objectives.map((obj, idx) => (
@@ -119,7 +119,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
         <section className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-700/60 space-y-2">
           <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-semibold text-xs uppercase tracking-wider">
             <Info className="w-3.5 h-3.5 text-blue-500" />
-            <span>2. Kiến thức nền tảng cần biết trước khi học</span>
+            <span>2. Kiến thức nền tảng</span>
           </div>
           <div className="flex flex-wrap gap-2 text-xs text-slate-600 dark:text-slate-400">
             {lesson.prerequisites.map((req, idx) => (
@@ -135,7 +135,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
       <section className="space-y-6">
         <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-lg border-b border-slate-200 dark:border-slate-800 pb-2">
           <BookOpen className="w-5 h-5 text-blue-600" />
-          <span>3. Nội dung lý thuyết chi tiết</span>
+          <span>3. Lý thuyết</span>
         </div>
 
         {lesson.theorySections.map((sec, secIdx) => (
@@ -221,7 +221,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
         <section className="space-y-4">
           <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-lg border-b border-slate-200 dark:border-slate-800 pb-2">
             <Bookmark className="w-5 h-5 text-indigo-600" />
-            <span>4. Định nghĩa và thuật ngữ quan trọng</span>
+            <span>4. Định nghĩa & Thuật ngữ</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -254,7 +254,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
         <section className="space-y-4">
           <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-lg border-b border-slate-200 dark:border-slate-800 pb-2">
             <Layers className="w-5 h-5 text-purple-600" />
-            <span>5. Công thức, quy tắc hoặc tính chất cần ghi nhớ</span>
+            <span>5. Công thức & Quy tắc</span>
           </div>
 
           <div className="space-y-3">
@@ -285,7 +285,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
         <section className="space-y-4">
           <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-lg border-b border-slate-200 dark:border-slate-800 pb-2">
             <Lightbulb className="w-5 h-5 text-amber-500" />
-            <span>6. Ví dụ minh họa từng bước</span>
+            <span>6. Ví dụ minh họa</span>
           </div>
 
           <div className="space-y-4">
@@ -303,7 +303,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
 
                 <div className="space-y-1">
                   <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                    Đề bài / Tình huống:
+                    Bài toán:
                   </span>
                   <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300">
                     {ex.problem}
@@ -312,7 +312,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
 
                 <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-1">
                   <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                    Lời giải / Đáp án:
+                    Lời giải:
                   </span>
                   <p className="font-mono text-xs sm:text-sm text-slate-900 dark:text-slate-100 whitespace-pre-line">
                     {ex.solution}
@@ -320,7 +320,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
                 </div>
 
                 <p className="text-xs text-slate-500 dark:text-slate-400 italic">
-                  * Giải thích: {ex.explanation}
+                  {ex.explanation}
                 </p>
               </div>
             ))}
@@ -333,7 +333,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
         <section className="space-y-3">
           <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
             <Share2 className="w-4 h-4 text-emerald-500" />
-            <span>7. Ứng dụng trong các dự án thực tế</span>
+            <span>7. Ứng dụng thực tế</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {lesson.realWorldApplications.map((app, idx) => (
@@ -358,7 +358,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
         <section className="space-y-3">
           <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-bold text-base">
             <AlertTriangle className="w-4 h-4" />
-            <span>8. Những lỗi sai và nhầm lẫn thường gặp khi thi</span>
+            <span>8. Lỗi thường gặp</span>
           </div>
 
           <div className="space-y-2.5">
@@ -369,7 +369,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
               >
                 <div className="flex items-start gap-2">
                   <span className="text-xs font-bold text-rose-700 dark:text-rose-400 shrink-0">
-                    Sai lầm:
+                    Lỗi:
                   </span>
                   <span className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium">
                     {mis.mistake}
@@ -378,7 +378,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
                 <div className="text-xs text-slate-600 dark:text-slate-400 pl-4 border-l-2 border-rose-300 dark:border-rose-800">
                   <div><strong>Hậu quả:</strong> {mis.consequence}</div>
                   <div className="text-emerald-700 dark:text-emerald-400 font-medium mt-0.5">
-                    <strong>Cách khắc phục:</strong> {mis.howToFix}
+                    <strong>Khắc phục:</strong> {mis.howToFix}
                   </div>
                 </div>
               </div>
@@ -391,7 +391,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
       <section className="p-5 rounded-2xl bg-gradient-to-br from-slate-900 to-indigo-950 text-white space-y-3 shadow-md">
         <h4 className="font-bold text-sm flex items-center gap-2 text-indigo-300">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>9. Tóm tắt kiến thức cốt lõi cần nhớ</span>
+          <span>9. Tóm tắt</span>
         </h4>
         <ul className="space-y-1.5 text-xs sm:text-sm text-slate-200">
           {lesson.summary.map((sum, idx) => (
@@ -408,7 +408,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
         <section className="space-y-4">
           <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-lg border-b border-slate-200 dark:border-slate-800 pb-2">
             <HelpCircle className="w-5 h-5 text-blue-600" />
-            <span>10. Câu hỏi tự kiểm tra kiến thức</span>
+            <span>10. Câu hỏi ôn tập</span>
           </div>
 
           <div className="space-y-4">
@@ -460,7 +460,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
                   {showExpl && (
                     <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200 text-xs space-y-1">
                       <div className="font-bold">
-                        Đáp án đúng: {q.answer}
+                        Đáp án: {q.answer}
                       </div>
                       <p>{q.explanation}</p>
                     </div>
