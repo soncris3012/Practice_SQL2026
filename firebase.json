@@ -1,0 +1,21 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json",
+    "database": "(default)",
+    "location": "asia-southeast1"
+  },
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "SQL Server Workbench",
+        "supportEmail": "sn30122006@gmail.com",
+        "authorizedRedirectUris": [
+          "https://database-f972e.firebaseapp.com/__/auth/handler",
+          "https://practice-sql2026.vercel.app",
+          "http://localhost:3000"
+        ]
+      }
+    }
+  }
+}
