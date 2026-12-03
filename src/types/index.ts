@@ -1,5 +1,7 @@
 export type Level = 'Cơ bản' | 'Trung bình' | 'Nâng cao';
 
+export type DatabaseId = 'QL_SinhVien' | 'QL_BanHang' | 'QL_NhanSu' | 'QL_ThuVien';
+
 export interface LessonSource {
   pdf: string;
   chapter: string;
@@ -114,28 +116,41 @@ export interface TableSchema {
 }
 
 export interface SampleDatabase {
-  id: 'qlsv' | 'qlda' | 'qlbh' | 'qltv';
+  id: DatabaseId;
+  legacyId: 'qlsv' | 'qlbh' | 'qlda' | 'qltv';
   name: string;
-  tagline: string;
+  displayName: string;
   description: string;
   initSql: string;
   tables: TableSchema[];
 }
 
+export type ExerciseGradingMode = 'result' | 'dml_state' | 'ddl_table';
+
+export type ExerciseCategory =
+  | 'SELECT & Lọc cơ bản'
+  | 'JOIN & Đại số quan hệ'
+  | 'GROUP BY, HAVING & Hàm T-SQL'
+  | 'Subquery, CTE & Window'
+  | 'DDL, DML, Chuẩn hóa & Giao dịch';
+
 export interface Exercise {
   id: string;
   chapterId: string;
+  chapterLabel: string;
+  category: ExerciseCategory;
   title: string;
   level: Level;
   topic: string;
-  database: 'qlsv' | 'qlda' | 'qlbh' | 'qltv';
+  database: DatabaseId;
+  gradingMode?: ExerciseGradingMode;
   description: string;
+  relatedTables: string[];
   requirements: string[];
-  sampleExpectedOutput?: {
-    columns: string[];
-    rows: any[][];
-  };
+  syntaxSummary: string[];
   validationQuery: string;
+  checkOrder?: boolean;
+  requireExactColumnNames?: boolean;
   hints: string[];
   solution: string;
   explanation: string;
@@ -159,12 +174,12 @@ export interface ComprehensiveProject {
   tasks: ProjectTask[];
 }
 
-export type QuizQuestionType = 
-  | 'single_choice' 
-  | 'multiple_choice' 
-  | 'true_false' 
-  | 'fill_blank' 
-  | 'predict_output' 
+export type QuizQuestionType =
+  | 'single_choice'
+  | 'multiple_choice'
+  | 'true_false'
+  | 'fill_blank'
+  | 'predict_output'
   | 'find_bug';
 
 export interface QuizQuestion {
@@ -207,4 +222,77 @@ export interface MindmapNode {
   category: 'core' | 'modeling' | 'theory' | 'sql' | 'admin' | 'programming' | 'advanced';
   description: string;
   connections: string[];
+}
+
+// Workbench Execution & Messaging Types
+export interface QueryResult {
+  statementIndex?: number;
+  title?: string;
+  columns: string[];
+  values: any[][];
+}
+
+export interface ConsoleMessage {
+  type: 'info' | 'error' | 'warning' | 'success';
+  text: string;
+}
+
+export interface ExecutionResult {
+  success: boolean;
+  results: QueryResult[];
+  messages: ConsoleMessage[];
+  totalRowsAffected: number;
+  executionTimeMs: number;
+  formattedElapsed: string;
+  hasMutatedSchemaOrData: boolean;
+  switchedDatabase?: DatabaseId;
+}
+
+export interface ValidationResult {
+  isCorrect: boolean;
+  message: string;
+  diagnosticDetails?: string;
+  userResult?: QueryResult;
+  expectedResult?: QueryResult;
+}
+
+export interface LiveColumnInfo {
+  name: string;
+  type: string;
+  pk: boolean;
+  fk?: { table: string; column: string };
+  nullable: boolean;
+}
+
+export interface LiveTableInfo {
+  name: string;
+  objectType: 'table' | 'view';
+  columns: LiveColumnInfo[];
+}
+
+// Cloud & Local Persistence Types
+export type ExerciseProgressStatus = 'passed' | 'attempted';
+
+export interface ExerciseProgressItem {
+  exerciseId: string;
+  status: ExerciseProgressStatus;
+  lastSql: string;
+  updatedAt: number;
+}
+
+export interface SavedQueryItem {
+  id: string;
+  title: string;
+  dbName: DatabaseId;
+  sqlContent: string;
+  updatedAt: number;
+}
+
+export type SyncStateStatus = 'local' | 'saving' | 'synced' | 'error';
+
+export interface CloudSyncStatus {
+  state: SyncStateStatus;
+  label: string;
+  lastSyncedAt?: string;
+  errorDetail?: string;
 }

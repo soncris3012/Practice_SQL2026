@@ -3,61 +3,93 @@
 @tailwind utilities;
 
 :root {
-  --foreground: #0f172a;
-  --background: #f8fafc;
-  --surface: #ffffff;
-  --surface-raised: #f1f5f9;
-  --border: #e2e8f0;
-  --border-subtle: #cbd5e1;
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
+  --ssms-bg: #ffffff;
+  --ssms-chrome: #f3f3f3;
+  --ssms-chrome-alt: #eaeaea;
+  --ssms-hover: #e5e5e5;
+  --ssms-border: #cccccc;
+  --ssms-grid-border: #d4d4d4;
+  --ssms-text: #1e1e1e;
+  --ssms-text-muted: #5a5a5a;
+  --ssms-accent: #0078d4;
+  --ssms-accent-hover: #106ebe;
+  --ssms-exec: #2e7d32;
+  --ssms-null-bg: #fff9c4;
+  --ssms-null-text: #5f5a32;
+  --ssms-error: #d32f2f;
 }
 
 .dark {
-  --foreground: #f8fafc;
-  --background: #090d16;
-  --surface: #0f172a;
-  --surface-raised: #1e293b;
-  --border: #1e293b;
-  --border-subtle: #334155;
-  --primary: #3b82f6;
-  --primary-hover: #2563eb;
+  --ssms-bg: #1e1e1e;
+  --ssms-chrome: #252526;
+  --ssms-chrome-alt: #2d2d30;
+  --ssms-hover: #37373d;
+  --ssms-border: #3c3c3c;
+  --ssms-grid-border: #3c3c3c;
+  --ssms-text: #d4d4d4;
+  --ssms-text-muted: #9d9d9d;
+  --ssms-accent: #007acc;
+  --ssms-accent-hover: #1c97ea;
+  --ssms-exec: #388e3c;
+  --ssms-null-bg: #2d2a1b;
+  --ssms-null-text: #b8b388;
+  --ssms-error: #f48771;
 }
 
+html,
 body {
-  color: var(--foreground);
-  background-color: var(--background);
-  min-height: 100vh;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  letter-spacing: -0.011em;
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--ssms-text);
+  background-color: var(--ssms-bg);
+  font-family: 'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Crisp developer UI scrollbar */
-::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-.dark ::-webkit-scrollbar-thumb {
-  background: #334155;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+.font-sql {
+  font-family: 'Consolas', 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Tabular figures for numbers, counters, time */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Crisp Desktop IDE Scrollbars (zero bubble rounding) */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--ssms-chrome);
+}
+::-webkit-scrollbar-thumb {
+  background: #bdbdbd;
+  border-radius: 0px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #424242;
+  border-radius: 0px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9e9e9e;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #5a5a5a;
+}
+
+/* Override CodeMirror padding & focus outline to match SSMS */
+.cm-editor {
+  height: 100% !important;
+  outline: none !important;
+}
+.cm-scroller {
+  font-family: 'Consolas', 'JetBrains Mono', 'Fira Code', monospace !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
 }
