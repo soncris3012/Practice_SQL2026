@@ -44,17 +44,17 @@ export const mockFinalExam: Quiz = {
       id: 'fe-04',
       type: 'single_choice',
       question: 'Trong đại số quan hệ, phép toán nào sau đây là phép toán hai ngôi yêu cầu hai quan hệ tham gia phải khả hợp (Union-compatible)?',
-      options: ['Phép chiếu (pi)', 'Phép chọn (sigma)', 'Phép hợp (U)', 'Phép tích Đề-các (x)'],
-      correctAnswer: 'Phép hợp (U)',
+      options: ['Phép chiếu (π)', 'Phép chọn (σ)', 'Phép hợp (∪)', 'Phép tích Đề-các (×)'],
+      correctAnswer: 'Phép hợp (∪)',
       explanation: 'Phép hợp, giao và trừ tập hợp bắt buộc hai quan hệ phải có cùng bậc và cùng kiểu dữ liệu tương ứng.'
     },
     {
       id: 'fe-05',
       type: 'single_choice',
-      question: 'Cho R(A, B, C, D) với F = { A -> B, B -> C, C -> D }. Bao đóng của tập thuộc tính {A} là gì?',
+      question: 'Cho R(A, B, C, D) với F = { A → B, B → C, C → D }. Bao đóng của tập thuộc tính {A} là gì?',
       options: ['{A, B}', '{A, B, C}', '{A, B, C, D}', '{B, C, D}'],
       correctAnswer: '{A, B, C, D}',
-      explanation: 'A -> B nạp B, B -> C nạp C, C -> D nạp D. Do đó A+ = ABCD = R.'
+      explanation: 'A → B nạp B, B → C nạp C, C → D nạp D. Do đó A^{+} = ABCD = R.'
     },
     {
       id: 'fe-06',
@@ -113,12 +113,12 @@ export const mockFinalExam: Quiz = {
       type: 'single_choice',
       question: 'Một phép tách R thành (R1, R2) là nối không mất thông tin (Lossless Join) khi và chỉ khi:',
       options: [
-        '(R1 ∩ R2) -> (R1 - R2) thuộc F+ HOẶC (R1 ∩ R2) -> (R2 - R1) thuộc F+',
+        '(R_{1} ∩ R_{2}) → (R_{1} − R_{2}) thuộc F^{+} HOẶC (R_{1} ∩ R_{2}) → (R_{2} − R_{1}) thuộc F^{+}',
         'R1 và R2 không có thuộc tính chung nào',
         'Số thuộc tính của R1 bằng số thuộc tính của R2',
         'Cả hai bảng đều đạt dạng chuẩn 3NF'
       ],
-      correctAnswer: '(R1 ∩ R2) -> (R1 - R2) thuộc F+ HOẶC (R1 ∩ R2) -> (R2 - R1) thuộc F+',
+      correctAnswer: '(R_{1} ∩ R_{2}) → (R_{1} − R_{2}) thuộc F^{+} HOẶC (R_{1} ∩ R_{2}) → (R_{2} − R_{1}) thuộc F^{+}',
       explanation: 'Định lý tách 2 quan hệ: Phần giao phải là siêu khóa của ít nhất một trong hai bảng con.'
     },
     {

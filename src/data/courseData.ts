@@ -91,12 +91,12 @@ export const courseChapters: Chapter[] = [
         "formulasAndRules": [
           {
             "name": "Quy tắc độc lập dữ liệu vật lý",
-            "formula": "Internal Level Change !=> Conceptual Level Change",
+            "formula": "Internal Level Change ⇏ Conceptual Level Change",
             "explanation": "Thay đổi cách lưu trữ vật lý (như tạo thêm index, đổi ổ đĩa lưu trữ) không làm thay đổi lược đồ quan niệm hay ứng dụng người dùng."
           },
           {
             "name": "Quy tắc độc lập dữ liệu logic",
-            "formula": "Conceptual Level Change !=> External View Change",
+            "formula": "Conceptual Level Change ⇏ External View Change",
             "explanation": "Thêm một bảng mới hoặc thêm thuộc tính mới vào CSDL không làm ảnh hưởng đến các khung nhìn hiện có của người dùng."
           }
         ],
@@ -415,12 +415,12 @@ export const courseChapters: Chapter[] = [
         "formulasAndRules": [
           {
             "name": "Điều kiện Khóa ứng viên (Candidate Key)",
-            "formula": "K là khóa <=> (K định danh duy nhất t) AND (Không tồn tại K' c K sao cho K' định danh duy nhất t)",
+            "formula": "K là khóa ⇔ (K định danh duy nhất t) AND (Không tồn tại K' ⊂ K sao cho K' định danh duy nhất t)",
             "explanation": "Khóa phải thỏa mãn 2 tính chất: Tính duy nhất (Uniqueness) và Tính tối thiểu (Minimality)."
           },
           {
             "name": "Ràng buộc toàn vẹn thực thể",
-            "formula": "Với mọi t thuộc r, t[PK] != NULL",
+            "formula": "Với mọi t thuộc r, t[PK] ≠ NULL",
             "explanation": "Không cho phép bất kỳ thành phần nào của khóa chính mang giá trị NULL."
           }
         ],
@@ -582,7 +582,7 @@ export const courseChapters: Chapter[] = [
           "id": "t2",
           "title": "Ánh xạ Phiếu mượn giữa Độc giả và Sách",
           "instruction": "Độc giả mượn Sách có thuộc tính NgayMuon, NgayTra. Hãy tạo bảng PHIEUMUON.",
-          "solution": "PHIEUMUON(MaPM, MaDG, MaSach, NgayMuon, NgayTra, TrangThai) với FK MaDG -> DOCGIA(MaDG), FK MaSach -> SACH(MaSach).",
+          "solution": "PHIEUMUON(MaPM, MaDG, MaSach, NgayMuon, NgayTra, TrangThai) với FK MaDG → DOCGIA(MaDG), FK MaSach → SACH(MaSach).",
           "explanation": "Mỗi lần mượn được cấp 1 mã phiếu mượn riêng biệt, liên kết với độc giả và cuốn sách tương ứng."
         }
       ]
@@ -610,7 +610,7 @@ export const courseChapters: Chapter[] = [
         {
           "id": "q2-2",
           "type": "single_choice",
-          "question": "Một quan hệ có 3 khóa ứng viên K1, K2, K3. Khẳng định nào sau đây là đúng?",
+          "question": "Một quan hệ có 3 khóa ứng viên K_{1}, K_{2}, K_{3}. Khẳng định nào sau đây là đúng?",
           "options": [
             "Cả 3 khóa đều là khóa chính",
             "Chỉ chọn 1 khóa làm khóa chính, các khóa còn lại gọi là khóa thay thế (Alternate Keys)",
@@ -644,7 +644,7 @@ export const courseChapters: Chapter[] = [
           "slides": "Slide 2 - 40"
         },
         "objectives": [
-          "Nắm vững định nghĩa và tính chất của 5 phép toán cơ bản: Chọn (sigma), Chiếu (pi), Hợp (union), Trừ (difference), Tích Đề-các (Cartesian product).",
+          "Nắm vững định nghĩa và tính chất của 5 phép toán cơ bản: Chọn (σ), Chiếu (π), Hợp (∪), Trừ (−), Tích Đề-các (×).",
           "Hiểu điều kiện khả hợp (Union-compatibility) đối với các phép toán tập hợp.",
           "Viết được biểu thức đại số quan hệ cho các truy vấn đơn giản và kết hợp."
         ],
@@ -658,16 +658,16 @@ export const courseChapters: Chapter[] = [
             "content": "Đại số quan hệ là một ngôn ngữ truy vấn hình thức mang tính thủ tục (Procedural Query Language). Đầu vào là một hoặc hai quan hệ và kết quả trả về là một quan hệ mới.",
             "subsections": [
               {
-                "title": "Phép Chọn (Selection - sigma)",
-                "body": "Cú pháp: sigma_{điều_kiện}(R). Phép chọn lọc ra các dòng (bộ giá trị) thỏa mãn biểu thức điều kiện logic. Điều kiện là sự kết hợp của các toán tử so sánh (=, !=, <, <=, >, >=) và toán tử logic (AND, OR, NOT)."
+                "title": "Phép Chọn (Selection − σ)",
+                "body": "Cú pháp: σ_{điều_kiện}(R). Phép chọn lọc ra các dòng (bộ giá trị) thỏa mãn biểu thức điều kiện logic. Điều kiện là sự kết hợp của các toán tử so sánh (=, ≠, <, ≤, >, ≥) và toán tử logic (AND, OR, NOT)."
               },
               {
-                "title": "Phép Chiếu (Projection - pi)",
-                "body": "Cú pháp: pi_{danh_sách_cột}(R). Phép chiếu lọc ra các cột theo danh sách chỉ định và tự động loại bỏ các dòng trùng lặp (Duplicate Elimination) do kết quả là một tập hợp."
+                "title": "Phép Chiếu (Projection − π)",
+                "body": "Cú pháp: π_{danh_sách_cột}(R). Phép chiếu lọc ra các cột theo danh sách chỉ định và tự động loại bỏ các dòng trùng lặp (Duplicate Elimination) do kết quả là một tập hợp."
               },
               {
                 "title": "Các phép toán tập hợp: Hợp, Trừ, Tích Đề-các",
-                "body": "Phép Hợp (R U S) và Phép Trừ (R - S) yêu cầu R và S phải khả hợp (cùng số thuộc tính và các miền giá trị tương ứng tương thích). Phép tích Đề-các (R x S) ghép từng dòng của R với mọi dòng của S."
+                "body": "Phép Hợp (R ∪ S) và Phép Trừ (R − S) yêu cầu R và S phải khả hợp (cùng số thuộc tính và các miền giá trị tương ứng tương thích). Phép tích Đề-các (R × S) ghép từng dòng của R với mọi dòng của S."
               }
             ]
           }
@@ -676,12 +676,12 @@ export const courseChapters: Chapter[] = [
           {
             "term": "Phép Chọn (Selection)",
             "definition": "Toán tử một ngôi lọc các bộ thỏa mãn điều kiện vị từ P.",
-            "note": "Ký hiệu sigma_P(R)."
+            "note": "Ký hiệu σ_{P}(R)."
           },
           {
             "term": "Phép Chiếu (Projection)",
             "definition": "Toán tử một ngôi trích xuất một tập con các thuộc tính từ quan hệ.",
-            "note": "Ký hiệu pi_A(R)."
+            "note": "Ký hiệu π_{A}(R)."
           },
           {
             "term": "Khả hợp (Union Compatibility)",
@@ -692,12 +692,12 @@ export const courseChapters: Chapter[] = [
         "formulasAndRules": [
           {
             "name": "Kích thước kết quả Phép Chọn và Chiếu",
-            "formula": "|sigma_P(R)| <= |R|;  |pi_A(R)| <= |R|",
+            "formula": "|σ_{P}(R)| ≤ |R|;  |π_{A}(R)| ≤ |R|",
             "explanation": "Phép chọn giảm số dòng, phép chiếu giảm số cột và có thể giảm số dòng nếu có trùng lặp."
           },
           {
             "name": "Kích thước kết quả Tích Đề-các",
-            "formula": "|R x S| = |R| * |S|; deg(R x S) = deg(R) + deg(S)",
+            "formula": "|R × S| = |R| * |S|; deg(R × S) = deg(R) + deg(S)",
             "explanation": "Số dòng bằng tích số dòng, số cột bằng tổng số cột."
           }
         ],
@@ -705,7 +705,7 @@ export const courseChapters: Chapter[] = [
           {
             "title": "Truy vấn tìm họ tên sinh viên lớp CNTT01 có học bổng > 1 triệu",
             "problem": "Viết biểu thức đại số quan hệ trên quan hệ SinhVien(MaSV, HoTen, HocBong, MaLop).",
-            "solution": "pi_{HoTen}(sigma_{MaLop = 'CNTT01' AND HocBong > 1000000}(SinhVien))",
+            "solution": "π_{HoTen}(σ_{MaLop = 'CNTT01' AND HocBong > 1000000}(SinhVien))",
             "explanation": "Thực hiện phép chọn trước để lọc đúng các sinh viên thỏa mãn điều kiện, sau đó chiếu lấy cột HoTen."
           }
         ],
@@ -731,12 +731,12 @@ export const courseChapters: Chapter[] = [
           {
             "question": "Phép toán nào trong đại số quan hệ làm giảm số lượng thuộc tính (cột) của quan hệ?",
             "options": [
-              "Phép chọn (sigma)",
-              "Phép chiếu (pi)",
-              "Phép hợp (U)",
-              "Phép tích Đề-các (x)"
+              "Phép chọn (σ)",
+              "Phép chiếu (π)",
+              "Phép hợp (∪)",
+              "Phép tích Đề-các (×)"
             ],
-            "answer": "Phép chiếu (pi)",
+            "answer": "Phép chiếu (π)",
             "explanation": "Phép chiếu trích xuất một danh sách thuộc tính cụ thể, loại bỏ các thuộc tính không được liệt kê."
           }
         ]
@@ -768,7 +768,7 @@ export const courseChapters: Chapter[] = [
             "subsections": [
               {
                 "title": "Theta-Join và Natural Join (Nối tự nhiên)",
-                "body": "Theta-Join là tích Đề-các đi kèm điều kiện chọn: R |><|_theta S = sigma_theta(R x S). Nối tự nhiên (ký hiệu |><|) là nối bằng trên các thuộc tính cùng tên của 2 quan hệ, sau đó loại bỏ thuộc tính trùng lặp."
+                "body": "Theta-Join là tích Đề-các đi kèm điều kiện chọn: R ⋈_{θ} S = σ_{θ}(R × S). Nối tự nhiên (ký hiệu ⋈) là nối bằng trên các thuộc tính cùng tên của 2 quan hệ, sau đó loại bỏ thuộc tính trùng lặp."
               },
               {
                 "title": "Nối ngoài (Outer Joins)",
@@ -791,7 +791,7 @@ export const courseChapters: Chapter[] = [
           {
             "term": "Nối tự nhiên (Natural Join)",
             "definition": "Nối bằng trên các cột cùng tên và tự động khử cột trùng lặp.",
-            "note": "Ký hiệu R |><| S."
+            "note": "Ký hiệu R ⋈ S."
           },
           {
             "term": "Phép chia (Division)",
@@ -801,13 +801,13 @@ export const courseChapters: Chapter[] = [
           {
             "term": "Left Outer Join",
             "definition": "Phép nối giữ lại toàn bộ các dòng của bảng bên trái, điền NULL cho bên phải nếu không khớp.",
-            "note": "Ký hiệu R =|>< S."
+            "note": "Ký hiệu R ⟕ S."
           }
         ],
         "formulasAndRules": [
           {
             "name": "Công thức định nghĩa phép chia qua các phép toán cơ bản",
-            "formula": "R / S = pi_{A-B}(R) - pi_{A-B}((pi_{A-B}(R) x S) - R)",
+            "formula": "R ÷ S = π_{A−B}(R) − π_{A−B}((π_{A−B}(R) × S) − R)",
             "explanation": "Lấy tất cả các ứng viên trừ đi các ứng viên thiếu ít nhất một phần tử của S."
           }
         ],
@@ -815,7 +815,7 @@ export const courseChapters: Chapter[] = [
           {
             "title": "Tìm nhân viên làm việc cho tất cả các đề án do phòng 'PB01' chủ trì",
             "problem": "Cho quan hệ PhanCong(MaNV, MaDA) và DeAn(MaDA, PhongChuTri).",
-            "solution": "PhanCong[MaNV, MaDA] / (pi_{MaDA}(sigma_{PhongChuTri = 'PB01'}(DeAn)))",
+            "solution": "PhanCong[MaNV, MaDA] ÷ (π_{MaDA}(σ_{PhongChuTri = 'PB01'}(DeAn)))",
             "explanation": "Tập chia S là danh sách MaDA của phòng PB01. Quan hệ bị chia R là PhanCong. Phép chia trả về các MaNV thỏa mãn."
           }
         ],
@@ -841,10 +841,10 @@ export const courseChapters: Chapter[] = [
           {
             "question": "Phép toán nào sau đây dùng để tìm sinh viên đã tham gia TẤT CẢ các đề án của công ty?",
             "options": [
-              "Phép chọn (sigma)",
-              "Phép tích Đề-các (x)",
+              "Phép chọn (σ)",
+              "Phép tích Đề-các (×)",
               "Phép chia (/)",
-              "Phép nối tự nhiên (|><|)"
+              "Phép nối tự nhiên (⋈)"
             ],
             "answer": "Phép chia (/)",
             "explanation": "Phép chia là phép toán đại số quan hệ đặc trưng để trả lời truy vấn bao hàm toàn bộ (Universal Quantifier)."
@@ -863,14 +863,14 @@ export const courseChapters: Chapter[] = [
           "id": "t1",
           "title": "Truy vấn danh sách nhân viên phòng 'Nghiên cứu'",
           "instruction": "Biểu diễn bằng biểu thức ĐSQH tìm Mã NV và Họ tên nhân viên thuộc phòng ban có tên 'Nghiên cứu & Phát triển'.",
-          "solution": "pi_{MaNV, HoTen}(NhanVien |><|_{NhanVien.MaPB = PhongBan.MaPB} (sigma_{TenPB = 'Nghiên cứu & Phát triển'}(PhongBan)))",
+          "solution": "π_{MaNV, HoTen}(NhanVien ⋈_{NhanVien.MaPB = PhongBan.MaPB} (σ_{TenPB = 'Nghiên cứu & Phát triển'}(PhongBan)))",
           "explanation": "Lọc phòng ban trước để tối ưu, sau đó kết nối với NhanVien và chiếu các cột cần thiết."
         },
         {
           "id": "t2",
           "title": "Tìm nhân viên không có thân nhân nào",
           "instruction": "Biểu diễn bằng biểu thức ĐSQH.",
-          "solution": "pi_{MaNV}(NhanVien) - pi_{MaNV}(ThanNhan)",
+          "solution": "π_{MaNV}(NhanVien) − π_{MaNV}(ThanNhan)",
           "explanation": "Tập tất cả mã nhân viên trừ đi tập mã nhân viên đã có thân nhân."
         }
       ]
@@ -885,7 +885,7 @@ export const courseChapters: Chapter[] = [
         {
           "id": "q3-1",
           "type": "single_choice",
-          "question": "Nếu quan hệ R có 10 dòng và S có 5 dòng, phép tích Đề-các R x S có bao nhiêu dòng?",
+          "question": "Nếu quan hệ R có 10 dòng và S có 5 dòng, phép tích Đề-các R × S có bao nhiêu dòng?",
           "options": [
             "15 dòng",
             "50 dòng",
@@ -919,7 +919,7 @@ export const courseChapters: Chapter[] = [
     "pdfFilename": "BaiGiang4.pdf",
     "totalPages": 42,
     "badge": "Lý thuyết thiết kế quan hệ hình thức",
-    "description": "Nghiên cứu nguyên nhân dư thừa dữ liệu và dị thường cập nhật, định nghĩa hình thức Phụ thuộc hàm (FD), Hệ tiên đề Armstrong, các quy tắc dẫn xuất và thuật toán tìm bao đóng X+.",
+    "description": "Nghiên cứu nguyên nhân dư thừa dữ liệu và dị thường cập nhật, định nghĩa hình thức Phụ thuộc hàm (FD), Hệ tiên đề Armstrong, các quy tắc dẫn xuất và thuật toán tìm bao đóng X^{+}.",
     "lessons": [
       {
         "id": "bai-4-1",
@@ -956,11 +956,11 @@ export const courseChapters: Chapter[] = [
             "subsections": [
               {
                 "title": "Định nghĩa hình thức",
-                "body": "Cho lược đồ quan hệ R và hai tập con thuộc tính X, Y c R. Ta nói X xác định hàm Y (hoặc Y phụ thuộc hàm vào X), ký hiệu X -> Y, nếu trong mọi quan hệ hợp lệ r(R), hễ hai bộ t1, t2 có t1[X] = t2[X] thì bắt buộc t1[Y] = t2[Y]."
+                "body": "Cho lược đồ quan hệ R và hai tập con thuộc tính X, Y ⊆ R. Ta nói X xác định hàm Y (hoặc Y phụ thuộc hàm vào X), ký hiệu X → Y, nếu trong mọi quan hệ hợp lệ r(R), hễ hai bộ t_{1}, t_{2} có t_{1}[X] = t_{2}[X] thì bắt buộc t_{1}[Y] = t_{2}[Y]."
               },
               {
                 "title": "Phụ thuộc hàm hiển nhiên (Trivial FD)",
-                "body": "Phụ thuộc hàm X -> Y được gọi là hiển nhiên nếu Y c X (tập Y là tập con của tập X). Ví dụ: (MaSV, HoTen) -> MaSV luôn luôn đúng với mọi bảng."
+                "body": "Phụ thuộc hàm X → Y được gọi là hiển nhiên nếu Y ⊆ X (tập Y là tập con của tập X). Ví dụ: (MaSV, HoTen) → MaSV luôn luôn đúng với mọi bảng."
               }
             ]
           }
@@ -968,8 +968,8 @@ export const courseChapters: Chapter[] = [
         "definitions": [
           {
             "term": "Phụ thuộc hàm (Functional Dependency - FD)",
-            "definition": "Mối ràng buộc X -> Y: Giá trị của X quyết định duy nhất giá trị của Y.",
-            "note": "Ký hiệu X -> Y."
+            "definition": "Mối ràng buộc X → Y: Giá trị của X quyết định duy nhất giá trị của Y.",
+            "note": "Ký hiệu X → Y."
           },
           {
             "term": "Dị thường cập nhật (Update Anomaly)",
@@ -985,14 +985,14 @@ export const courseChapters: Chapter[] = [
         "formulasAndRules": [
           {
             "name": "Định nghĩa toán học của Phụ thuộc hàm",
-            "formula": "X -> Y <=> (V t1, t2 thuộc r: t1[X] = t2[X] => t1[Y] = t2[Y])",
+            "formula": "X → Y ⇔ (∀ t_{1}, t_{2} thuộc r: t_{1}[X] = t_{2}[X] ⇒ t_{1}[Y] = t_{2}[Y])",
             "explanation": "Biết giá trị X thì xác định được duy nhất một giá trị Y."
           }
         ],
         "examples": [
           {
             "title": "Xác định phụ thuộc hàm trong thực tế",
-            "problem": "Trong bài toán Quản lý sinh viên, xét các phụ thuộc hàm: MaSV -> HoTen; MaSV -> MaLop; MaLop -> TenLop; MaLop -> MaKhoa.",
+            "problem": "Trong bài toán Quản lý sinh viên, xét các phụ thuộc hàm: MaSV → HoTen; MaSV → MaLop; MaLop → TenLop; MaLop → MaKhoa.",
             "solution": "Các phụ thuộc hàm trên đều đúng về mặt ngữ nghĩa thế giới thực.",
             "explanation": "Mỗi mã sinh viên ứng với 1 họ tên và 1 lớp. Mỗi mã lớp ứng với 1 tên lớp và 1 khoa."
           }
@@ -1006,26 +1006,26 @@ export const courseChapters: Chapter[] = [
         "commonMistakes": [
           {
             "mistake": "Căn cứ vào dữ liệu mẫu hiện thời trong bảng để khẳng định phụ thuộc hàm luôn đúng.",
-            "consequence": "Khẳng định HoTen -> NgaySinh chỉ vì trong bảng mẫu không có ai trùng tên.",
+            "consequence": "Khẳng định HoTen → NgaySinh chỉ vì trong bảng mẫu không có ai trùng tên.",
             "howToFix": "Phụ thuộc hàm là ràng buộc ngữ nghĩa của toàn bộ thế giới thực, không phải là tính chất ngẫu nhiên của một vài dòng dữ liệu mẫu."
           }
         ],
         "summary": [
           "Dư thừa dữ liệu sinh ra dị thường thêm, xóa, sửa.",
-          "Phụ thuộc hàm X -> Y là công cụ hình thức mô tả mối quan hệ giữa các thuộc tính.",
+          "Phụ thuộc hàm X → Y là công cụ hình thức mô tả mối quan hệ giữa các thuộc tính.",
           "Chuẩn hóa CSDL là quá trình phân rã bảng để loại bỏ các phụ thuộc hàm xấu."
         ],
         "selfCheckQuestions": [
           {
             "question": "Phụ thuộc hàm nào sau đây là phụ thuộc hàm hiển nhiên (Trivial FD)?",
             "options": [
-              "MaSV -> HoTen",
-              "AB -> A",
-              "MaLop -> MaKhoa",
-              "MaSV -> NgaySinh"
+              "MaSV → HoTen",
+              "AB → A",
+              "MaLop → MaKhoa",
+              "MaSV → NgaySinh"
             ],
-            "answer": "AB -> A",
-            "explanation": "AB -> A là phụ thuộc hàm hiển nhiên vì thuộc tính vế phải (A) là tập con của tập thuộc tính vế trái (AB)."
+            "answer": "AB → A",
+            "explanation": "AB → A là phụ thuộc hàm hiển nhiên vì thuộc tính vế phải (A) là tập con của tập thuộc tính vế trái (AB)."
           }
         ]
       },
@@ -1042,8 +1042,8 @@ export const courseChapters: Chapter[] = [
         "objectives": [
           "Nắm vững 3 tiên đề Armstrong cơ bản: Phản xạ, Tăng trưởng, Bắc cầu.",
           "Hiểu và áp dụng các quy tắc dẫn xuất: Quy tắc Hợp (Union), Quy tắc Phân rã (Decomposition), Quy tắc Tựa bắc cầu (Pseudo-transitivity).",
-          "Hiểu rõ khái niệm Bao đóng của tập thuộc tính (X+) đối với tập phụ thuộc hàm F.",
-          "Thực hiện thành thạo từng bước Thuật toán tìm bao đóng X+ với độ phức tạp hiệu quả."
+          "Hiểu rõ khái niệm Bao đóng của tập thuộc tính (X^{+}) đối với tập phụ thuộc hàm F.",
+          "Thực hiện thành thạo từng bước Thuật toán tìm bao đóng X^{+} với độ phức tạp hiệu quả."
         ],
         "prerequisites": [
           "Định nghĩa phụ thuộc hàm ở Bài 1.",
@@ -1056,21 +1056,21 @@ export const courseChapters: Chapter[] = [
             "subsections": [
               {
                 "title": "3 Tiên đề nguyên bản",
-                "body": "1) Tính phản xạ (Reflexivity): Nếu Y c X thì X -> Y; 2) Tính tăng trưởng (Augmentation): Nếu X -> Y thì XZ -> YZ với mọi Z; 3) Tính bắc cầu (Transitivity): Nếu X -> Y và Y -> Z thì X -> Z."
+                "body": "1) Tính phản xạ (Reflexivity): Nếu Y ⊆ X thì X → Y; 2) Tính tăng trưởng (Augmentation): Nếu X → Y thì XZ → YZ với mọi Z; 3) Tính bắc cầu (Transitivity): Nếu X → Y và Y → Z thì X → Z."
               },
               {
                 "title": "Các quy tắc dẫn xuất thông dụng",
-                "body": "1) Luật hợp: Nếu X -> Y và X -> Z thì X -> YZ; 2) Luật phân rã: Nếu X -> YZ thì X -> Y và X -> Z; 3) Luật tựa bắc cầu: Nếu X -> Y và WY -> Z thì WX -> Z."
+                "body": "1) Luật hợp: Nếu X → Y và X → Z thì X → YZ; 2) Luật phân rã: Nếu X → YZ thì X → Y và X → Z; 3) Luật tựa bắc cầu: Nếu X → Y và WY → Z thì WX → Z."
               }
             ]
           },
           {
             "sectionTitle": "2. Khái niệm và Thuật toán tìm Bao đóng tập thuộc tính",
-            "content": "Bao đóng của tập thuộc tính X đối với tập phụ thuộc hàm F (ký hiệu X+) là tập hợp tất cả các thuộc tính A sao cho phụ thuộc hàm X -> A được suy dẫn logic từ F.",
+            "content": "Bao đóng của tập thuộc tính X đối với tập phụ thuộc hàm F (ký hiệu X^{+}) là tập hợp tất cả các thuộc tính A sao cho phụ thuộc hàm X → A được suy dẫn logic từ F.",
             "subsections": [
               {
-                "title": "Thuật toán tìm X+",
-                "body": "Bước 1: Khởi tạo X+ = X. Bước 2: Lặp qua từng phụ thuộc hàm Y -> Z trong F, nếu Y c X+ thì bổ sung Z vào X+ (X+ = X+ U Z). Bước 3: Lặp lại Bước 2 cho đến khi X+ không thể nạp thêm thuộc tính nào nữa (điểm dừng)."
+                "title": "Thuật toán tìm X^{+}",
+                "body": "Bước 1: Khởi tạo X^{+} = X. Bước 2: Lặp qua từng phụ thuộc hàm Y → Z trong F, nếu Y ⊆ X^{+} thì bổ sung Z vào X^{+} (X^{+} = X^{+} ∪ Z). Bước 3: Lặp lại Bước 2 cho đến khi X^{+} không thể nạp thêm thuộc tính nào nữa (điểm dừng)."
               }
             ]
           }
@@ -1082,24 +1082,24 @@ export const courseChapters: Chapter[] = [
             "note": "Armstrong 1974."
           },
           {
-            "term": "Bao đóng của tập thuộc tính (X+)",
+            "term": "Bao đóng của tập thuộc tính (X^{+})",
             "definition": "Tập tất cả các thuộc tính có thể xác định được từ X dựa trên tập phụ thuộc hàm F.",
-            "note": "Ký hiệu X+."
+            "note": "Ký hiệu X^{+}."
           }
         ],
         "formulasAndRules": [
           {
-            "name": "Kiểm tra X -> Y có thuộc F+ hay không",
-            "formula": "X -> Y thuộc F+ <=> Y c X+",
-            "explanation": "Để kiểm tra một phụ thuộc hàm X -> Y có đúng hay không, chỉ cần tính bao đóng X+ và xem Y có phải tập con của X+ hay không."
+            "name": "Kiểm tra X → Y có thuộc F^{+} hay không",
+            "formula": "X → Y thuộc F^{+} ⇔ Y ⊆ X^{+}",
+            "explanation": "Để kiểm tra một phụ thuộc hàm X → Y có đúng hay không, chỉ cần tính bao đóng X^{+} và xem Y có phải tập con của X^{+} hay không."
           }
         ],
         "examples": [
           {
             "title": "Thuật toán tính bao đóng từng bước (Slide 37)",
-            "problem": "Cho lược đồ quan hệ R(A, B, C, D, E) và tập phụ thuộc hàm F = { A -> B, BC -> D, E -> C }. Hãy tính bao đóng (AE)+.",
-            "solution": "Bước 0: X(0) = {A, E}\nBước 1: Xét A -> B, do A thuộc X(0) nên nạp thêm B => X(1) = {A, E, B}\nBước 2: Xét E -> C, do E thuộc X(1) nên nạp thêm C => X(2) = {A, E, B, C}\nBước 3: Xét BC -> D, do BC c X(2) nên nạp thêm D => X(3) = {A, E, B, C, D}\nBước 4: X(4) = {A, B, C, D, E} = R. Dừng lại.",
-            "explanation": "Kết luận: (AE)+ = ABCDE. Do bao đóng chứa toàn bộ thuộc tính của R nên AE là một siêu khóa!"
+            "problem": "Cho lược đồ quan hệ R(A, B, C, D, E) và tập phụ thuộc hàm F = { A → B, BC → D, E → C }. Hãy tính bao đóng (AE)^{+}.",
+            "solution": "Bước 0: X^{(0)} = {A, E}\nBước 1: Xét A → B, do A thuộc X^{(0)} nên nạp thêm B ⇒ X^{(1)} = {A, E, B}\nBước 2: Xét E → C, do E thuộc X^{(1)} nên nạp thêm C ⇒ X^{(2)} = {A, E, B, C}\nBước 3: Xét BC → D, do BC ⊆ X^{(2)} nên nạp thêm D ⇒ X^{(3)} = {A, E, B, C, D}\nBước 4: X^{(4)} = {A, B, C, D, E} = R. Dừng lại.",
+            "explanation": "Kết luận: (AE)^{+} = ABCDE. Do bao đóng chứa toàn bộ thuộc tính của R nên AE là một siêu khóa!"
           }
         ],
         "realWorldApplications": [
@@ -1117,12 +1117,12 @@ export const courseChapters: Chapter[] = [
         ],
         "summary": [
           "Hệ tiên đề Armstrong gồm Phản xạ, Tăng trưởng, Bắc cầu.",
-          "Bao đóng X+ chứa tất cả các thuộc tính được xác định từ X.",
-          "X -> Y đúng khi và chỉ khi Y là tập con của X+."
+          "Bao đóng X^{+} chứa tất cả các thuộc tính được xác định từ X.",
+          "X → Y đúng khi và chỉ khi Y là tập con của X^{+}."
         ],
         "selfCheckQuestions": [
           {
-            "question": "Cho R(A, B, C) và F = { A -> B, B -> C }. Bao đóng A+ là tập nào?",
+            "question": "Cho R(A, B, C) và F = { A → B, B → C }. Bao đóng A^{+} là tập nào?",
             "options": [
               "{A}",
               "{A, B}",
@@ -1130,7 +1130,7 @@ export const courseChapters: Chapter[] = [
               "{B, C}"
             ],
             "answer": "{A, B, C}",
-            "explanation": "Khởi đầu {A}, A -> B nạp B thành {A, B}, B -> C nạp C thành {A, B, C}."
+            "explanation": "Khởi đầu {A}, A → B nạp B thành {A, B}, B → C nạp C thành {A, B, C}."
           }
         ]
       }
@@ -1139,22 +1139,22 @@ export const courseChapters: Chapter[] = [
       "id": "proj-ch4",
       "chapterId": "chuong-4",
       "title": "Dự án tổng hợp Chương 4: Tính toán bao đóng và kiểm tra tương đương tập phụ thuộc hàm",
-      "scenario": "Cho lược đồ quan hệ Quản lý Đào tạo: R(MaSV, MaLop, MaKhoa, TenLop, TenKhoa) với tập F = { MaSV -> MaLop; MaLop -> MaKhoa, TenLop; MaKhoa -> TenKhoa }.",
+      "scenario": "Cho lược đồ quan hệ Quản lý Đào tạo: R(MaSV, MaLop, MaKhoa, TenLop, TenKhoa) với tập F = { MaSV → MaLop; MaLop → MaKhoa, TenLop; MaKhoa → TenKhoa }.",
       "database": "qlsv",
       "tasks": [
         {
           "id": "t1",
-          "title": "Tính bao đóng MaSV+",
+          "title": "Tính bao đóng MaSV^{+}",
           "instruction": "Tính toán từng bước bao đóng của thuộc tính MaSV.",
-          "solution": "1) X0 = {MaSV}; 2) MaSV -> MaLop => X1 = {MaSV, MaLop}; 3) MaLop -> MaKhoa, TenLop => X2 = {MaSV, MaLop, MaKhoa, TenLop}; 4) MaKhoa -> TenKhoa => X3 = {MaSV, MaLop, MaKhoa, TenLop, TenKhoa}. MaSV+ = R.",
+          "solution": "1) X^{(0)} = {MaSV}; 2) MaSV → MaLop ⇒ X^{(1)} = {MaSV, MaLop}; 3) MaLop → MaKhoa, TenLop ⇒ X^{(2)} = {MaSV, MaLop, MaKhoa, TenLop}; 4) MaKhoa → TenKhoa ⇒ X^{(3)} = {MaSV, MaLop, MaKhoa, TenLop, TenKhoa}. MaSV^{+} = R.",
           "explanation": "MaSV xác định được toàn bộ thông tin của lớp và khoa, do đó MaSV là một siêu khóa."
         },
         {
           "id": "t2",
-          "title": "Kiểm tra phụ thuộc hàm MaSV -> TenKhoa",
-          "instruction": "Phụ thuộc hàm MaSV -> TenKhoa có được suy dẫn logic từ F không?",
-          "solution": "Có, vì TenKhoa nằm trong MaSV+.",
-          "explanation": "Theo hệ tiên đề Armstrong và định lý bao đóng, X -> Y thuộc F+ khi và chỉ khi Y là con của X+."
+          "title": "Kiểm tra phụ thuộc hàm MaSV → TenKhoa",
+          "instruction": "Phụ thuộc hàm MaSV → TenKhoa có được suy dẫn logic từ F không?",
+          "solution": "Có, vì TenKhoa nằm trong MaSV^{+}.",
+          "explanation": "Theo hệ tiên đề Armstrong và định lý bao đóng, X → Y thuộc F^{+} khi và chỉ khi Y là con của X^{+}."
         }
       ]
     },
@@ -1168,7 +1168,7 @@ export const courseChapters: Chapter[] = [
         {
           "id": "q4-1",
           "type": "single_choice",
-          "question": "Quy tắc suy dẫn nào sau đây khẳng định: 'Nếu X -> Y và X -> Z thì X -> YZ'?",
+          "question": "Quy tắc suy dẫn nào sau đây khẳng định: 'Nếu X → Y và X → Z thì X → YZ'?",
           "options": [
             "Quy tắc phản xạ",
             "Quy tắc tăng trưởng",
@@ -1176,20 +1176,20 @@ export const courseChapters: Chapter[] = [
             "Quy tắc phân rã"
           ],
           "correctAnswer": "Quy tắc hợp (Union)",
-          "explanation": "Quy tắc hợp cho phép gộp các vế phải có cùng vế trái: X -> Y và X -> Z suy ra X -> YZ."
+          "explanation": "Quy tắc hợp cho phép gộp các vế phải có cùng vế trái: X → Y và X → Z suy ra X → YZ."
         },
         {
           "id": "q4-2",
           "type": "single_choice",
           "question": "Để chứng minh tập thuộc tính K là một siêu khóa của quan hệ R, ta cần chứng minh điều gì?",
           "options": [
-            "K+ = K",
-            "K+ = R",
+            "K^{+} = K",
+            "K^{+} = R",
             "R+ = K",
             "K là tập con của R"
           ],
-          "correctAnswer": "K+ = R",
-          "explanation": "Siêu khóa là tập thuộc tính xác định hàm toàn bộ quan hệ, tức là bao đóng K+ phải chứa đầy đủ mọi thuộc tính của R."
+          "correctAnswer": "K^{+} = R",
+          "explanation": "Siêu khóa là tập thuộc tính xác định hàm toàn bộ quan hệ, tức là bao đóng K^{+} phải chứa đầy đủ mọi thuộc tính của R."
         }
       ]
     }
@@ -1221,7 +1221,7 @@ export const courseChapters: Chapter[] = [
           "Thực hiện thành thạo Thuật toán tìm một khóa và Thuật toán tìm tất cả các khóa của quan hệ."
         ],
         "prerequisites": [
-          "Thuật toán tìm bao đóng X+ (Bài 2 Chương 4).",
+          "Thuật toán tìm bao đóng X^{+} (Bài 2 Chương 4).",
           "Khái niệm khóa ứng viên và khóa chính (Chương 2)."
         ],
         "theorySections": [
@@ -1231,7 +1231,7 @@ export const courseChapters: Chapter[] = [
             "subsections": [
               {
                 "title": "Định nghĩa Khóa qua Bao đóng",
-                "body": "Cho lược đồ quan hệ R và tập phụ thuộc hàm F. Tập thuộc tính K c R được gọi là một khóa của R nếu: 1) K+ = R (K là siêu khóa); 2) Không tồn tại K' c K sao cho (K')+ = R (tính tối thiểu - không thừa bất kỳ thuộc tính nào)."
+                "body": "Cho lược đồ quan hệ R và tập phụ thuộc hàm F. Tập thuộc tính K ⊆ R được gọi là một khóa của R nếu: 1) K^{+} = R (K là siêu khóa); 2) Không tồn tại K' ⊂ K sao cho (K')^{+} = R (tính tối thiểu - không thừa bất kỳ thuộc tính nào)."
               },
               {
                 "title": "Thuộc tính khóa vs Thuộc tính không khóa",
@@ -1241,7 +1241,7 @@ export const courseChapters: Chapter[] = [
           },
           {
             "sectionTitle": "2. Thuật toán phân vùng thuộc tính & Tìm tất cả các khóa",
-            "content": "Để tìm tất cả các khóa mà không cần duyệt vét cạn 2^n tập con, ta phân hoạch tập thuộc tính R thành 4 tập con:",
+            "content": "Để tìm tất cả các khóa mà không cần duyệt vét cạn 2^{n} tập con, ta phân hoạch tập thuộc tính R thành 4 tập con:",
             "subsections": [
               {
                 "title": "4 Tập thuộc tính L, R, D, O",
@@ -1249,7 +1249,7 @@ export const courseChapters: Chapter[] = [
               },
               {
                 "title": "Quy tắc vàng & Các bước tìm tất cả các khóa",
-                "body": "Bước 1: Tính tập ban đầu K0 = L U O. Nếu K0+ = R thì K0 là KHÓA DUY NHẤT của quan hệ! Bước 2: Nếu K0+ != R, ta lần lượt kết hợp K0 với từng tổ hợp thuộc tính của tập trung gian D (từ 1 phần tử, 2 phần tử...) và tính bao đóng. Tổ hợp nào có bao đóng bằng R và không chứa bất kỳ khóa nào đã tìm thấy trước đó thì đó là một khóa mới."
+                "body": "Bước 1: Tính tập ban đầu K_{0} = L ∪ O. Nếu K_{0}^{+} = R thì K_{0} là KHÓA DUY NHẤT của quan hệ! Bước 2: Nếu K_{0}^{+} ≠ R, ta lần lượt kết hợp K_{0} với từng tổ hợp thuộc tính của tập trung gian D (từ 1 phần tử, 2 phần tử...) và tính bao đóng. Tổ hợp nào có bao đóng bằng R và không chứa bất kỳ khóa nào đã tìm thấy trước đó thì đó là một khóa mới."
               }
             ]
           }
@@ -1257,13 +1257,13 @@ export const courseChapters: Chapter[] = [
         "definitions": [
           {
             "term": "Siêu khóa (Superkey)",
-            "definition": "Tập thuộc tính K thỏa mãn K+ = R.",
+            "definition": "Tập thuộc tính K thỏa mãn K^{+} = R.",
             "note": "Có thể chứa thuộc tính dư thừa."
           },
           {
             "term": "Khóa (Candidate Key)",
             "definition": "Siêu khóa tối thiểu, bỏ bất kỳ thuộc tính nào thì bao đóng không còn bằng R.",
-            "note": "K+ = R và không tối thiểu hóa được."
+            "note": "K^{+} = R và không tối thiểu hóa được."
           },
           {
             "term": "Thuộc tính khóa (Prime Attribute)",
@@ -1274,15 +1274,15 @@ export const courseChapters: Chapter[] = [
         "formulasAndRules": [
           {
             "name": "Định lý về tập nguồn L và cô lập O",
-            "formula": "V Key K của R: (L U O) c K",
+            "formula": "∀ Key K của R: (L ∪ O) ⊆ K",
             "explanation": "Vì các thuộc tính trong L và O không bao giờ được xác định bởi thuộc tính nào khác (không xuất hiện ở vế phải), nên chúng bắt buộc phải có mặt trong mọi khóa!"
           }
         ],
         "examples": [
           {
             "title": "Tìm tất cả các khóa của lược đồ R(A, B, C, D, E, G)",
-            "problem": "Cho F = { AB -> C, C -> A, BC -> D, ACD -> B, D -> EG, BE -> C, CG -> BD }. Tìm tất cả các khóa của R.",
-            "solution": "Phân tích vế:\n- Xuất hiện vế trái: A, B, C, D, E, G\n- Xuất hiện vế phải: C, A, D, B, E, G\n=> L = rỗng; O = rỗng; R_right = rỗng; D = {A, B, C, D, E, G}\nThử các cặp 2 thuộc tính:\n- (AB)+: AB -> C => ABC -> D => ABCD -> EG => (AB)+ = ABCDEG = R => AB là một khóa!\n- Tương tự tính được các khóa: {AB, BC, CD, BE, CG...}",
+            "problem": "Cho F = { AB → C, C → A, BC → D, ACD → B, D → EG, BE → C, CG → BD }. Tìm tất cả các khóa của R.",
+            "solution": "Phân tích vế:\n- Xuất hiện vế trái: A, B, C, D, E, G\n- Xuất hiện vế phải: C, A, D, B, E, G\n⇒ L = rỗng; O = rỗng; R_{right} = rỗng; D = {A, B, C, D, E, G}\nThử các cặp 2 thuộc tính:\n- (AB)^{+}: AB → C ⇒ ABC → D ⇒ ABCD → EG ⇒ (AB)^{+} = ABCDEG = R ⇒ AB là một khóa!\n- Tương tự tính được các khóa: {AB, BC, CD, BE, CG...}",
             "explanation": "Bằng cách kiểm tra bao đóng các tổ hợp kích thước tăng dần, ta tìm được đầy đủ danh sách các khóa ứng viên."
           }
         ],
@@ -1306,7 +1306,7 @@ export const courseChapters: Chapter[] = [
         ],
         "selfCheckQuestions": [
           {
-            "question": "Cho quan hệ R(A, B, C, D) và F = { A -> B, B -> C }. Tập thuộc tính nào chắc chắn phải có mặt trong mọi khóa của R?",
+            "question": "Cho quan hệ R(A, B, C, D) và F = { A → B, B → C }. Tập thuộc tính nào chắc chắn phải có mặt trong mọi khóa của R?",
             "options": [
               "{A}",
               "{B}",
@@ -1314,7 +1314,7 @@ export const courseChapters: Chapter[] = [
               "{A, D}"
             ],
             "answer": "{A, D}",
-            "explanation": "A thuộc vế trái (tập L), D không xuất hiện trong F (tập O). Theo định lý, mọi khóa bắt buộc phải chứa (L U O) = {A, D}."
+            "explanation": "A thuộc vế trái (tập L), D không xuất hiện trong F (tập O). Theo định lý, mọi khóa bắt buộc phải chứa (L ∪ O) = {A, D}."
           }
         ]
       },
@@ -1359,11 +1359,11 @@ export const courseChapters: Chapter[] = [
             "subsections": [
               {
                 "title": "Dạng chuẩn 3 (3NF - Third Normal Form)",
-                "body": "Định nghĩa tổng quát: Lược đồ quan hệ R đạt 3NF nếu với mọi phụ thuộc hàm X -> A trong F (với A không thuộc X), thỏa mãn ít nhất một trong hai điều kiện: 1) X là một siêu khóa của R; HOẶC 2) A là một thuộc tính khóa (Prime Attribute). Nói cách khác: Không có thuộc tính không khóa nào phụ thuộc bắc cầu vào khóa chính."
+                "body": "Định nghĩa tổng quát: Lược đồ quan hệ R đạt 3NF nếu với mọi phụ thuộc hàm X → A trong F (với A không thuộc X), thỏa mãn ít nhất một trong hai điều kiện: 1) X là một siêu khóa của R; HOẶC 2) A là một thuộc tính khóa (Prime Attribute). Nói cách khác: Không có thuộc tính không khóa nào phụ thuộc bắc cầu vào khóa chính."
               },
               {
                 "title": "Dạng chuẩn Boyce-Codd (BCNF)",
-                "body": "Lược đồ R đạt BCNF nếu với mọi phụ thuộc hàm không hiển nhiên X -> A trong F, X BẮT BUỘC phải là một siêu khóa của R. BCNF chặt chẽ hơn 3NF vì nó loại bỏ hoàn toàn khả năng vế trái không phải là siêu khóa ngay cả khi vế phải là thuộc tính khóa."
+                "body": "Lược đồ R đạt BCNF nếu với mọi phụ thuộc hàm không hiển nhiên X → A trong F, X BẮT BUỘC phải là một siêu khóa của R. BCNF chặt chẽ hơn 3NF vì nó loại bỏ hoàn toàn khả năng vế trái không phải là siêu khóa ngay cả khi vế phải là thuộc tính khóa."
               }
             ]
           }
@@ -1377,36 +1377,36 @@ export const courseChapters: Chapter[] = [
           {
             "term": "Dạng chuẩn 2 (2NF)",
             "definition": "Đạt 1NF và không tồn tại phụ thuộc hàm bộ phận vào khóa.",
-            "note": "Chỉ xét khi khóa có >= 2 thuộc tính."
+            "note": "Chỉ xét khi khóa có ≥ 2 thuộc tính."
           },
           {
             "term": "Dạng chuẩn 3 (3NF)",
-            "definition": "Mọi X -> A thì X là siêu khóa hoặc A là thuộc tính khóa.",
+            "definition": "Mọi X → A thì X là siêu khóa hoặc A là thuộc tính khóa.",
             "note": "Dạng chuẩn công nghiệp phổ biến nhất."
           },
           {
             "term": "Dạng chuẩn BCNF",
-            "definition": "Mọi phụ thuộc hàm không hiển nhiên X -> A thì X phải là siêu khóa.",
+            "definition": "Mọi phụ thuộc hàm không hiển nhiên X → A thì X phải là siêu khóa.",
             "note": "Chuẩn hóa triệt để không dư thừa."
           }
         ],
         "formulasAndRules": [
           {
             "name": "Bậc bao hàm của các dạng chuẩn",
-            "formula": "BCNF c 3NF c 2NF c 1NF",
+            "formula": "BCNF ⊂ 3NF ⊂ 2NF ⊂ 1NF",
             "explanation": "Một quan hệ đạt BCNF thì chắc chắn đạt 3NF, 2NF và 1NF."
           },
           {
             "name": "Quy tắc kiểm tra nhanh 2NF",
-            "formula": "Nếu mọi khóa của R đều chỉ gồm 1 thuộc tính đơn lẻ => R tự động đạt 2NF!",
+            "formula": "Nếu mọi khóa của R đều chỉ gồm 1 thuộc tính đơn lẻ ⇒ R tự động đạt 2NF!",
             "explanation": "Vì khóa đơn thì không thể có tập con thực sự, do đó không thể tồn tại phụ thuộc hàm bộ phận vào khóa."
           }
         ],
         "examples": [
           {
             "title": "Nhận diện dạng chuẩn của quan hệ Quản lý Điểm",
-            "problem": "Cho R(MaSV, MaMH, Diem, TenMH). Khóa chính là (MaSV, MaMH). F = { (MaSV, MaMH) -> Diem; MaMH -> TenMH }. Hỏi R đạt dạng chuẩn nào?",
-            "solution": "1) R đạt 1NF vì các giá trị nguyên tố.\n2) Khóa chính là (MaSV, MaMH). Thuộc tính không khóa là Diem, TenMH.\n3) Xét MaMH -> TenMH: MaMH là con thực sự của khóa chính (MaSV, MaMH), mà TenMH lại là thuộc tính không khóa.\n=> TenMH phụ thuộc bộ phận vào khóa chính => R vi phạm 2NF!\nKết luận: Dạng chuẩn cao nhất của R là 1NF.",
+            "problem": "Cho R(MaSV, MaMH, Diem, TenMH). Khóa chính là (MaSV, MaMH). F = { (MaSV, MaMH) → Diem; MaMH → TenMH }. Hỏi R đạt dạng chuẩn nào?",
+            "solution": "1) R đạt 1NF vì các giá trị nguyên tố.\n2) Khóa chính là (MaSV, MaMH). Thuộc tính không khóa là Diem, TenMH.\n3) Xét MaMH → TenMH: MaMH là con thực sự của khóa chính (MaSV, MaMH), mà TenMH lại là thuộc tính không khóa.\n⇒ TenMH phụ thuộc bộ phận vào khóa chính ⇒ R vi phạm 2NF!\nKết luận: Dạng chuẩn cao nhất của R là 1NF.",
             "explanation": "Để đưa về 2NF, ta phải tách thành 2 bảng: KetQua(MaSV, MaMH, Diem) và MonHoc(MaMH, TenMH)."
           }
         ],
@@ -1439,7 +1439,7 @@ export const courseChapters: Chapter[] = [
               "R không thể chuẩn hóa được nữa"
             ],
             "answer": "R tự động đạt 2NF",
-            "explanation": "Khi mọi khóa đều chỉ có 1 thuộc tính, không tồn tại tập con thực sự của khóa, do đó không thể vi phạm phụ thuộc hàm bộ phận => Chắc chắn đạt 2NF."
+            "explanation": "Khi mọi khóa đều chỉ có 1 thuộc tính, không tồn tại tập con thực sự của khóa, do đó không thể vi phạm phụ thuộc hàm bộ phận ⇒ Chắc chắn đạt 2NF."
           }
         ]
       }
@@ -1448,21 +1448,21 @@ export const courseChapters: Chapter[] = [
       "id": "proj-ch5",
       "chapterId": "chuong-5",
       "title": "Dự án tổng hợp Chương 5: Đánh giá và chuẩn hóa hệ thống Bán hàng",
-      "scenario": "Cho quan hệ bán hàng: QLBH(MaHD, MaSP, TenSP, MaKH, TenKH, SoLuong, DonGia, NgayLap). F = { (MaHD, MaSP) -> SoLuong; MaHD -> MaKH, NgayLap; MaKH -> TenKH; MaSP -> TenSP, DonGia }.",
+      "scenario": "Cho quan hệ bán hàng: QLBH(MaHD, MaSP, TenSP, MaKH, TenKH, SoLuong, DonGia, NgayLap). F = { (MaHD, MaSP) → SoLuong; MaHD → MaKH, NgayLap; MaKH → TenKH; MaSP → TenSP, DonGia }.",
       "database": "qlbh",
       "tasks": [
         {
           "id": "t1",
           "title": "Tìm khóa chính của quan hệ",
           "instruction": "Tính toán và chỉ ra khóa chính tối thiểu của QLBH.",
-          "solution": "Khóa chính duy nhất là (MaHD, MaSP) vì (MaHD, MaSP)+ = toàn bộ thuộc tính.",
+          "solution": "Khóa chính duy nhất là (MaHD, MaSP) vì (MaHD, MaSP)^{+} = toàn bộ thuộc tính.",
           "explanation": "MaSP xác định thông tin sản phẩm, MaHD xác định thông tin hóa đơn và khách hàng."
         },
         {
           "id": "t2",
           "title": "Xác định dạng chuẩn cao nhất và chỉ ra các PTH vi phạm",
           "instruction": "Kiểm tra 2NF và 3NF.",
-          "solution": "Quan hệ chỉ đạt 1NF. Vi phạm 2NF vì MaSP -> TenSP, DonGia và MaHD -> MaKH, NgayLap là các phụ thuộc bộ phận của khóa (MaHD, MaSP).",
+          "solution": "Quan hệ chỉ đạt 1NF. Vi phạm 2NF vì MaSP → TenSP, DonGia và MaHD → MaKH, NgayLap là các phụ thuộc bộ phận của khóa (MaHD, MaSP).",
           "explanation": "Để đạt 3NF/BCNF cần tách thành 4 bảng: CTHoaDon, HoaDon, KhachHang, SanPham."
         }
       ]
@@ -1490,7 +1490,7 @@ export const courseChapters: Chapter[] = [
         {
           "id": "q5-2",
           "type": "single_choice",
-          "question": "Một quan hệ có phụ thuộc hàm X -> Y bị coi là phụ thuộc bắc cầu nếu thỏa mãn điều kiện gì?",
+          "question": "Một quan hệ có phụ thuộc hàm X → Y bị coi là phụ thuộc bắc cầu nếu thỏa mãn điều kiện gì?",
           "options": [
             "X là khóa chính",
             "X không là siêu khóa và Y là thuộc tính không khóa",
@@ -1498,7 +1498,7 @@ export const courseChapters: Chapter[] = [
             "X và Y cùng là thuộc tính khóa"
           ],
           "correctAnswer": "X không là siêu khóa và Y là thuộc tính không khóa",
-          "explanation": "Phụ thuộc bắc cầu xảy ra giữa các thuộc tính không khóa (Khóa -> X -> Y với X, Y không khóa)."
+          "explanation": "Phụ thuộc bắc cầu xảy ra giữa các thuộc tính không khóa (Khóa → X → Y với X, Y không khóa)."
         }
       ]
     }
@@ -1524,10 +1524,10 @@ export const courseChapters: Chapter[] = [
           "slides": "Slide 2 - 35"
         },
         "objectives": [
-          "Hiểu bản chất phép tách (phân rã) lược đồ quan hệ rho = (R1, R2, ..., Rk).",
+          "Hiểu bản chất phép tách (phân rã) lược đồ quan hệ ρ = (R_{1}, R_{2}, ..., R_{k}).",
           "Nắm vững định nghĩa và tầm quan trọng của phép tách bảo toàn thông tin (Lossless Join Decomposition).",
-          "Áp dụng thành thạo Định lý tách 2 quan hệ: R1 giao R2 -> R1 trừ R2 HOẶC R1 giao R2 -> R2 trừ R1.",
-          "Làm chủ Thuật toán ma trận bảng (Chase Algorithm) kiểm tra tính nối không mất thông tin cho k quan hệ (k >= 3)."
+          "Áp dụng thành thạo Định lý tách 2 quan hệ: R_{1} ∩ R_{2} → R_{1} − R_{2} HOẶC R_{1} ∩ R_{2} → R_{2} − R_{1}.",
+          "Làm chủ Thuật toán ma trận bảng (Chase Algorithm) kiểm tra tính nối không mất thông tin cho k quan hệ (k ≥ 3)."
         ],
         "prerequisites": [
           "Bao đóng tập thuộc tính (Chương 4).",
@@ -1536,25 +1536,25 @@ export const courseChapters: Chapter[] = [
         "theorySections": [
           {
             "sectionTitle": "1. Khái niệm Phép tách và Mất mát thông tin",
-            "content": "Chuẩn hóa là quá trình thay thế một quan hệ 'xấu' R bằng một tập các quan hệ 'tốt' rho = (R1, R2, ..., Rk). Tuy nhiên, phép tách phải thỏa mãn hai tiêu chí an toàn:",
+            "content": "Chuẩn hóa là quá trình thay thế một quan hệ 'xấu' R bằng một tập các quan hệ 'tốt' ρ = (R_{1}, R_{2}, ..., R_{k}). Tuy nhiên, phép tách phải thỏa mãn hai tiêu chí an toàn:",
             "subsections": [
               {
                 "title": "Nối không mất thông tin (Lossless Join)",
-                "body": "Phép tách rho = (R1, R2) là nối không mất thông tin nếu với mọi thể hiện quan hệ hợp lệ r(R), khi ta thực hiện phép kết nối tự nhiên R1 |><| R2, ta thu lại ĐÚNG CHÍNH XÁC quan hệ ban đầu r (không xuất hiện các bộ bóng ma ma/Spurious Tuples)."
+                "body": "Phép tách ρ = (R_{1}, R_{2}) là nối không mất thông tin nếu với mọi thể hiện quan hệ hợp lệ r(R), khi ta thực hiện phép kết nối tự nhiên R_{1} ⋈ R_{2}, ta thu lại ĐÚNG CHÍNH XÁC quan hệ ban đầu r (không xuất hiện các bộ bóng ma ma/Spurious Tuples)."
               },
               {
                 "title": "Định lý kiểm tra phép tách 2 quan hệ",
-                "body": "Phép tách R thành (R1, R2) là nối không mất thông tin khi và chỉ khi phần giao của chúng xác định hàm ít nhất một trong hai phần bù: (R1 n R2) -> (R1 - R2) thuộc F+ HOẶC (R1 n R2) -> (R2 - R1) thuộc F+."
+                "body": "Phép tách R thành (R_{1}, R_{2}) là nối không mất thông tin khi và chỉ khi phần giao của chúng xác định hàm ít nhất một trong hai phần bù: (R_{1} ∩ R_{2}) → (R_{1} − R_{2}) thuộc F^{+} HOẶC (R_{1} ∩ R_{2}) → (R_{2} − R_{1}) thuộc F^{+}."
               }
             ]
           },
           {
             "sectionTitle": "2. Thuật toán kiểm tra nối không mất thông tin tổng quát (Bảng Chase)",
-            "content": "Đối với phép tách thành k quan hệ (k >= 3), ta sử dụng bảng ma trận kích thước k x n (với n là số thuộc tính của R):",
+            "content": "Đối với phép tách thành k quan hệ (k ≥ 3), ta sử dụng bảng ma trận kích thước k × n (với n là số thuộc tính của R):",
             "subsections": [
               {
                 "title": "Các bước thực hiện bảng Chase",
-                "body": "1) Khởi tạo: Ô (i, j) điền a_j nếu thuộc tính A_j nằm trong Ri; ngược lại điền b_ij. 2) Lặp qua từng PTH X -> Y trong F: Với các dòng có cùng giá trị trên các cột X, ta đồng nhất các giá trị trên các cột Y (ưu tiên giữ lại ký hiệu a nếu có). 3) Điểm dừng: Nếu xuất hiện ít nhất một dòng chứa toàn bộ ký hiệu a (a1, a2, ..., an) thì phép tách NỐI KHÔNG MẤT THÔNG TIN!"
+                "body": "1) Khởi tạo: Ô (i, j) điền a_{j} nếu thuộc tính A_{j} nằm trong R_{i}; ngược lại điền b_{ij}. 2) Lặp qua từng PTH X → Y trong F: Với các dòng có cùng giá trị trên các cột X, ta đồng nhất các giá trị trên các cột Y (ưu tiên giữ lại ký hiệu a nếu có). 3) Điểm dừng: Nếu xuất hiện ít nhất một dòng chứa toàn bộ ký hiệu a (a_{1}, a_{2}, ..., a_{n}) thì phép tách NỐI KHÔNG MẤT THÔNG TIN!"
               }
             ]
           }
@@ -1574,16 +1574,16 @@ export const courseChapters: Chapter[] = [
         "formulasAndRules": [
           {
             "name": "Định lý tách 2 quan hệ Lossless",
-            "formula": "R1 |><| R2 = R <=> (R1 n R2 -> R1 - R2) V (R1 n R2 -> R2 - R1)",
+            "formula": "R_{1} ⋈ R_{2} = R ⇔ (R_{1} ∩ R_{2} → R_{1} − R_{2}) ∨ (R_{1} ∩ R_{2} → R_{2} − R_{1})",
             "explanation": "Giao của hai bảng phải là siêu khóa của ít nhất một trong hai bảng con."
           }
         ],
         "examples": [
           {
             "title": "Kiểm tra phép tách 2 quan hệ (Slide 15)",
-            "problem": "Cho R(A, B, C) và F = { A -> B }. Tách R thành R1(A, B) và R2(A, C). Phép tách có mất thông tin không?",
-            "solution": "1) Giao R1 n R2 = {A}.\n2) Hiệu R1 - R2 = {B}.\n3) Xét PTH: A -> B có thuộc F+ không? Rõ ràng A -> B thuộc F!\n=> Thỏa mãn định lý.\nKết luận: Phép tách nối không mất thông tin.",
-            "explanation": "Cột A chung là khóa chính của R1, khi join lại bằng A sẽ không sinh ra dòng ma."
+            "problem": "Cho R(A, B, C) và F = { A → B }. Tách R thành R_{1}(A, B) và R_{2}(A, C). Phép tách có mất thông tin không?",
+            "solution": "1) Giao R_{1} ∩ R_{2} = {A}.\n2) Hiệu R_{1} − R_{2} = {B}.\n3) Xét PTH: A → B có thuộc F^{+} không? Rõ ràng A → B thuộc F!\n⇒ Thỏa mãn định lý.\nKết luận: Phép tách nối không mất thông tin.",
+            "explanation": "Cột A chung là khóa chính của R_{1}, khi join lại bằng A sẽ không sinh ra dòng ma."
           }
         ],
         "realWorldApplications": [
@@ -1606,15 +1606,15 @@ export const courseChapters: Chapter[] = [
         ],
         "selfCheckQuestions": [
           {
-            "question": "Điều kiện cần và đủ để phép tách R thành (R1, R2) nối không mất thông tin là gì?",
+            "question": "Điều kiện cần và đủ để phép tách R thành (R_{1}, R_{2}) nối không mất thông tin là gì?",
             "options": [
-              "R1 và R2 không có thuộc tính nào chung",
-              "Giao (R1 n R2) phải là siêu khóa của R1 hoặc siêu khóa của R2",
-              "R1 và R2 phải có cùng số lượng thuộc tính",
+              "R_{1} và R_{2} không có thuộc tính nào chung",
+              "Giao (R_{1} ∩ R_{2}) phải là siêu khóa của R_{1} hoặc siêu khóa của R_{2}",
+              "R_{1} và R_{2} phải có cùng số lượng thuộc tính",
               "F phải rỗng"
             ],
-            "answer": "Giao (R1 n R2) phải là siêu khóa của R1 hoặc siêu khóa của R2",
-            "explanation": "Theo định lý, (R1 n R2) -> (R1 - R2) tương đương với việc (R1 n R2) là siêu khóa của R1."
+            "answer": "Giao (R_{1} ∩ R_{2}) phải là siêu khóa của R_{1} hoặc siêu khóa của R_{2}",
+            "explanation": "Theo định lý, (R_{1} ∩ R_{2}) → (R_{1} − R_{2}) tương đương với việc (R_{1} ∩ R_{2}) là siêu khóa của R_{1}."
           }
         ]
       },
@@ -1640,8 +1640,8 @@ export const courseChapters: Chapter[] = [
         ],
         "theorySections": [
           {
-            "sectionTitle": "1. Khái niệm Phủ tối thiểu (Minimal Cover Fc)",
-            "content": "Trước khi chuẩn hóa về 3NF, ta phải tối giản tập phụ thuộc hàm F thành phủ tối thiểu Fc:",
+            "sectionTitle": "1. Khái niệm Phủ tối thiểu (Minimal Cover F_{c})",
+            "content": "Trước khi chuẩn hóa về 3NF, ta phải tối giản tập phụ thuộc hàm F thành phủ tối thiểu F_{c}:",
             "subsections": [
               {
                 "title": "3 Điều kiện của Phủ tối thiểu",
@@ -1655,7 +1655,7 @@ export const courseChapters: Chapter[] = [
             "subsections": [
               {
                 "title": "Các bước chuẩn hóa về 3NF",
-                "body": "Bước 1: Tìm phủ tối thiểu Fc của F. Bước 2: Với mỗi PTH X -> A trong Fc, tạo một lược đồ quan hệ Ri = X U {A}. Nếu có các PTH cùng vế trái X -> A1, X -> A2... thì gộp thành Ri = X U {A1, A2, ...}. Bước 3: Kiểm tra xem có quan hệ Ri nào chứa một KHÓA của R hay không. Nếu chưa có, tạo thêm một quan hệ R_key = K (với K là một khóa bất kỳ của R). Bước 4: Loại bỏ các quan hệ con bị bao hàm trong quan hệ khác."
+                "body": "Bước 1: Tìm phủ tối thiểu F_{c} của F. Bước 2: Với mỗi PTH X → A trong F_{c}, tạo một lược đồ quan hệ R_{i} = X ∪ {A}. Nếu có các PTH cùng vế trái X → A_{1}, X → A_{2}... thì gộp thành R_{i} = X ∪ {A_{1}, A_{2}, ...}. Bước 3: Kiểm tra xem có quan hệ R_{i} nào chứa một KHÓA của R hay không. Nếu chưa có, tạo thêm một quan hệ R_{key} = K (với K là một khóa bất kỳ của R). Bước 4: Loại bỏ các quan hệ con bị bao hàm trong quan hệ khác."
               }
             ]
           }
@@ -1664,7 +1664,7 @@ export const courseChapters: Chapter[] = [
           {
             "term": "Phủ tối thiểu (Minimal Cover)",
             "definition": "Tập phụ thuộc hàm tương đương với F ban đầu nhưng không chứa thuộc tính thừa hay PTH thừa.",
-            "note": "Ký hiệu Fc."
+            "note": "Ký hiệu F_{c}."
           },
           {
             "term": "Thuật toán tổng hợp 3NF",
@@ -1682,9 +1682,9 @@ export const courseChapters: Chapter[] = [
         "examples": [
           {
             "title": "Chuẩn hóa quan hệ R(A, B, C, D, E) về 3NF (Slide 55)",
-            "problem": "Cho R(A, B, C, D, E) với F = { A -> B, C -> D, D -> E }. Hãy chuẩn hóa R về 3NF.",
-            "solution": "1) Fc đã tối thiểu.\n2) Tạo các bảng từ Fc: R1(A, B), R2(C, D), R3(D, E).\n3) Tìm khóa của R: L = {A, C}; O = rỗng => (AC)+ = ABCDE = R. Khóa duy nhất là AC.\n4) Trong R1, R2, R3 chưa có bảng nào chứa khóa AC => Tạo thêm bảng R4(A, C).\nKết quả phân rã 3NF: rho = { R1(A, B), R2(C, D), R3(D, E), R4(A, C) }.",
-            "explanation": "Phép tách vừa bảo toàn mọi phụ thuộc hàm, vừa nối không mất thông tin nhờ có bảng khóa R4."
+            "problem": "Cho R(A, B, C, D, E) với F = { A → B, C → D, D → E }. Hãy chuẩn hóa R về 3NF.",
+            "solution": "1) F_{c} đã tối thiểu.\n2) Tạo các bảng từ F_{c}: R_{1}(A, B), R_{2}(C, D), R_{3}(D, E).\n3) Tìm khóa của R: L = {A, C}; O = rỗng ⇒ (AC)^{+} = ABCDE = R. Khóa duy nhất là AC.\n4) Trong R_{1}, R_{2}, R_{3} chưa có bảng nào chứa khóa AC ⇒ Tạo thêm bảng R_{4}(A, C).\nKết quả phân rã 3NF: ρ = { R_{1}(A, B), R_{2}(C, D), R_{3}(D, E), R_{4}(A, C) }.",
+            "explanation": "Phép tách vừa bảo toàn mọi phụ thuộc hàm, vừa nối không mất thông tin nhờ có bảng khóa R_{4}."
           }
         ],
         "realWorldApplications": [
@@ -1724,15 +1724,15 @@ export const courseChapters: Chapter[] = [
       "id": "proj-ch6",
       "chapterId": "chuong-6",
       "title": "Dự án tổng hợp Chương 6: Thực thi quy trình chuẩn hóa CSDL Đào tạo từ 1NF lên 3NF",
-      "scenario": "Cho lược đồ R(MaSV, MaMH, TenSV, TenMH, Diem, TenKhoa, MaKhoa) với F = { MaSV -> TenSV, MaKhoa; MaKhoa -> TenKhoa; MaMH -> TenMH; (MaSV, MaMH) -> Diem }.",
+      "scenario": "Cho lược đồ R(MaSV, MaMH, TenSV, TenMH, Diem, TenKhoa, MaKhoa) với F = { MaSV → TenSV, MaKhoa; MaKhoa → TenKhoa; MaMH → TenMH; (MaSV, MaMH) → Diem }.",
       "database": "qlsv",
       "tasks": [
         {
           "id": "t1",
           "title": "Tìm phủ tối thiểu và xác định khóa",
-          "instruction": "Xác định Fc và tính khóa của R.",
-          "solution": "Khóa duy nhất là (MaSV, MaMH). Fc gồm các PTH vế phải 1 thuộc tính.",
-          "explanation": "(MaSV, MaMH)+ chứa toàn bộ thuộc tính của R."
+          "instruction": "Xác định F_{c} và tính khóa của R.",
+          "solution": "Khóa duy nhất là (MaSV, MaMH). F_{c} gồm các PTH vế phải 1 thuộc tính.",
+          "explanation": "(MaSV, MaMH)^{+} chứa toàn bộ thuộc tính của R."
         },
         {
           "id": "t2",
@@ -1756,11 +1756,11 @@ export const courseChapters: Chapter[] = [
           "question": "Trong thuật toán bảng Chase kiểm tra Lossless Join, khi nào ta kết luận phép tách bảo toàn thông tin?",
           "options": [
             "Khi tất cả các ô trong bảng đều là a",
-            "Khi xuất hiện ít nhất một dòng chứa toàn bộ ký hiệu a (a1, a2, ..., an)",
+            "Khi xuất hiện ít nhất một dòng chứa toàn bộ ký hiệu a (a_{1}, a_{2}, ..., a_{n})",
             "Khi bảng không còn ký hiệu b nào",
             "Khi số dòng bằng số cột"
           ],
-          "correctAnswer": "Khi xuất hiện ít nhất một dòng chứa toàn bộ ký hiệu a (a1, a2, ..., an)",
+          "correctAnswer": "Khi xuất hiện ít nhất một dòng chứa toàn bộ ký hiệu a (a_{1}, a_{2}, ..., a_{n})",
           "explanation": "Chỉ cần 1 dòng toàn ký hiệu a là đủ để chứng minh khi join lại sẽ thu được toàn bộ bộ giá trị gốc mà không sinh ra bộ ma."
         },
         {

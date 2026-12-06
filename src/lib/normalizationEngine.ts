@@ -59,7 +59,7 @@ export function computeClosure(
   trackSteps: boolean = false
 ): { closure: string[]; steps: string[] } {
   let closure = Array.from(new Set(X));
-  const steps: string[] = [`Khởi tạo X(0) = { ${closure.join(', ')} }`];
+  const steps: string[] = [`Khởi tạo X^{(0)} = { ${closure.join(', ')} }`];
   let changed = true;
   let iter = 1;
 
@@ -73,8 +73,9 @@ export function computeClosure(
         if (newAttrs.length > 0) {
           closure = Array.from(new Set([...closure, ...newAttrs]));
           changed = true;
+          const stepNum = iter++;
           steps.push(
-            `Bước ${iter++}: Áp dụng ${fd.left.join('')} -> ${fd.right.join('')} (do {${fd.left.join(', ')}} ⊆ X), nạp thêm {${newAttrs.join(', ')}} => X = { ${closure.join(', ')} }`
+            `Bước ${stepNum}: Áp dụng ${fd.left.join('')} → ${fd.right.join('')} (do {${fd.left.join(', ')}} ⊆ X), nạp thêm {${newAttrs.join(', ')}} ⇒ X^{(${stepNum})} = { ${closure.join(', ')} }`
           );
         }
       }
@@ -110,13 +111,13 @@ export function findAllKeys(
 
   // Initial core set K0 = L U O
   const K0 = Array.from(new Set([...L, ...O])).sort();
-  steps.push(`Tập thuộc tính bắt buộc phải có mặt trong mọi khóa K0 = L ∪ O = { ${K0.join(', ') || '∅'} }`);
+  steps.push(`Tập thuộc tính bắt buộc phải có mặt trong mọi khóa K_{0} = L ∪ O = { ${K0.join(', ') || '∅'} }`);
 
   const { closure: k0Closure } = computeClosure(K0, fds);
   const isAll = (arr: string[]) => attrs.every((a) => arr.includes(a));
 
   if (isAll(k0Closure)) {
-    steps.push(`Bao đóng K0+ = { ${k0Closure.join(', ')} } = R => K0 chính là KHÓA DUY NHẤT của quan hệ!`);
+    steps.push(`Bao đóng K_{0}^{+} = { ${k0Closure.join(', ')} } = R ⇒ K_{0} chính là KHÓA DUY NHẤT của quan hệ!`);
     return {
       keys: [K0],
       primeAttributes: K0,
@@ -125,7 +126,7 @@ export function findAllKeys(
     };
   }
 
-  steps.push(`Bao đóng K0+ = { ${k0Closure.join(', ')} } ≠ R. Tiến hành thử kết hợp K0 với các tổ hợp thuộc tính của tập trung gian D...`);
+  steps.push(`Bao đóng K_{0}^{+} = { ${k0Closure.join(', ')} } ≠ R. Tiến hành thử kết hợp K_{0} với các tổ hợp thuộc tính của tập trung gian D...`);
 
   // Generate subsets of D of increasing sizes
   const keys: string[][] = [];
@@ -208,7 +209,7 @@ export function analyzeNormalForms(
           if (isProperSubset) {
             is2NF = false;
             violations2NF.push(
-              `PTH ${fd.left.join('')} -> ${rightAttr}: Thuộc tính không khóa '${rightAttr}' phụ thuộc bộ phận vào tập con thực sự {${fd.left.join(', ')}} của khóa {${key.join(', ')}}`
+              `PTH ${fd.left.join('')} → ${rightAttr}: Thuộc tính không khóa '${rightAttr}' phụ thuộc bộ phận vào tập con thực sự {${fd.left.join(', ')}} của khóa {${key.join(', ')}}`
             );
           }
         }
@@ -231,7 +232,7 @@ export function analyzeNormalForms(
         if (!xIsSuper && !aIsPrime) {
           is3NF = false;
           violations3NF.push(
-            `PTH ${fd.left.join('')} -> ${a}: Vế trái {${fd.left.join(', ')}} không phải là siêu khóa VÀ vế phải '${a}' không phải là thuộc tính khóa`
+            `PTH ${fd.left.join('')} → ${a}: Vế trái {${fd.left.join(', ')}} không phải là siêu khóa VÀ vế phải '${a}' không phải là thuộc tính khóa`
           );
         }
       }
@@ -247,7 +248,7 @@ export function analyzeNormalForms(
         if (!xIsSuper) {
           isBCNF = false;
           violationsBCNF.push(
-            `PTH ${fd.left.join('')} -> ${a}: Vế trái {${fd.left.join(', ')}} không phải là siêu khóa`
+            `PTH ${fd.left.join('')} → ${a}: Vế trái {${fd.left.join(', ')}} không phải là siêu khóa`
           );
         }
       }
