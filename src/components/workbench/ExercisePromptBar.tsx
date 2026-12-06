@@ -14,6 +14,7 @@ import {
   Eye,
 } from 'lucide-react';
 import { Exercise, QueryResult, ValidationResult } from '@/types';
+import { MathText } from './MathText';
 
 interface ExercisePromptBarProps {
   exercise: Exercise | null;
@@ -59,7 +60,9 @@ export const ExercisePromptBar: React.FC<ExercisePromptBarProps> = ({
           <span className="font-sql text-[11px] font-bold px-1.5 py-0.5 bg-white dark:bg-[#1E1E1E] border border-[#CCCCCC] dark:border-[#3C3C3C] rounded-[2px] shrink-0">
             {exercise.id}
           </span>
-          <span className="font-semibold truncate">{exercise.title}</span>
+          <span className="font-semibold truncate">
+            <MathText text={exercise.title} />
+          </span>
           <span className="font-sql text-[10px] px-1.5 py-0.5 bg-white dark:bg-[#1E1E1E] border border-[#CCCCCC] dark:border-[#3C3C3C] rounded-[2px] text-[#5A5A5A] dark:text-[#9D9D9D] shrink-0 hidden sm:inline">
             {exercise.level}
           </span>
@@ -122,14 +125,14 @@ export const ExercisePromptBar: React.FC<ExercisePromptBarProps> = ({
 
       {/* Body when expanded */}
       {!collapsed && (
-        <div className="px-3 py-2 space-y-2 max-h-[230px] overflow-y-auto">
+        <div className="px-3.5 py-2.5 space-y-2.5 max-h-[250px] overflow-y-auto">
           {/* Requirement Description */}
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-            <div className="space-y-1 flex-1">
-              <p className="text-[12px] text-[#1E1E1E] dark:text-[#E0E0E0] leading-snug">
-                {exercise.description}
+            <div className="space-y-1.5 flex-1">
+              <p className="text-[12.5px] text-[#1E1E1E] dark:text-[#E5E5E5] leading-[1.6]">
+                <MathText text={exercise.description} />
               </p>
-              <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-sql text-[#5A5A5A] dark:text-[#9D9D9D]">
+              <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] font-sql text-[#5A5A5A] dark:text-[#A0A0A0]">
                 <span>Bảng:</span>
                 {exercise.relatedTables.map((tbl) => (
                   <span
@@ -141,8 +144,8 @@ export const ExercisePromptBar: React.FC<ExercisePromptBarProps> = ({
                   </span>
                 ))}
                 {exercise.requirements.map((req, idx) => (
-                  <span key={idx} className="font-sans text-[11px] text-[#5A5A5A] dark:text-[#9D9D9D]">
-                    • {req}
+                  <span key={idx} className="font-sans text-[11.5px] text-[#555555] dark:text-[#B0B0B0]">
+                    • <MathText text={req} />
                   </span>
                 ))}
               </div>
@@ -231,18 +234,18 @@ export const ExercisePromptBar: React.FC<ExercisePromptBarProps> = ({
 
           {/* Hints List */}
           {showHints && (
-            <div className="p-2 rounded-[2px] bg-white dark:bg-[#1E1E1E] border border-[#CCCCCC] dark:border-[#3C3C3C] space-y-1 font-sql text-[11px]">
+            <div className="p-2.5 rounded-[2px] bg-white dark:bg-[#1E1E1E] border border-[#CCCCCC] dark:border-[#3C3C3C] space-y-1.5 font-sql text-[12px] leading-[1.55]">
               <div className="font-semibold text-[#0078D4] dark:text-[#4FC1FF]">
                 Tóm tắt cú pháp & Gợi ý từng bước:
               </div>
               {exercise.syntaxSummary.map((line, i) => (
-                <div key={`syn-${i}`} className="text-[#5A5A5A] dark:text-[#9D9D9D]">
-                  # {line}
+                <div key={`syn-${i}`} className="text-[#555555] dark:text-[#A0A0A0]">
+                  # <MathText text={line} />
                 </div>
               ))}
               {exercise.hints.map((h, i) => (
-                <div key={`h-${i}`} className="text-[#1E1E1E] dark:text-[#D4D4D4]">
-                  [{i + 1}] {h}
+                <div key={`h-${i}`} className="text-[#1E1E1E] dark:text-[#DCDCDC]">
+                  [{i + 1}] <MathText text={h} />
                 </div>
               ))}
             </div>
@@ -250,9 +253,9 @@ export const ExercisePromptBar: React.FC<ExercisePromptBarProps> = ({
 
           {/* Reference Solution */}
           {showSolution && (
-            <div className="p-2 rounded-[2px] bg-white dark:bg-[#1E1E1E] border border-[#CCCCCC] dark:border-[#3C3C3C] space-y-1.5">
+            <div className="p-2.5 rounded-[2px] bg-white dark:bg-[#1E1E1E] border border-[#CCCCCC] dark:border-[#3C3C3C] space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-sql text-[11px] font-semibold">Đáp án tham khảo:</span>
+                <span className="font-sql text-[11.5px] font-semibold">Đáp án tham khảo:</span>
                 <button
                   onClick={() => onLoadSolutionToEditor(exercise.solution)}
                   className="px-2 py-0.5 rounded-[3px] bg-[#0078D4] hover:bg-[#106EBE] text-white text-[11px]"
@@ -260,11 +263,11 @@ export const ExercisePromptBar: React.FC<ExercisePromptBarProps> = ({
                   Chép vào Editor
                 </button>
               </div>
-              <pre className="p-2 bg-[#F3F3F3] dark:bg-[#252526] border border-[#DCDCDC] dark:border-[#3C3C3C] font-sql text-[11px] overflow-x-auto whitespace-pre-wrap">
+              <pre className="p-2 bg-[#F3F3F3] dark:bg-[#252526] border border-[#DCDCDC] dark:border-[#3C3C3C] font-sql text-[12px] leading-[1.5] overflow-x-auto whitespace-pre-wrap">
                 {exercise.solution}
               </pre>
-              <div className="text-[11px] text-[#5A5A5A] dark:text-[#9D9D9D]">
-                {exercise.explanation}
+              <div className="text-[12px] leading-[1.55] text-[#444444] dark:text-[#BBBBBB]">
+                <MathText text={exercise.explanation} />
               </div>
             </div>
           )}
