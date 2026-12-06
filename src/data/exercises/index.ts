@@ -498,7 +498,7 @@ export const practiceExercises: Exercise[] = [
     topic: 'EXCEPT / MINUS',
     database: 'QL_NhanSu',
     description:
-      'Áp dụng phép hiệu tập hợp (π_MaNV(NhanVien) - π_MaNV(ThanNhan)): Tìm MaNV của các nhân viên chưa khai báo bất kỳ thân nhân nào.',
+      'Áp dụng phép hiệu tập hợp (π_{MaNV}(NhanVien) − π_{MaNV}(ThanNhan)): Tìm MaNV của các nhân viên chưa khai báo bất kỳ thân nhân nào.',
     relatedTables: ['NhanVien', 'ThanNhan'],
     requirements: [
       'Chỉ trả về cột MaNV',

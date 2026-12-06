@@ -41,10 +41,10 @@ export const tsqlCheatSheets: CheatSheetItem[] = [
     sourceRef: 'BaiGiang3.pdf (Slide 2 - 75)',
     title: 'Đại số Quan hệ ánh xạ sang SQL',
     syntaxLines: [
-      'Chọn σ_P(R) -> SELECT * FROM R WHERE P',
-      'Chiếu π_A(R) -> SELECT DISTINCT A FROM R',
-      'Hợp (R ∪ S) -> UNION | Giao (R ∩ S) -> INTERSECT | Hiệu (R - S) -> EXCEPT',
-      'Kết ngoài (R ⟕ S) -> LEFT JOIN | Phép chia (R ÷ S) -> GROUP BY + HAVING COUNT = ...',
+      'Chọn σ_{P}(R) → SELECT * FROM R WHERE P',
+      'Chiếu π_{A}(R) → SELECT DISTINCT A FROM R',
+      'Hợp (R ∪ S) → UNION | Giao (R ∩ S) → INTERSECT | Hiệu (R − S) → EXCEPT',
+      'Kết ngoài (R ⟕ S) → LEFT JOIN | Phép chia (R ÷ S) → GROUP BY + HAVING COUNT = ...',
     ],
     codeExample: `-- Phép hiệu ĐSQH: Nhân viên chưa có thân nhân
 SELECT MaNV FROM NhanVien

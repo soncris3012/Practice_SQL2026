@@ -35,7 +35,7 @@ export const examTips: ExamTip[] = [
     title: 'Quy tắc tập nguồn L và cô lập O trong tìm khóa',
     rule: 'Thuộc tính chỉ xuất hiện ở vế trái (tập L) hoặc không xuất hiện ở vế nào (tập O) BẮT BUỘC nằm trong mọi khóa.',
     trap: 'Thử các tập thuộc tính không chứa L hoặc O làm khóa.',
-    howToAvoid: 'Khởi đầu với K0 = L U O. Nếu K0+ = R thì đó là khóa duy nhất, dừng thuật toán ngay!',
+    howToAvoid: 'Khởi đầu với K_{0} = L ∪ O. Nếu K_{0}^{+} = R thì đó là khóa duy nhất, dừng thuật toán ngay!',
   },
   {
     title: 'Điều kiện miễn trừ của Dạng chuẩn 3 (3NF)',
