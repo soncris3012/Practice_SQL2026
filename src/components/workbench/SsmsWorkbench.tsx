@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { User } from 'firebase/auth';
 import {
   CloudSyncStatus,
@@ -13,6 +13,7 @@ import {
   SavedQueryItem,
   ValidationResult,
 } from '@/types';
+import { courseChapters } from '@/data/courseData';
 import { practiceExercises } from '@/data/exercises';
 import {
   computeExpectedPreview,
@@ -24,7 +25,6 @@ import {
   loadDatabaseFromBinary,
 } from '@/engine/sqlEngine';
 import {
-  isFirebaseConfigured,
   signInWithGooglePopup,
   signOutFirebase,
   subscribeToAuthChanges,
@@ -42,15 +42,28 @@ import {
   syncExerciseProgress,
 } from '@/services/dbSyncService';
 
-import { TopToolbar } from './TopToolbar';
+import { TopToolbar, WorkspaceMode } from './TopToolbar';
 import { LeftSidebar } from './LeftSidebar';
 import { ExercisePromptBar } from './ExercisePromptBar';
 import { SqlEditorHandle, SqlEditorPane } from './SqlEditorPane';
 import { OutputPanel } from './OutputPanel';
 import { StatusBar } from './StatusBar';
 import { ReferenceDrawer } from './ReferenceDrawer';
+import { LessonWorkspace } from './LessonWorkspace';
+import { StudyToolsWorkspace } from './StudyToolsWorkspace';
+
+const LS_COMPLETED_LESSONS_KEY = 'csdl_completed_lessons_v1';
 
 export const SsmsWorkbench: React.FC = () => {
+  // Primary workspace mode
+  const [activeMode, setActiveMode] = useState<WorkspaceMode>('lessons');
+
+  // Lesson progress state
+  const [activeLessonId, setActiveLessonId] = useState<string>(
+    courseChapters[0].lessons[0].id
+  );
+  const [completedLessons, setCompletedLessons] = useState<Record<string, boolean>>({});
+
   // Auth state
   const [user, setUser] = useState<User | null>(null);
   const [isSigningIn, setIsSigningIn] = useState(false);
@@ -60,11 +73,11 @@ export const SsmsWorkbench: React.FC = () => {
   const [liveSchema, setLiveSchema] = useState<LiveTableInfo[]>([]);
   const [hasUnsavedSnapshot, setHasUnsavedSnapshot] = useState(false);
 
-  // Sidebar & Layout state
+  // Sidebar & Split Layout state
   const [isSidebarVisible, setIsSidebarVisible] = useState(true);
   const [sidebarTab, setSidebarTab] = useState<'explorer' | 'exercises' | 'saved'>('exercises');
-  const [sidebarWidth, setSidebarWidth] = useState(275);
-  const [outputHeightPct, setOutputHeightPct] = useState(40); // % of workspace
+  const [sidebarWidth, setSidebarWidth] = useState(280);
+  const [outputHeightPct, setOutputHeightPct] = useState(40);
   const [darkMode, setDarkMode] = useState(false);
 
   // Exercise state
@@ -76,12 +89,10 @@ export const SsmsWorkbench: React.FC = () => {
 
   // Editor & Execution state
   const [sqlCode, setSqlCode] = useState<string>(
-    `-- Bài tập EX-01: Truy vấn toàn bộ quan hệ SinhVien\nSELECT * FROM SinhVien;`
+    `-- ${practiceExercises[0].id}: ${practiceExercises[0].title}\nSELECT * FROM SinhVien;`
   );
   const [results, setResults] = useState<QueryResult[]>([]);
-  const [messages, setMessages] = useState<ConsoleMessage[]>([
-    { type: 'info', text: 'Connected to LOCALHOST\\SQLEXPRESS (SQLite WASM + T-SQL Adapter).' },
-  ]);
+  const [messages, setMessages] = useState<ConsoleMessage[]>([]);
   const [outputTab, setOutputTab] = useState<'results' | 'messages'>('results');
   const [isExecuting, setIsExecuting] = useState(false);
   const [hasError, setHasError] = useState(false);
@@ -97,12 +108,11 @@ export const SsmsWorkbench: React.FC = () => {
   const [isSavingDb, setIsSavingDb] = useState(false);
   const [cloudStatus, setCloudStatus] = useState<CloudSyncStatus>({
     state: 'local',
-    label: 'Local Mode (Not signed in)',
+    label: '',
   });
 
-  // Reference Drawer (hidden by default)
+  // Reference Drawer
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [drawerFocusChapter, setDrawerFocusChapter] = useState<string | null>(null);
 
   // Refs
   const editorRef = useRef<SqlEditorHandle | null>(null);
@@ -121,7 +131,7 @@ export const SsmsWorkbench: React.FC = () => {
     dirtyRef.current = hasUnsavedSnapshot;
   }, [hasUnsavedSnapshot]);
 
-  // Restore theme preference (SSMS Light default)
+  // Restore theme & completed lessons
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const savedTheme = localStorage.getItem('ssms_workbench_theme');
@@ -131,6 +141,15 @@ export const SsmsWorkbench: React.FC = () => {
     } else {
       setDarkMode(false);
       document.documentElement.classList.remove('dark');
+    }
+
+    try {
+      const rawLessons = localStorage.getItem(LS_COMPLETED_LESSONS_KEY);
+      if (rawLessons) {
+        setCompletedLessons(JSON.parse(rawLessons));
+      }
+    } catch {
+      // Ignore malformed storage
     }
   }, []);
 
@@ -143,6 +162,16 @@ export const SsmsWorkbench: React.FC = () => {
     }
   };
 
+  const handleToggleLessonComplete = (lessonId: string) => {
+    setCompletedLessons((prev) => {
+      const next = { ...prev, [lessonId]: !prev[lessonId] };
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(LS_COMPLETED_LESSONS_KEY, JSON.stringify(next));
+      }
+      return next;
+    });
+  };
+
   // Load DB (from Cloud Snapshot -> IndexedDB -> Seed SQL)
   const initializeDbWithSnapshot = useCallback(
     async (dbId: DatabaseId, uid?: string | null) => {
@@ -150,15 +179,6 @@ export const SsmsWorkbench: React.FC = () => {
       const snapshot = await loadDatabaseSnapshot(dbId, uid);
       if (snapshot) {
         await loadDatabaseFromBinary(dbId, snapshot.bytes);
-        setMessages((prev) => [
-          ...prev,
-          {
-            type: 'info',
-            text: `Loaded '${dbId}' from ${
-              snapshot.source === 'cloud' ? 'Cloud Firestore' : 'local IndexedDB'
-            } snapshot (${(snapshot.bytes.byteLength / 1024).toFixed(1)} KB).`,
-          },
-        ]);
       } else {
         await initDatabaseFromSeed(dbId);
       }
@@ -177,14 +197,9 @@ export const SsmsWorkbench: React.FC = () => {
       const uid = fbUser?.uid || null;
 
       if (fbUser) {
-        setCloudStatus({ state: 'synced', label: 'Cloud: Synced' });
+        setCloudStatus({ state: 'synced', label: 'Đã đồng bộ' });
       } else {
-        setCloudStatus({
-          state: 'local',
-          label: isFirebaseConfigured
-            ? 'Local Mode (Not signed in)'
-            : 'Local Mode (Offline)',
-        });
+        setCloudStatus({ state: 'local', label: '' });
       }
 
       const [prog, queries] = await Promise.all([
@@ -198,252 +213,243 @@ export const SsmsWorkbench: React.FC = () => {
     });
 
     return () => {
-      cancelPendingSnapshotAutoSave();
       unsub();
+      cancelPendingSnapshotAutoSave();
     };
   }, [initializeDbWithSnapshot]);
 
-  // Compute expected preview whenever active exercise changes
+  // Compute Expected Result preview whenever activeExercise changes
   useEffect(() => {
+    let cancelled = false;
     if (!activeExercise) {
       setExpectedPreview(null);
       return;
     }
-    let mounted = true;
     computeExpectedPreview(activeExercise).then((res) => {
-      if (mounted) setExpectedPreview(res);
+      if (!cancelled) setExpectedPreview(res);
     });
     return () => {
-      mounted = false;
+      cancelled = true;
     };
   }, [activeExercise]);
 
-  // Snapshot Save Routine
-  const performSnapshotSave = useCallback(
-    async (dbIdToSave: DatabaseId, isManual = false) => {
-      const uid = userRef.current?.uid || null;
-      const bytes = exportActiveDatabaseBinary();
-      if (!bytes) return;
+  // Flush unsaved snapshot before switching DB
+  const flushSnapshotIfNeeded = useCallback(async () => {
+    if (!dirtyRef.current) return;
+    const bin = exportActiveDatabaseBinary();
+    if (!bin) return;
+    await saveDatabaseSnapshot(activeDbRef.current, bin, userRef.current?.uid);
+    setHasUnsavedSnapshot(false);
+  }, []);
 
-      if (uid) {
-        setCloudStatus({ state: 'saving', label: 'Cloud: Saving...' });
-      }
-      if (isManual) setIsSavingDb(true);
-
-      const res = await saveDatabaseSnapshot(dbIdToSave, bytes, uid);
-      setIsSavingDb(false);
-      setHasUnsavedSnapshot(false);
-
-      if (!res.ok) {
-        setCloudStatus({
-          state: 'error',
-          label: 'Sync Error',
-          errorDetail: res.errorMessage,
-        });
-        if (res.errorMessage) {
-          setMessages((prev) => [
-            ...prev,
-            { type: 'warning', text: `[Sync Warning] ${res.errorMessage}` },
-          ]);
-        }
-        return;
-      }
-
-      if (res.target === 'cloud') {
-        setCloudStatus({
-          state: 'synced',
-          label: `Cloud: Synced (${res.timestampStr})`,
-          lastSyncedAt: res.timestampStr,
-        });
-        if (isManual) {
-          setMessages((prev) => [
-            ...prev,
-            {
-              type: 'success',
-              text: `Saved '${dbIdToSave}' snapshot (${(res.sizeBytes / 1024).toFixed(1)} KB) to Cloud Firestore.`,
-            },
-          ]);
-        }
-      } else {
-        setCloudStatus({
-          state: 'local',
-          label: `Local Mode (Saved ${res.timestampStr})`,
-        });
-        if (isManual) {
-          setMessages((prev) => [
-            ...prev,
-            {
-              type: 'info',
-              text: `Saved '${dbIdToSave}' snapshot (${(res.sizeBytes / 1024).toFixed(1)} KB) locally to IndexedDB.`,
-            },
-          ]);
-        }
-      }
-    },
-    []
-  );
-
-  // Switch database
+  // Switch active Database
   const handleSelectDb = useCallback(
     async (nextDb: DatabaseId) => {
-      if (nextDb === selectedDb) return;
-      if (dirtyRef.current) {
-        cancelPendingSnapshotAutoSave();
-        await performSnapshotSave(selectedDb, false);
-      }
+      if (nextDb === activeDbRef.current) return;
+      await flushSnapshotIfNeeded();
       setSelectedDb(nextDb);
       setResults([]);
       setRowsCount(null);
       setElapsedText('');
-      await initializeDbWithSnapshot(nextDb, userRef.current?.uid || null);
+      await initializeDbWithSnapshot(nextDb, userRef.current?.uid);
     },
-    [selectedDb, initializeDbWithSnapshot, performSnapshotSave]
+    [flushSnapshotIfNeeded, initializeDbWithSnapshot]
   );
 
-  // Execute SQL (handles selection-only execution & T-SQL Adapter)
+  // Select Exercise
+  const handleSelectExercise = useCallback(
+    async (ex: Exercise) => {
+      setActiveExercise(ex);
+      setValidationResult(null);
+      if (ex.database !== activeDbRef.current) {
+        await handleSelectDb(ex.database);
+      }
+      const savedAttempt = progressMap[ex.id]?.lastSql;
+      if (savedAttempt && savedAttempt.trim()) {
+        setSqlCode(savedAttempt);
+      } else {
+        setSqlCode(`-- ${ex.id}: ${ex.title}\n-- Bảng: ${ex.relatedTables.join(', ')}\n\n`);
+      }
+    },
+    [handleSelectDb, progressMap]
+  );
+
+  // Manual Save DB Snapshot
+  const handleSaveDb = useCallback(async () => {
+    const bin = exportActiveDatabaseBinary();
+    if (!bin) return;
+    setIsSavingDb(true);
+    setCloudStatus({ state: 'saving', label: 'Đang lưu...' });
+
+    const res = await saveDatabaseSnapshot(selectedDb, bin, userRef.current?.uid);
+    setIsSavingDb(false);
+    setHasUnsavedSnapshot(false);
+
+    if (res.ok && res.target === 'cloud') {
+      setCloudStatus({ state: 'synced', label: 'Đã đồng bộ' });
+    } else if (!res.ok && res.errorMessage) {
+      setCloudStatus({
+        state: 'error',
+        label: 'Lỗi đồng bộ',
+        errorDetail: res.errorMessage,
+      });
+      setMessages((prev) => [{ type: 'warning', text: res.errorMessage! }, ...prev]);
+      setOutputTab('messages');
+    } else {
+      setCloudStatus({ state: 'local', label: '' });
+    }
+  }, [selectedDb]);
+
+  // Execute T-SQL (F5 / Ctrl+Enter)
   const handleExecute = useCallback(async () => {
-    const execInfo = editorRef.current?.getExecutableSql() || {
+    const payload = editorRef.current?.getExecutableSql() || {
       sql: sqlCode,
       isSelection: false,
     };
-    const targetSql = execInfo.sql;
+    const targetSql = payload.sql;
     if (!targetSql.trim()) return;
 
     setIsExecuting(true);
     setConnectionState('executing');
+    setHasError(false);
 
-    try {
-      const res = await executeTSql(targetSql, activeDbRef.current);
+    const execRes = await executeTSql(targetSql, selectedDb);
+    setIsExecuting(false);
+    setResults(execRes.results);
+    setMessages(execRes.messages);
+    setElapsedText(
+      execRes.executionTimeMs < 1000
+        ? `${Math.round(execRes.executionTimeMs)} ms`
+        : `${(execRes.executionTimeMs / 1000).toFixed(2)} s`
+    );
 
-      if (res.switchedDatabase && res.switchedDatabase !== activeDbRef.current) {
-        await handleSelectDb(res.switchedDatabase);
-      }
+    if (execRes.switchedDatabase && execRes.switchedDatabase !== selectedDb) {
+      setSelectedDb(execRes.switchedDatabase);
+    }
 
-      setResults(res.results);
-      setMessages(res.messages);
-      setHasError(!res.success);
-      setConnectionState(res.success ? 'success' : 'error');
-      setElapsedText(res.formattedElapsed);
-      setRowsCount(res.totalRowsAffected);
+    const totalRows = execRes.results.reduce((acc, r) => acc + r.values.length, 0);
+    setRowsCount(execRes.results.length > 0 ? totalRows : null);
 
-      // Switch output tab cleanly like SSMS
-      if (!res.success || res.results.length === 0) {
-        setOutputTab('messages');
-      } else {
-        setOutputTab('results');
-      }
-
-      // Refresh Object Explorer & trigger 1.5s debounced auto-save ONLY on schema/data mutations
-      if (res.hasMutatedSchemaOrData) {
-        setHasUnsavedSnapshot(true);
-        const updatedSchema = await inspectLiveSchema(activeDbRef.current);
-        setLiveSchema(updatedSchema);
-
-        const dbForSave = activeDbRef.current;
-        scheduleSnapshotAutoSave(() => performSnapshotSave(dbForSave, false), 1500);
-      }
-    } catch (err: any) {
+    if (!execRes.success) {
       setHasError(true);
       setConnectionState('error');
       setOutputTab('messages');
-      setMessages([
-        {
-          type: 'error',
-          text: `Engine Error: ${err?.message || String(err)}`,
-        },
-      ]);
-    } finally {
+    } else {
+      setConnectionState('success');
+      setOutputTab(execRes.results.length > 0 ? 'results' : 'messages');
+    }
+
+    if (execRes.hasMutatedSchemaOrData) {
+      const targetDb = execRes.switchedDatabase || selectedDb;
+      const updatedSchema = await inspectLiveSchema(targetDb);
+      setLiveSchema(updatedSchema);
+      setHasUnsavedSnapshot(true);
+
+      scheduleSnapshotAutoSave(async () => {
+        const bytes = exportActiveDatabaseBinary();
+        if (!bytes) return;
+        setCloudStatus({ state: 'saving', label: 'Đang lưu...' });
+        const saveRes = await saveDatabaseSnapshot(
+          activeDbRef.current,
+          bytes,
+          userRef.current?.uid
+        );
+        setHasUnsavedSnapshot(false);
+        if (saveRes.ok && saveRes.target === 'cloud') {
+          setCloudStatus({ state: 'synced', label: 'Đã đồng bộ' });
+        } else if (!saveRes.ok && saveRes.errorMessage) {
+          setCloudStatus({
+            state: 'error',
+            label: 'Lỗi đồng bộ',
+            errorDetail: saveRes.errorMessage,
+          });
+        } else {
+          setCloudStatus({ state: 'local', label: '' });
+        }
+      });
+    }
+  }, [selectedDb, sqlCode]);
+
+  // Quick Preview Table: SELECT TOP 100 * FROM ...
+  const handlePreviewTable = useCallback(
+    async (tableName: string) => {
+      const previewSql = `SELECT TOP 100 * FROM ${tableName};`;
+      setSqlCode(previewSql);
+      setActiveMode('sql');
+      setIsExecuting(true);
+      setConnectionState('executing');
+      const execRes = await executeTSql(previewSql, selectedDb);
       setIsExecuting(false);
-    }
-  }, [sqlCode, handleSelectDb, performSnapshotSave]);
+      setResults(execRes.results);
+      setMessages(execRes.messages);
+      setHasError(!execRes.success);
+      setConnectionState(execRes.success ? 'success' : 'error');
+      setOutputTab(execRes.success ? 'results' : 'messages');
+      const totalRows = execRes.results.reduce((acc, r) => acc + r.values.length, 0);
+      setRowsCount(totalRows);
+    },
+    [selectedDb]
+  );
 
-  // Manual Save DB (Ctrl+S)
-  const handleSaveDb = useCallback(async () => {
-    cancelPendingSnapshotAutoSave();
-    await performSnapshotSave(activeDbRef.current, true);
-  }, [performSnapshotSave]);
-
-  // Reset DB
+  // Reset Active Database to clean Seed state
   const handleResetDb = useCallback(async () => {
-    const targetDb = activeDbRef.current;
-    if (
-      !window.confirm(
-        `Khôi phục dữ liệu mẫu gốc cho '${targetDb}'? Mọi thay đổi bảng/dữ liệu trên DB này sẽ được đặt lại.`
-      )
-    ) {
-      return;
-    }
     cancelPendingSnapshotAutoSave();
-    await resetDatabaseSnapshot(targetDb, userRef.current?.uid || null);
-    await initDatabaseFromSeed(targetDb);
-    const schema = await inspectLiveSchema(targetDb);
-    setLiveSchema(schema);
+    await resetDatabaseSnapshot(selectedDb, userRef.current?.uid);
+    await initDatabaseFromSeed(selectedDb);
+    const updatedSchema = await inspectLiveSchema(selectedDb);
+    setLiveSchema(updatedSchema);
+    setHasUnsavedSnapshot(false);
     setResults([]);
     setRowsCount(null);
-    setHasError(false);
-    setHasUnsavedSnapshot(false);
-    setConnectionState('connected');
+    setValidationResult(null);
+    setMessages([{ type: 'success', text: `Đã khôi phục dữ liệu mẫu gốc cho '${selectedDb}'.` }]);
     setOutputTab('messages');
-    setMessages([
-      {
-        type: 'success',
-        text: `Database '${targetDb}' has been reset to original seed state.`,
-      },
-    ]);
-    if (userRef.current) {
-      setCloudStatus({ state: 'synced', label: 'Cloud: Reset & Synced' });
-    }
-  }, []);
+    setConnectionState('connected');
+  }, [selectedDb]);
 
-  // Auto-grade active exercise
+  // Grade / Check Current Exercise
   const handleCheckExercise = useCallback(async () => {
     if (!activeExercise) return;
     setIsChecking(true);
 
-    try {
-      const execInfo = editorRef.current?.getExecutableSql();
-      const submissionSql = execInfo?.isSelection ? execInfo.sql : sqlCode;
-      const res = await evaluateExerciseSubmission(submissionSql, activeExercise);
+    const checkRes = await evaluateExerciseSubmission(sqlCode, activeExercise);
+    setIsChecking(false);
+    setValidationResult(checkRes);
 
-      setValidationResult(res);
-
-      const nextStatus = res.isCorrect ? 'passed' : 'attempted';
-      const uid = userRef.current?.uid || null;
-      await syncExerciseProgress(activeExercise.id, nextStatus, submissionSql, uid);
-      const updatedProg = await loadAllExerciseProgress(uid);
-      setProgressMap(updatedProg);
-
-      if (res.userResult) {
-        setResults([res.userResult]);
-        setRowsCount(res.userResult.values.length);
-        setOutputTab('results');
-      }
-      setMessages([
-        {
-          type: res.isCorrect ? 'success' : 'error',
-          text: `${res.message}${res.diagnosticDetails ? `\n${res.diagnosticDetails}` : ''}`,
-        },
-      ]);
-    } catch (err: any) {
-      setOutputTab('messages');
-      setMessages([
-        {
-          type: 'error',
-          text: `Lỗi chấm bài: ${err?.message || String(err)}`,
-        },
-      ]);
-    } finally {
-      setIsChecking(false);
+    if (checkRes.userResult) {
+      setResults([checkRes.userResult]);
+      setOutputTab('results');
+      setRowsCount(checkRes.userResult.values.length);
     }
-  }, [activeExercise, sqlCode]);
 
-  // Global Keyboard Shortcuts: F5, Ctrl/Cmd+Enter, Ctrl/Cmd+S
+    const prevItem = progressMap[activeExercise.id];
+    const nextStatus = checkRes.isCorrect
+      ? 'passed'
+      : prevItem?.status === 'passed'
+      ? 'passed'
+      : 'attempted';
+
+    const progressItem: ExerciseProgressItem = {
+      exerciseId: activeExercise.id,
+      status: nextStatus,
+      lastSql: sqlCode,
+      updatedAt: Date.now(),
+    };
+
+    setProgressMap((prev) => ({ ...prev, [activeExercise.id]: progressItem }));
+    await syncExerciseProgress(
+      activeExercise.id,
+      nextStatus,
+      sqlCode,
+      userRef.current?.uid
+    );
+  }, [activeExercise, progressMap, sqlCode]);
+
+  // Global keyboard shortcuts (F5, Ctrl+S) when inside SQL mode
   useEffect(() => {
+    if (activeMode !== 'sql') return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'F5') {
-        e.preventDefault();
-        handleExecute();
-      } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
         handleExecute();
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
@@ -453,56 +459,24 @@ export const SsmsWorkbench: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleExecute, handleSaveDb]);
+  }, [activeMode, handleExecute, handleSaveDb]);
 
-  // Select Exercise
-  const handleSelectExercise = async (ex: Exercise) => {
-    setActiveExercise(ex);
-    setValidationResult(null);
-    const prevSavedSql = progressMap[ex.id]?.lastSql;
-    setSqlCode(
-      prevSavedSql ||
-        `-- ${ex.id}: ${ex.title}\n-- Viết truy vấn T-SQL bên dưới rồi nhấn Execute (F5) hoặc Chấm bài:\n`
-    );
-    if (ex.database !== selectedDb) {
-      await handleSelectDb(ex.database);
-    }
-  };
-
-  // Preview table TOP 100 from Object Explorer
-  const handlePreviewTable = async (tableName: string) => {
-    const previewQuery = `SELECT TOP 100 * FROM [${tableName}];`;
-    setSqlCode(previewQuery);
-    setIsExecuting(true);
-    setConnectionState('executing');
-    const res = await executeTSql(previewQuery, selectedDb);
-    setResults(res.results);
-    setMessages(res.messages);
-    setHasError(!res.success);
-    setConnectionState(res.success ? 'success' : 'error');
-    setElapsedText(res.formattedElapsed);
-    setRowsCount(res.totalRowsAffected);
-    setIsExecuting(false);
-    setOutputTab(res.results.length > 0 ? 'results' : 'messages');
-  };
-
-  // Auth handlers
+  // Google Sign-In / Sign-Out
   const handleSignIn = async () => {
     setIsSigningIn(true);
-    const res = await signInWithGooglePopup();
-    setIsSigningIn(false);
-    if (res.error) {
+    try {
+      await signInWithGooglePopup();
+    } catch (err: any) {
+      const msg = err?.message || String(err);
+      setMessages((prev) => [{ type: 'error', text: `Đăng nhập không thành công: ${msg}` }, ...prev]);
       setOutputTab('messages');
-      setMessages((prev) => [...prev, { type: 'warning', text: res.error! }]);
+    } finally {
+      setIsSigningIn(false);
     }
   };
 
   const handleSignOut = async () => {
     await signOutFirebase();
-    setMessages((prev) => [
-      ...prev,
-      { type: 'info', text: 'Signed out. Switched to Local Mode (IndexedDB).' },
-    ]);
   };
 
   // Saved Queries handlers
@@ -535,7 +509,7 @@ export const SsmsWorkbench: React.FC = () => {
     const startX = e.clientX;
     const startW = sidebarWidth;
     const onMove = (ev: MouseEvent) => {
-      const next = Math.min(480, Math.max(200, startW + (ev.clientX - startX)));
+      const next = Math.min(460, Math.max(210, startW + (ev.clientX - startX)));
       setSidebarWidth(next);
     };
     const onUp = () => {
@@ -566,19 +540,54 @@ export const SsmsWorkbench: React.FC = () => {
     window.addEventListener('mouseup', onUp);
   };
 
-  // Find next exercise helper
   const nextExercise = activeExercise
     ? practiceExercises[
         practiceExercises.findIndex((e) => e.id === activeExercise.id) + 1
       ]
     : undefined;
 
-  const userLabel = user?.email || 'sa';
+  const passedExerciseIds = useMemo(() => {
+    const map: Record<string, boolean> = {};
+    Object.values(progressMap).forEach((p) => {
+      if (p.status === 'passed') map[p.exerciseId] = true;
+    });
+    return map;
+  }, [progressMap]);
+
+  const handleOpenChapterLesson = (chapterId: string) => {
+    const targetCh = courseChapters.find((c) => c.id === chapterId);
+    if (targetCh && targetCh.lessons.length > 0) {
+      setActiveLessonId(targetCh.lessons[0].id);
+    }
+    setIsDrawerOpen(false);
+    setActiveMode('lessons');
+  };
+
+  const handleOpenExerciseFromLesson = async (ex: Exercise) => {
+    await handleSelectExercise(ex);
+    setSidebarTab('exercises');
+    setActiveMode('sql');
+  };
+
+  const handleRunSqlSnippetFromLesson = async (snippet: string, dbId?: DatabaseId) => {
+    if (dbId && dbId !== activeDbRef.current) {
+      await handleSelectDb(dbId);
+    }
+    setActiveExercise(null);
+    setValidationResult(null);
+    setSqlCode(snippet);
+    setActiveMode('sql');
+  };
 
   return (
-    <div className="h-screen w-screen overflow-hidden flex flex-col bg-white dark:bg-[#1E1E1E]">
-      {/* 1. Top Toolbar (~38px) */}
+    <div className="h-screen w-screen overflow-hidden flex flex-col bg-[#FFFFFF] dark:bg-[#0B0D10]">
+      {/* 1. Top Navigation & Context Toolbar */}
       <TopToolbar
+        activeMode={activeMode}
+        onChangeMode={(m) => {
+          setIsDrawerOpen(false);
+          setActiveMode(m);
+        }}
         selectedDb={selectedDb}
         onSelectDb={handleSelectDb}
         onExecute={handleExecute}
@@ -602,127 +611,135 @@ export const SsmsWorkbench: React.FC = () => {
         isSigningIn={isSigningIn}
       />
 
-      {/* 2. Middle Split-Pane Workbench Area */}
-      <div className="flex-1 flex min-h-0 overflow-hidden">
-        {/* Left Sidebar + Drag Handle */}
-        {isSidebarVisible && (
-          <>
-            <div style={{ width: `${sidebarWidth}px` }} className="shrink-0 h-full min-w-0">
-              <LeftSidebar
-                activeTab={sidebarTab}
-                onTabChange={setSidebarTab}
+      {/* 2. Active Workspace Content */}
+      {activeMode === 'lessons' && (
+        <LessonWorkspace
+          activeLessonId={activeLessonId}
+          onSelectLesson={setActiveLessonId}
+          completedLessons={completedLessons}
+          onToggleLessonComplete={handleToggleLessonComplete}
+          exercises={practiceExercises}
+          passedExerciseIds={passedExerciseIds}
+          onOpenExerciseInSql={handleOpenExerciseFromLesson}
+          onRunSqlSnippet={handleRunSqlSnippetFromLesson}
+          isSidebarVisible={isSidebarVisible}
+        />
+      )}
+
+      {activeMode === 'sql' && (
+        <div className="flex-1 flex min-h-0 overflow-hidden">
+          {isSidebarVisible && (
+            <>
+              <div style={{ width: `${sidebarWidth}px` }} className="shrink-0 h-full min-w-0">
+                <LeftSidebar
+                  activeTab={sidebarTab}
+                  onTabChange={setSidebarTab}
+                  selectedDb={selectedDb}
+                  onSelectDb={handleSelectDb}
+                  liveSchema={liveSchema}
+                  onRefreshSchema={async () => setLiveSchema(await inspectLiveSchema(selectedDb))}
+                  onPreviewTable={handlePreviewTable}
+                  onInsertToken={(tok) => editorRef.current?.insertText(tok)}
+                  exercises={practiceExercises}
+                  activeExerciseId={activeExercise?.id || null}
+                  onSelectExercise={handleSelectExercise}
+                  onClearExercise={() => {
+                    setActiveExercise(null);
+                    setValidationResult(null);
+                  }}
+                  progressMap={progressMap}
+                  savedQueries={savedQueries}
+                  onSaveCurrentQuery={handleSaveCurrentQuery}
+                  onLoadSavedQuery={handleLoadSavedQuery}
+                  onDeleteSavedQuery={handleDeleteSavedQuery}
+                />
+              </div>
+
+              <div
+                onMouseDown={startSidebarResize}
+                className="w-[4px] shrink-0 cursor-col-resize bg-[#F8F9FA] dark:bg-[#14171D] hover:bg-[#2563EB] transition-colors border-r border-[#E5E7EB] dark:border-[#242933]"
+              />
+            </>
+          )}
+
+          <div ref={workspaceRef} className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+            <div
+              style={{ height: `${100 - outputHeightPct}%` }}
+              className="flex flex-col min-h-0 overflow-hidden"
+            >
+              <ExercisePromptBar
+                exercise={activeExercise}
+                isPassed={
+                  activeExercise ? progressMap[activeExercise.id]?.status === 'passed' : false
+                }
+                validationResult={validationResult}
+                expectedPreview={expectedPreview}
+                onLoadSolutionToEditor={(sol) => setSqlCode(sol)}
+                onOpenChapterLesson={handleOpenChapterLesson}
+                onNextExercise={nextExercise ? () => handleSelectExercise(nextExercise) : undefined}
+              />
+
+              <SqlEditorPane
+                ref={editorRef}
+                value={sqlCode}
+                onChange={setSqlCode}
                 selectedDb={selectedDb}
-                onSelectDb={handleSelectDb}
                 liveSchema={liveSchema}
-                onRefreshSchema={async () => setLiveSchema(await inspectLiveSchema(selectedDb))}
-                onPreviewTable={handlePreviewTable}
-                onInsertToken={(tok) => editorRef.current?.insertText(tok)}
-                exercises={practiceExercises}
+                darkMode={darkMode}
+                onExecute={handleExecute}
+                onSaveDb={handleSaveDb}
+                onCursorChange={setCursorPos}
                 activeExerciseId={activeExercise?.id || null}
-                onSelectExercise={handleSelectExercise}
-                onClearExercise={() => {
-                  setActiveExercise(null);
-                  setValidationResult(null);
-                }}
-                progressMap={progressMap}
-                savedQueries={savedQueries}
-                onSaveCurrentQuery={handleSaveCurrentQuery}
-                onLoadSavedQuery={handleLoadSavedQuery}
-                onDeleteSavedQuery={handleDeleteSavedQuery}
               />
             </div>
 
-            {/* Horizontal Drag Splitter */}
             <div
-              onMouseDown={startSidebarResize}
-              title="Kéo để thay đổi chiều rộng Sidebar"
-              className="w-[4px] shrink-0 cursor-col-resize bg-[#EAEAEA] dark:bg-[#2D2D30] hover:bg-[#0078D4] transition-colors border-r border-[#CCCCCC] dark:border-[#3C3C3C]"
-            />
-          </>
-        )}
-
-        {/* Main Workspace: Top Half (Exercise Bar + Editor) / Bottom Half (Results & Messages) */}
-        <div ref={workspaceRef} className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
-          {/* Top Workspace Portion */}
-          <div
-            style={{ height: `${100 - outputHeightPct}%` }}
-            className="flex flex-col min-h-0 overflow-hidden"
-          >
-            <ExercisePromptBar
-              exercise={activeExercise}
-              isPassed={
-                activeExercise ? progressMap[activeExercise.id]?.status === 'passed' : false
-              }
-              validationResult={validationResult}
-              expectedPreview={expectedPreview}
-              onLoadSolutionToEditor={(sol) => setSqlCode(sol)}
-              onOpenSyntaxReference={(chId) => {
-                setDrawerFocusChapter(chId);
-                setIsDrawerOpen(true);
-              }}
-              onNextExercise={nextExercise ? () => handleSelectExercise(nextExercise) : undefined}
+              onMouseDown={startVerticalResize}
+              className="h-[4px] shrink-0 cursor-row-resize bg-[#F8F9FA] dark:bg-[#14171D] hover:bg-[#2563EB] transition-colors border-y border-[#E5E7EB] dark:border-[#242933]"
             />
 
-            <SqlEditorPane
-              ref={editorRef}
-              value={sqlCode}
-              onChange={setSqlCode}
-              selectedDb={selectedDb}
-              liveSchema={liveSchema}
-              darkMode={darkMode}
-              onExecute={handleExecute}
-              onSaveDb={handleSaveDb}
-              onCursorChange={setCursorPos}
-              userLabel={userLabel}
-              activeExerciseId={activeExercise?.id || null}
-            />
-          </div>
-
-          {/* Vertical Drag Splitter */}
-          <div
-            onMouseDown={startVerticalResize}
-            title="Kéo để thay đổi tỷ lệ Editor / Results"
-            className="h-[5px] shrink-0 cursor-row-resize bg-[#EAEAEA] dark:bg-[#2D2D30] hover:bg-[#0078D4] transition-colors border-y border-[#CCCCCC] dark:border-[#3C3C3C]"
-          />
-
-          {/* Bottom Workspace Portion (Output Panel) */}
-          <div
-            style={{ height: `${outputHeightPct}%` }}
-            className="min-h-0 overflow-hidden"
-          >
-            <OutputPanel
-              results={results}
-              messages={messages}
-              activeTab={outputTab}
-              onTabChange={setOutputTab}
-              hasError={hasError}
-            />
+            <div style={{ height: `${outputHeightPct}%` }} className="min-h-0 overflow-hidden">
+              <OutputPanel
+                results={results}
+                messages={messages}
+                activeTab={outputTab}
+                onTabChange={setOutputTab}
+                hasError={hasError}
+              />
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* 3. Bottom Status Bar (~24px) */}
+      {(activeMode === 'normalization' || activeMode === 'quiz') && (
+        <StudyToolsWorkspace mode={activeMode} />
+      )}
+
+      {/* 3. Contextual SQL Status Bar */}
       <StatusBar
         connectionState={connectionState}
         selectedDb={selectedDb}
-        userLabel={userLabel}
         cloudStatus={cloudStatus}
         elapsedText={elapsedText}
         rowsCount={rowsCount}
         cursorPos={cursorPos}
+        showSqlContext={activeMode === 'sql'}
       />
 
-      {/* 4. Slide-over Cheat-Sheet & Theory Drawer (Hidden by default) */}
+      {/* 4. Quick Syntax Reference Drawer */}
       <ReferenceDrawer
-        isOpen={isDrawerOpen}
+        isOpen={isDrawerOpen && activeMode === 'sql'}
         onClose={() => setIsDrawerOpen(false)}
-        focusChapterId={drawerFocusChapter}
         onInsertSqlExample={async (snippet, dbId) => {
           if (dbId && dbId !== selectedDb) {
             await handleSelectDb(dbId);
           }
           setSqlCode(snippet);
           setIsDrawerOpen(false);
+        }}
+        onOpenFullLessons={() => {
+          setIsDrawerOpen(false);
+          setActiveMode('lessons');
         }}
       />
     </div>

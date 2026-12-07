@@ -1,5 +1,4 @@
-// Generated Course Data based on BaiGiang1.pdf to BaiGiang13.pdf
-import { Chapter } from "@/types";
+import { Chapter } from '@/types';
 
 export const courseChapters: Chapter[] = [
   {
@@ -62,6 +61,49 @@ export const courseChapters: Chapter[] = [
               {
                 "title": "Kiến trúc 3 mức ANSI-SPARC",
                 "body": "Mô hình kiến trúc chuẩn gồm 3 mức: Mức trong (Internal/Physical Level) mô tả cách dữ liệu được lưu thực sự trên đĩa; Mức quan niệm (Conceptual Level) mô tả toàn bộ cấu trúc dữ liệu của tổ chức gồm thực thể, thuộc tính và mối quan hệ; Mức ngoài (External/View Level) mô tả khung nhìn tùy biến dành riêng cho từng nhóm người dùng."
+              }
+            ]
+          },
+          {
+            "sectionTitle": "3. Phân loại CSDL, Mô hình dữ liệu & Lược đồ vs Thể hiện",
+            "content": "Từ Slide 11–47 của Bài giảng 1, các hệ CSDL được phân chia theo kiến trúc lưu trữ và mô hình biểu diễn cấu trúc dữ liệu:",
+            "subsections": [
+              {
+                "title": "Phân loại các hệ CSDL phổ biến (Slide 11 – 15)",
+                "body": "Mỗi loại hình CSDL tối ưu cho một bài toán lưu trữ và truy xuất riêng biệt: giao dịch trực tuyến (OLTP), phân tích kho dữ liệu (Data Warehouse) hay dữ liệu phi cấu trúc/đồ thị.",
+                "table": {
+                  "headers": [
+                    "Loại CSDL",
+                    "Đặc trưng cấu trúc",
+                    "Ứng dụng điển hình"
+                  ],
+                  "rows": [
+                    [
+                      "CSDL Quan hệ (Relational / OLTP)",
+                      "Tổ chức thành bảng (hàng, cột) với ràng buộc toàn vẹn chặt chẽ",
+                      "Ngân hàng, đào tạo, bán hàng, ERP"
+                    ],
+                    [
+                      "CSDL Phân tán (Distributed)",
+                      "Dữ liệu đặt tại nhiều trạm vật lý kết nối qua mạng máy tính",
+                      "Hệ thống chi nhánh đa quốc gia"
+                    ],
+                    [
+                      "Kho dữ liệu (Data Warehouse)",
+                      "Lưu trữ lịch sử trung tâm, tối ưu cho truy vấn tổng hợp và báo cáo lớn",
+                      "Phân tích kinh doanh (BI), dự báo"
+                    ],
+                    [
+                      "NoSQL / Document / Graph",
+                      "Linh hoạt lược đồ (JSON, cặp khóa-giá trị, đỉnh và cạnh đồ thị)",
+                      "Mạng xã hội, gợi ý, log thời gian thực"
+                    ]
+                  ]
+                }
+              },
+              {
+                "title": "5 Mô hình dữ liệu & Lược đồ (Schema) vs Thể hiện (Instance) (Slide 32 – 47)",
+                "body": "Năm mô hình dữ liệu tiêu biểu gồm: Mô hình Phân cấp (Hierarchical), Mô hình Mạng (Network), Mô hình Quan hệ (Relational), Mô hình Thực thể - Liên kết (ER) và Mô hình Hướng đối tượng (Object-Oriented). Trong đó cần phân biệt rõ: Lược đồ (Schema) là thiết kế khung cấu trúc ổn định theo thời gian, còn Thể hiện (Instance) là tập dữ liệu thực tế lưu trong CSDL tại một thời điểm xác định. Ba nhóm người dùng chính gồm Quản trị viên CSDL (DBA), Người thiết kế/phát triển và Người dùng cuối (End Users)."
               }
             ]
           }
@@ -502,6 +544,50 @@ export const courseChapters: Chapter[] = [
                 "body": "Với mỗi thuộc tính đa trị (ví dụ: DiaDiem của PhongBan), tạo một quan hệ mới gồm thuộc tính đó và PK của thực thể chủ. Khóa chính của bảng mới là tổ hợp cả 2 thuộc tính."
               }
             ]
+          },
+          {
+            "sectionTitle": "2. Áp dụng thực tế trên Bài toán Quản lý Công ty & Thư viện",
+            "content": "Tổng hợp quy tắc ánh xạ các cấu trúc ER đặc thù từ bài tập thảo luận Slide 36–41:",
+            "subsections": [
+              {
+                "title": "Bảng quy tắc ánh xạ nhanh theo bản số và loại thực thể",
+                "body": "Khi chuyển sơ đồ ER sang lược đồ quan hệ, số lượng bảng sinh ra và vị trí đặt khóa ngoại phụ thuộc trực tiếp vào bản số liên kết:",
+                "table": {
+                  "headers": [
+                    "Cấu trúc trên sơ đồ ER",
+                    "Lược đồ quan hệ thu được",
+                    "Khóa chính (PK) & Khóa ngoại (FK)"
+                  ],
+                  "rows": [
+                    [
+                      "Thực thể yếu CON phụ thuộc NHANVIEN",
+                      "CON(MaNV, HoTenCon, NgaySinh)",
+                      "PK = (MaNV, HoTenCon); FK MaNV → NHANVIEN"
+                    ],
+                    [
+                      "Liên kết 1:N (PHONGBAN — NHANVIEN)",
+                      "Đặt khóa ngoại bên phía N (NHANVIEN)",
+                      "Thêm cột MaPB vào NHANVIEN tham chiếu PHONGBAN"
+                    ],
+                    [
+                      "Liên kết phản thân 1:N (Quản lý)",
+                      "Thêm cột tự tham chiếu ngay trên NHANVIEN",
+                      "FK MaNQL → NHANVIEN(MaNV)"
+                    ],
+                    [
+                      "Liên kết M:N (NHANVIEN — DUAN)",
+                      "Tạo bảng mới PHANCONG(MaNV, MaDA, SoGio)",
+                      "PK = (MaNV, MaDA); 2 FK trỏ về 2 bảng gốc"
+                    ],
+                    [
+                      "Thuộc tính đa trị (DiaDiemPB)",
+                      "Tách bảng riêng DIADIEM_PB(MaPB, DiaDiem)",
+                      "PK = (MaPB, DiaDiem); FK MaPB → PHONGBAN"
+                    ]
+                  ]
+                }
+              }
+            ]
           }
         ],
         "definitions": [
@@ -785,6 +871,26 @@ export const courseChapters: Chapter[] = [
                 "body": "Phép chia là công cụ toán học duy nhất diễn đạt câu hỏi: 'Tìm các sinh viên đã học TẤT CẢ các môn học của Khoa CNTT'."
               }
             ]
+          },
+          {
+            "sectionTitle": "3. Phép nối nửa (Semijoin), Nối ngoài & Gom nhóm thống kê (ℑ)",
+            "content": "Các phép toán đại số quan hệ mở rộng trong Slide 55–73 giúp biểu diễn trọn vẹn các truy vấn lọc tồn tại, bảo toàn dữ liệu khuyết và thống kê nhóm:",
+            "subsections": [
+              {
+                "title": "Phép nối nửa — Semijoin (r ⋉ s) (Slide 55 – 57)",
+                "body": "Cho hai quan hệ r(R) và s(S). Phép nối nửa r ⋉ s trả về các bộ của r có ít nhất một bộ khớp trong s, tức r ⋉ s = π_{R}(r ⋈ s). Khác với phép nối tự nhiên, lược đồ kết quả chỉ giữ các thuộc tính của R (tương ứng trực tiếp với truy vấn WHERE EXISTS hoặc WHERE MaH IN (...) trong SQL).",
+                "code": "-- Biểu diễn phép nối nửa SINHVIEN ⋉ KETQUA: Sinh viên đã từng dự thi\nSELECT DISTINCT sv.MaSV, sv.HoTen, sv.MaLop\nFROM SinhVien sv\nWHERE EXISTS (\n  SELECT 1 FROM KetQua kq WHERE kq.MaSV = sv.MaSV\n);"
+              },
+              {
+                "title": "Ba phép nối ngoài: Trái (⟕), Phải (⟖) và Đầy đủ (⟗) (Slide 58 – 67)",
+                "body": "Phép nối ngoài giữ lại cả các bộ không thỏa mãn điều kiện khớp và điền giá trị rỗng (NULL) cho các thuộc tính của quan hệ phía đối diện: r ⟕ s giữ toàn bộ r (LEFT OUTER JOIN); r ⟖ s giữ toàn bộ s (RIGHT OUTER JOIN); r ⟗ s giữ toàn bộ cả r lẫn s (FULL OUTER JOIN)."
+              },
+              {
+                "title": "Hàm thống kê và Toán tử gom nhóm ℑ (Slide 68 – 73)",
+                "body": "Đại số quan hệ cơ sở được mở rộng bằng toán tử gom nhóm G_{1}, G_{2} ℑ_{F_{1}(A_{1}), F_{2}(A_{2})}(r), trong đó vế trái ℑ là danh sách thuộc tính phân nhóm (nếu để trống thì gom toàn bảng) và vế phải là các hàm tập hợp COUNT, SUM, AVG, MAX, MIN. Ví dụ trên Slide 73: MaH, TenH ℑ_{COUNT(MaSP), SUM(SoLg)}(SANPHAM).",
+                "code": "-- Tương ứng phép gom nhóm theo MaLop: COUNT(MaSV), AVG(HocBong)\nSELECT MaLop, COUNT(MaSV) AS SoSV, AVG(HocBong) AS HocBongTB\nFROM SinhVien\nGROUP BY MaLop;"
+              }
+            ]
           }
         ],
         "definitions": [
@@ -809,6 +915,11 @@ export const courseChapters: Chapter[] = [
             "name": "Công thức định nghĩa phép chia qua các phép toán cơ bản",
             "formula": "R ÷ S = π_{A−B}(R) − π_{A−B}((π_{A−B}(R) × S) − R)",
             "explanation": "Lấy tất cả các ứng viên trừ đi các ứng viên thiếu ít nhất một phần tử của S."
+          },
+          {
+            "name": "Định nghĩa Phép nối nửa (Semijoin)",
+            "formula": "r ⋉ s = π_{R}(r ⋈ s)",
+            "explanation": "Trích ra các bộ của r kết nối được với ít nhất một bộ bên s mà không ghép thêm cột của s."
           }
         ],
         "examples": [
@@ -1073,6 +1184,20 @@ export const courseChapters: Chapter[] = [
                 "body": "Bước 1: Khởi tạo X^{+} = X. Bước 2: Lặp qua từng phụ thuộc hàm Y → Z trong F, nếu Y ⊆ X^{+} thì bổ sung Z vào X^{+} (X^{+} = X^{+} ∪ Z). Bước 3: Lặp lại Bước 2 cho đến khi X^{+} không thể nạp thêm thuộc tính nào nữa (điểm dừng)."
               }
             ]
+          },
+          {
+            "sectionTitle": "3. Suy dẫn (⊢ vs ⊨), Tương đương tập PTH & Phủ tối thiểu",
+            "content": "Slide 26–40 thiết lập cầu nối chặt chẽ giữa chứng minh bằng tiên đề, suy dẫn ngữ nghĩa và tối giản tập phụ thuộc hàm:",
+            "subsections": [
+              {
+                "title": "Phép suy dẫn tiên đề (F ⊢ X → Y) và Suy dẫn logic (F ⊨ X → Y) (Slide 26 – 34)",
+                "body": "F ⊢ X → Y nghĩa là X → Y chứng minh được từ F qua hữu hạn bước áp dụng tiên đề Armstrong. F ⊨ X → Y nghĩa là mọi thể hiện quan hệ r thỏa F đều thỏa X → Y. Định lý hoàn chỉnh khẳng định hai khái niệm này hoàn toàn tương đương với việc kiểm tra Y ⊆ X_{F}^{+}. Bao đóng tập thuộc tính thỏa 3 tính chất: Phản xạ (X ⊆ X^{+}), Đơn điệu (X ⊆ Y ⇒ X^{+} ⊆ Y^{+}) và Lũy đẳng ((X^{+})^{+} = X^{+})."
+              },
+              {
+                "title": "Hai tập PTH tương đương (F ≡ G) & Phủ tối thiểu C (Slide 35 – 40)",
+                "body": "Tập G phủ F nếu mọi PTH trong F đều thuộc G^{+}. Hai tập F và G tương đương (F ≡ G) khi F^{+} = G^{+} (kiểm tra bằng cách tính bao đóng từng vế trái của F dưới G và ngược lại). Phủ tối thiểu C của F được tìm qua 3 bước: (1) Tách vế phải thành từng thuộc tính đơn X → A; (2) Loại bỏ thuộc tính thừa ở vế trái (nếu A ∈ (X − {B})_{C}^{+} thì thay X → A bởi (X − {B}) → A); (3) Loại bỏ PTH dư thừa (nếu A ∈ X_{C − {X → A}}^{+} thì xóa X → A)."
+              }
+            ]
           }
         ],
         "definitions": [
@@ -1092,6 +1217,11 @@ export const courseChapters: Chapter[] = [
             "name": "Kiểm tra X → Y có thuộc F^{+} hay không",
             "formula": "X → Y thuộc F^{+} ⇔ Y ⊆ X^{+}",
             "explanation": "Để kiểm tra một phụ thuộc hàm X → Y có đúng hay không, chỉ cần tính bao đóng X^{+} và xem Y có phải tập con của X^{+} hay không."
+          },
+          {
+            "name": "Định lý hoàn chỉnh Armstrong",
+            "formula": "F ⊢ X → Y ⇔ F ⊨ X → Y ⇔ Y ⊆ X_{F}^{+}",
+            "explanation": "Suy dẫn bằng tiên đề, suy dẫn trên mọi thể hiện quan hệ và kiểm tra bao đóng là ba phép kiểm chứng tương đương."
           }
         ],
         "examples": [
@@ -1252,6 +1382,45 @@ export const courseChapters: Chapter[] = [
                 "body": "Bước 1: Tính tập ban đầu K_{0} = L ∪ O. Nếu K_{0}^{+} = R thì K_{0} là KHÓA DUY NHẤT của quan hệ! Bước 2: Nếu K_{0}^{+} ≠ R, ta lần lượt kết hợp K_{0} với từng tổ hợp thuộc tính của tập trung gian D (từ 1 phần tử, 2 phần tử...) và tính bao đóng. Tổ hợp nào có bao đóng bằng R và không chứa bất kỳ khóa nào đã tìm thấy trước đó thì đó là một khóa mới."
               }
             ]
+          },
+          {
+            "sectionTitle": "3. Sơ đồ quan hệ Ω = <R, F> & Hệ thống 4 Thuật toán tìm khóa (T, P, B)",
+            "content": "Theo đúng ký hiệu trên Slide 3–25 của Bài giảng 5, một sơ đồ quan hệ được đặc trưng bởi cặp Ω = <R, F>, với 4 thuật toán tìm khóa từ cơ bản đến cắt tỉa tối ưu:",
+            "subsections": [
+              {
+                "title": "Phân hoạch 3 tập thuộc tính T, P, B và 3 Bổ đề cốt lõi (Slide 16 – 18)",
+                "body": "Tập thuộc tính R được chia thành 3 tập rời nhau: Tập T gồm các thuộc tính không xuất hiện trong F và các thuộc tính chỉ xuất hiện ở vế trái; Tập P gồm các thuộc tính chỉ xuất hiện ở vế phải; Tập B gồm các thuộc tính xuất hiện ở cả hai vế. Bổ đề 1: Mọi khóa đều chứa T. Bổ đề 2: Nếu T_{F}^{+} = R thì T là khóa duy nhất. Bổ đề 3: Các thuộc tính thuộc P không bao giờ nằm trong bất kỳ khóa nào.",
+                "table": {
+                  "headers": [
+                    "Thuật toán trên Slide",
+                    "Ý tưởng thực hiện",
+                    "Kết quả trả về"
+                  ],
+                  "rows": [
+                    [
+                      "Thuật toán 1 (Slide 13)",
+                      "Khởi tạo K = R; duyệt từng A ∈ K, nếu (K − {A})^{+} = R thì loại A khỏi K",
+                      "Trả về 1 khóa (phụ thuộc thứ tự duyệt)"
+                    ],
+                    [
+                      "Thuật toán 2 (Slide 19)",
+                      "Khởi tạo K = T ∪ B (bỏ hẳn tập P ngay từ đầu) rồi loại dần từng thuộc tính thuộc B",
+                      "Trả về 1 khóa nhanh hơn Thuật toán 1"
+                    ],
+                    [
+                      "Thuật toán 3 (Slide 21)",
+                      "Xét mọi tập con X_{i} ⊆ B để lập siêu khóa (X_{i} ∪ T)^{+} = R rồi chọn các tập tối tiểu",
+                      "Trả về tất cả các khóa của Ω"
+                    ],
+                    [
+                      "Thuật toán 4 (Slide 24)",
+                      "Duyệt X_{i} ⊆ B theo số phần tử tăng dần; hễ (X_{i} ∪ T)^{+} = R thì cắt tỉa mọi tập cha X_{j} ⊃ X_{i}",
+                      "Trả về tất cả khóa với chi phí thấp nhất"
+                    ]
+                  ]
+                }
+              }
+            ]
           }
         ],
         "definitions": [
@@ -1364,6 +1533,16 @@ export const courseChapters: Chapter[] = [
               {
                 "title": "Dạng chuẩn Boyce-Codd (BCNF)",
                 "body": "Lược đồ R đạt BCNF nếu với mọi phụ thuộc hàm không hiển nhiên X → A trong F, X BẮT BUỘC phải là một siêu khóa của R. BCNF chặt chẽ hơn 3NF vì nó loại bỏ hoàn toàn khả năng vế trái không phải là siêu khóa ngay cả khi vế phải là thuộc tính khóa."
+              }
+            ]
+          },
+          {
+            "sectionTitle": "3. Kiểm chứng 2NF, 3NF, BCNF bằng bao đóng tập con",
+            "content": "Slide 31, 40–49 cung cấp các tiêu chuẩn thuật toán kiểm tra trực tiếp dạng chuẩn của Ω = <R, F> thông qua phép tính bao đóng:",
+            "subsections": [
+              {
+                "title": "Công thức kiểm tra bằng tập thuộc tính không khóa N (Slide 31, 40 – 49)",
+                "body": "Gọi N là tập các thuộc tính không khóa của Ω = <R, F>. (1) Đạt 2NF khi với mọi khóa K và mọi tập con thực sự khác rỗng X' ⊂ K ta luôn có (X')^{+} ∩ N = ∅. (2) Đạt 3NF khi không tồn tại tập con X ⊂ R sao cho X^{+} ≠ R mà (X^{+} − X) ∩ N ≠ ∅. (3) Đạt BCNF khi với mọi tập con khác rỗng X ⊂ R: nếu X^{+} ≠ R thì bắt buộc X^{+} = X (không sinh thêm bất kỳ thuộc tính mới nào ngoài X). Khi Ω chỉ có duy nhất 1 khóa ứng viên, mọi lược đồ đạt 3NF đều đồng thời đạt BCNF."
               }
             ]
           }
@@ -1658,6 +1837,20 @@ export const courseChapters: Chapter[] = [
                 "body": "Bước 1: Tìm phủ tối thiểu F_{c} của F. Bước 2: Với mỗi PTH X → A trong F_{c}, tạo một lược đồ quan hệ R_{i} = X ∪ {A}. Nếu có các PTH cùng vế trái X → A_{1}, X → A_{2}... thì gộp thành R_{i} = X ∪ {A_{1}, A_{2}, ...}. Bước 3: Kiểm tra xem có quan hệ R_{i} nào chứa một KHÓA của R hay không. Nếu chưa có, tạo thêm một quan hệ R_{key} = K (với K là một khóa bất kỳ của R). Bước 4: Loại bỏ các quan hệ con bị bao hàm trong quan hệ khác."
               }
             ]
+          },
+          {
+            "sectionTitle": "3. Thuật toán tách về BCNF & Kỹ thuật Hạ chuẩn (Denormalization)",
+            "content": "Bên cạnh chuẩn hóa 3NF, Bài giảng 6 (Slide 18–26 & 53–65) trình bày thuật toán phân rã BCNF và góc nhìn thực tế về hạ chuẩn:",
+            "subsections": [
+              {
+                "title": "Thuật toán tách sơ đồ về BCNF kết nối không mất thông tin (Slide 18 – 22)",
+                "body": "Xuất phát từ D = {R}. Chừng nào còn lược đồ con Q ∈ D chưa đạt BCNF do tồn tại PTH không tầm thường X → Y trên Q mà X không là siêu khóa của Q, ta thay Q bởi hai lược đồ Q_{1} = X ∪ Y và Q_{2} = Q − Y. Phép tách luôn đảm bảo kết nối không mất thông tin (do Q_{1} ∩ Q_{2} = X → Y = Q_{1} − Q_{2}), nhưng có thể làm mất một số phụ thuộc hàm liên bảng — ví dụ TEACH(Student, Course, Instructor) với {Student, Course} → Instructor và Instructor → Course tách thành R_{1}(Instructor, Course) và R_{2}(Instructor, Student)."
+              },
+              {
+                "title": "Hạ chuẩn có kiểm soát — Denormalization (Slide 53 – 56)",
+                "body": "Chuẩn hóa bậc cao giúp triệt tiêu dị thường cập nhật nhưng làm tăng số lượng bảng và chi phí phép nối (JOIN) cho các truy vấn đọc phức tạp. Hạ chuẩn là kỹ thuật chủ động gộp hoặc giữ lại cột tính sẵn một cách có kiểm soát nhằm tăng tốc độ đọc, đổi lại ứng dụng hoặc Trigger phải đảm nhận việc đồng bộ dữ liệu khi cập nhật."
+              }
+            ]
           }
         ],
         "definitions": [
@@ -1833,6 +2026,44 @@ export const courseChapters: Chapter[] = [
                 "body": "Trang dữ liệu (Page) có kích thước cố định 8KB (8192 bytes), gồm Page Header (96 bytes), Data Rows và Row Offset Table. 1 MB chứa đúng 128 trang. Khối trang (Extent) là tập hợp 8 trang dữ liệu liên tiếp (64KB). Khối đồng nhất (Uniform Extent) được sở hữu bởi 1 đối tượng duy nhất; Khối hỗn hợp (Mixed Extent) chia sẻ cho tối đa 8 đối tượng nhỏ."
               }
             ]
+          },
+          {
+            "sectionTitle": "3. Bốn CSDL Hệ thống & Phân nhóm Kiểu dữ liệu SQL Server",
+            "content": "Theo Slide 19–20 và 30–37 của Bài giảng 7, SQL Server vận hành dựa trên các System Databases và hệ thống kiểu dữ liệu chặt chẽ:",
+            "subsections": [
+              {
+                "title": "Các System Databases cốt lõi (Slide 19 – 20)",
+                "body": "Bốn cơ sở dữ liệu hệ thống được khởi tạo tự động khi cài đặt SQL Server:",
+                "table": {
+                  "headers": [
+                    "System DB",
+                    "Vai trò trong SQL Server"
+                  ],
+                  "rows": [
+                    [
+                      "master",
+                      "Lưu siêu dữ liệu cấp toàn máy chủ: tài khoản Login, cấu hình hệ thống, danh mục các Database và vị trí tệp vật lý"
+                    ],
+                    [
+                      "model",
+                      "Khuôn mẫu chuẩn dùng để sao chép cấu trúc mỗi khi lệnh CREATE DATABASE tạo một CSDL người dùng mới"
+                    ],
+                    [
+                      "msdb",
+                      "Phục vụ SQL Server Agent lưu lịch chạy Job tự động, cảnh báo (Alerts) và lịch sử Backup / Restore"
+                    ],
+                    [
+                      "tempdb",
+                      "Vùng làm việc tạm thời lưu bảng tạm (#Temp), biến bảng, kết quả trung gian của ORDER BY / GROUP BY; được tạo mới mỗi lần khởi động lại dịch vụ"
+                    ]
+                  ]
+                }
+              },
+              {
+                "title": "Hệ thống kiểu dữ liệu T-SQL (Slide 30 – 37)",
+                "body": "Gồm 5 nhóm chính: Số nguyên & thập phân chính xác (INT, BIGINT, SMALLINT, BIT, DECIMAL(p,s), NUMERIC), Số thực xấp xỉ (FLOAT, REAL), Ngày giờ (DATE, TIME, DATETIME, DATETIME2), Chuỗi ký tự ANSI (CHAR, VARCHAR) và Chuỗi ký tự đa ngôn ngữ Unicode (NCHAR, NVARCHAR — bắt buộc kèm tiền tố N'...' cho tiếng Việt). Chuyển đổi kiểu bằng CAST(expr AS type) hoặc CONVERT(type, expr, style)."
+              }
+            ]
           }
         ],
         "definitions": [
@@ -1942,6 +2173,41 @@ export const courseChapters: Chapter[] = [
               {
                 "title": "Cấu trúc lệnh CREATE DATABASE",
                 "body": "CREATE DATABASE QL_SinhVien\nON PRIMARY (\n  NAME = 'QLSV_Data',\n  FILENAME = 'D:\\Data\\QLSV.mdf',\n  SIZE = 50MB,\n  MAXSIZE = 500MB,\n  FILEGROWTH = 10MB\n)\nLOG ON (\n  NAME = 'QLSV_Log',\n  FILENAME = 'E:\\Log\\QLSV.ldf',\n  SIZE = 20MB,\n  MAXSIZE = 200MB,\n  FILEGROWTH = 10%\n);"
+              }
+            ]
+          },
+          {
+            "sectionTitle": "3. Cấu trúc Chỉ mục (Clustered vs Nonclustered Index)",
+            "content": "Slide 47–53 trình bày cấu trúc lưu trữ trên đĩa của Index giúp tăng tốc truy vấn tìm kiếm mà không phải quét toàn bảng (Table Scan):",
+            "subsections": [
+              {
+                "title": "Đối chiếu Clustered Index và Nonclustered Index",
+                "body": "Việc lựa chọn cột đánh chỉ mục quyết định trực tiếp tốc độ đọc (SELECT / JOIN) và chi phí ghi (INSERT / UPDATE / DELETE):",
+                "table": {
+                  "headers": [
+                    "Tiêu chí",
+                    "Clustered Index (Chỉ mục gom cụm)",
+                    "Nonclustered Index (Chỉ mục phi cụm)"
+                  ],
+                  "rows": [
+                    [
+                      "Tổ chức vật lý",
+                      "Sắp xếp trực tiếp thứ tự vật lý các dòng dữ liệu trong bảng theo khóa chỉ mục",
+                      "Tạo cây chỉ mục riêng lưu giá trị khóa và con trỏ (Row Locator) trỏ về dòng dữ liệu"
+                    ],
+                    [
+                      "Số lượng tối đa",
+                      "Duy nhất 1 Clustered Index trên mỗi bảng (mặc định gắn với PRIMARY KEY)",
+                      "Tạo được nhiều Nonclustered Index trên một bảng cho các cột hay lọc/nối"
+                    ],
+                    [
+                      "Đánh đổi hiệu năng",
+                      "Rất nhanh cho truy vấn khoảng (BETWEEN, >, <) và ORDER BY",
+                      "Tăng tốc tìm kiếm điểm, nhưng tốn thêm dung lượng đĩa và chi phí cập nhật cây chỉ mục"
+                    ]
+                  ]
+                },
+                "code": "-- Tạo chỉ mục phi cụm tăng tốc lọc và kết nối sinh viên theo mã lớp\nCREATE INDEX IX_SinhVien_MaLop ON SinhVien(MaLop);\n\nSELECT MaSV, HoTen, HocBong\nFROM SinhVien\nWHERE MaLop = 'CNTT01';"
               }
             ]
           }
@@ -2121,6 +2387,45 @@ export const courseChapters: Chapter[] = [
               {
                 "title": "Quy tắc vàng DENY",
                 "body": "DENY luôn có quyền ưu tiên cao nhất! Nếu một User nhận quyền SELECT qua một nhóm (Role) nhưng lại bị lệnh DENY SELECT trực tiếp, User đó sẽ KHÔNG THỂ đọc bảng."
+              }
+            ]
+          },
+          {
+            "sectionTitle": "3. Phân cấp Server Roles và Database Roles",
+            "content": "Slide 11–22 phân tách rõ các nhóm quyền cố định ở mức toàn máy chủ (Server Roles) và ở mức từng cơ sở dữ liệu (Database Roles):",
+            "subsections": [
+              {
+                "title": "Bảng đối chiếu các Role quản trị thông dụng",
+                "body": "Thay vì cấp quyền lẻ tẻ cho từng tài khoản, DBA gom người dùng vào các Role phù hợp theo nguyên tắc quyền tối thiểu:",
+                "table": {
+                  "headers": [
+                    "Phạm vi",
+                    "Tên Role tiêu biểu",
+                    "Quyền hạn chính"
+                  ],
+                  "rows": [
+                    [
+                      "Server Role",
+                      "sysadmin / securityadmin / dbcreator",
+                      "Toàn quyền máy chủ / Quản lý Logins / Tạo, sửa, xóa và phục hồi Database"
+                    ],
+                    [
+                      "Database Role",
+                      "db_owner",
+                      "Toàn quyền cấu hình, bảo mật và thao tác dữ liệu trong phạm vi 1 Database"
+                    ],
+                    [
+                      "Database Role",
+                      "db_datareader / db_datawriter",
+                      "Chỉ đọc (SELECT) trên mọi bảng / Chỉ ghi (INSERT, UPDATE, DELETE) trên mọi bảng"
+                    ],
+                    [
+                      "Database Role",
+                      "db_ddladmin",
+                      "Thực thi các lệnh định nghĩa cấu trúc (CREATE, ALTER, DROP) nhưng không mặc định đọc dữ liệu nhạy cảm"
+                    ]
+                  ]
+                }
               }
             ]
           }
@@ -2706,6 +3011,17 @@ export const courseChapters: Chapter[] = [
                 "body": "Một bảng kết nối với chính nó thông qua hai bí danh khác nhau (Alias). Thường dùng trong cấu trúc cây phân cấp như: Tìm nhân viên và họ tên người quản lý trực tiếp của nhân viên đó (NhanVien e1 JOIN NhanVien e2 ON e1.MaNQL = e2.MaNV)."
               }
             ]
+          },
+          {
+            "sectionTitle": "3. Self JOIN và Các phép nối loại trừ (Excluding JOIN)",
+            "content": "Slide 14–18 nhấn mạnh kỹ thuật tự kết nối một bảng với chính nó và lọc phần hiệu tập hợp bằng LEFT/FULL JOIN kết hợp kiểm tra IS NULL:",
+            "subsections": [
+              {
+                "title": "Self JOIN và LEFT Excluding JOIN (Slide 14 – 17)",
+                "body": "Self JOIN bắt buộc đặt hai bí danh (Alias) khác nhau cho cùng một bảng (ví dụ nối Nhân viên với Người quản lý trực tiếp). LEFT Excluding JOIN lấy các bản ghi thuộc bảng A hoàn toàn chưa xuất hiện ở bảng B thông qua điều kiện WHERE B.KhoaChinh IS NULL.",
+                "code": "-- LEFT Excluding JOIN: Tìm sinh viên chưa có bất kỳ bản ghi điểm thi nào\nSELECT sv.MaSV, sv.HoTen, sv.MaLop\nFROM SinhVien sv\nLEFT JOIN KetQua kq ON sv.MaSV = kq.MaSV\nWHERE kq.MaSV IS NULL;"
+              }
+            ]
           }
         ],
         "definitions": [
@@ -2820,6 +3136,21 @@ export const courseChapters: Chapter[] = [
                 "body": "Truy vấn con tương quan tham chiếu tới cột của câu truy vấn cha bên ngoài. Toán tử EXISTS trả về TRUE ngay khi tìm thấy ít nhất 1 dòng thỏa mãn (dừng tìm kiếm ngay, tối ưu hiệu năng vượt trội so với IN/COUNT)."
               }
             ]
+          },
+          {
+            "sectionTitle": "3. CTE, Hàm xếp hạng (Ranking) & Tổng hợp đa chiều ROLLUP / CUBE",
+            "content": "Slide 28–39 mở rộng truy vấn thống kê với bảng tạm định danh CTE, các hàm cửa sổ xếp hạng và báo cáo tổng trung gian:",
+            "subsections": [
+              {
+                "title": "Common Table Expressions (WITH CTE) & Hàm Ranking OVER() (Slide 28 – 35)",
+                "body": "CTE định nghĩa tập kết quả tạm ngay trước câu lệnh SELECT/UPDATE/DELETE, giúp tách nhỏ truy vấn phức tạp và hỗ trợ đệ quy. Kết hợp mệnh đề OVER(PARTITION BY ... ORDER BY ...): ROW_NUMBER() đánh số thứ tự liên tiếp không trùng (1, 2, 3, 4); RANK() giữ đồng hạng và nhảy bậc (1, 2, 2, 4); DENSE_RANK() giữ đồng hạng nhưng không tạo khoảng trống thứ hạng (1, 2, 2, 3).",
+                "code": "WITH XepHangHocBong AS (\n  SELECT MaSV, HoTen, MaLop, HocBong,\n         DENSE_RANK() OVER (PARTITION BY MaLop ORDER BY HocBong DESC) AS HangTrongLop\n  FROM SinhVien\n)\nSELECT * FROM XepHangHocBong WHERE HangTrongLop <= 2;"
+              },
+              {
+                "title": "Tổng trung gian với GROUP BY ROLLUP và CUBE (Slide 36 – 39)",
+                "body": "GROUP BY ROLLUP(A, B) sinh các dòng tổng phân cấp theo thứ tự từ phải sang trái: (A, B), (A) và tổng toàn cục (). Ngược lại, GROUP BY CUBE(A, B) sinh đầy đủ mọi tổ hợp tổng chéo 2^{n}: (A, B), (A), (B) và ()."
+              }
+            ]
           }
         ],
         "definitions": [
@@ -2932,6 +3263,21 @@ export const courseChapters: Chapter[] = [
               {
                 "title": "Cú pháp và Giới hạn cập nhật",
                 "body": "CREATE VIEW vw_SinhVienXuatSac AS\nSELECT MaSV, HoTen, MaLop FROM SinhVien WHERE HocBong >= 1500000;\nGiới hạn: Một VIEW chỉ có thể cập nhật (INSERT/UPDATE/DELETE) được nếu nó tham chiếu đến DUY NHẤT một bảng cơ sở và không chứa GROUP BY, DISTINCT, hàm tổng hợp."
+              }
+            ]
+          },
+          {
+            "sectionTitle": "3. Xoay bảng PIVOT / UNPIVOT & 5 Quy tắc SQL Code Practice",
+            "content": "Slide 40–44 và 54–58 hướng dẫn kỹ thuật xoay trục dữ liệu báo cáo và chuẩn viết truy vấn hiệu năng cao:",
+            "subsections": [
+              {
+                "title": "Toán tử PIVOT / UNPIVOT và kỹ thuật CASE WHEN tương đương (Slide 40 – 44)",
+                "body": "PIVOT xoay các giá trị rời rạc của một cột thành nhiều tiêu đề cột kèm hàm tổng hợp (ví dụ xoay cột Tháng thành 12 cột Jan..Dec); UNPIVOT thực hiện phép biến đổi ngược từ nhiều cột về dạng dòng. Trong mọi hệ CSDL chuẩn và T-SQL, phép xoay bảng còn viết được tường minh bằng SUM(CASE WHEN ... END).",
+                "code": "-- Thống kê chéo số lượng sinh viên Nam / Nữ theo từng lớp\nSELECT MaLop,\n       SUM(CASE WHEN GioiTinh = N'Nam' THEN 1 ELSE 0 END) AS SoNam,\n       SUM(CASE WHEN GioiTinh = N'Nữ' THEN 1 ELSE 0 END) AS SoNu,\n       COUNT(*) AS TongSo\nFROM SinhVien\nGROUP BY MaLop;"
+              },
+              {
+                "title": "5 Quy tắc viết truy vấn chuẩn (Slide 54 – 58)",
+                "body": "(1) Liệt kê tường minh danh sách cột trong SELECT thay vì dùng SELECT *; (2) Chỉ định rõ danh sách cột trong INSERT INTO để tránh lỗi khi bảng có cột IDENTITY hoặc thay đổi cấu trúc; (3) Ghi rõ tiền tố lược đồ dbo.TenBang; (4) Luôn đặt bí danh (Alias) ngắn gọn khi nối nhiều bảng; (5) Không bọc hàm lên cột nằm trong WHERE (viết WHERE HoTen LIKE N'Nguyễn%' thay vì WHERE LEFT(HoTen, 6) = N'Nguyễn') để bộ tối ưu tận dụng được Index."
               }
             ]
           }
@@ -3113,6 +3459,16 @@ export const courseChapters: Chapter[] = [
                 "body": "WHILE (Điều kiện lặp)\nBEGIN\n  -- Thực hiện công việc\n  IF (Thỏa mãn thoát) BREAK;\nEND"
               }
             ]
+          },
+          {
+            "sectionTitle": "3. Nhãn nhảy GOTO & Bắt lỗi TRY...CATCH với Giao dịch",
+            "content": "Slide 22–25 bổ sung cơ chế điều hướng nhãn GOTO và khối xử lý ngoại lệ an toàn trong lập trình T-SQL:",
+            "subsections": [
+              {
+                "title": "Kết hợp BEGIN TRY...END TRY với BEGIN CATCH...END CATCH (Slide 24 – 25)",
+                "body": "Khi một câu lệnh bên trong khối TRY phát sinh lỗi thời gian chạy, luồng thực thi lập tức chuyển sang khối CATCH thay vì dừng đột ngột giữa chừng. Đặt BEGIN TRANSACTION trong TRY và ROLLBACK TRANSACTION trong CATCH đảm bảo dữ liệu không rơi vào trạng thái cập nhật dở dang."
+              }
+            ]
           }
         ],
         "definitions": [
@@ -3216,6 +3572,45 @@ export const courseChapters: Chapter[] = [
               {
                 "title": "Khi nào nên và không nên dùng",
                 "body": "KHÔNG NÊN: Dùng cursor để tính tổng hoặc cập nhật đơn giản (chậm hơn câu lệnh UPDATE hàng trăm lần). NÊN DÙNG: Khi cần gọi một Stored Procedure bên ngoài hoặc gửi email thông báo cho từng người dùng một cách tuần tự."
+              }
+            ]
+          },
+          {
+            "sectionTitle": "3. Tham số khai báo Cursor & Các chế độ duyệt FETCH",
+            "content": "Slide 26–32 quy định chi tiết phạm vi, hướng di chuyển và biến trạng thái khi làm việc với Con trỏ:",
+            "subsections": [
+              {
+                "title": "Bảng tùy chọn Cursor và 6 hướng lệnh FETCH",
+                "body": "Cú pháp đầy đủ cho phép kiểm soát phạm vi biến con trỏ và khả năng cuộn qua tập kết quả:",
+                "table": {
+                  "headers": [
+                    "Nhóm tùy chọn",
+                    "Các từ khóa chuẩn",
+                    "Ý nghĩa vận hành"
+                  ],
+                  "rows": [
+                    [
+                      "Phạm vi",
+                      "LOCAL | GLOBAL",
+                      "LOCAL chỉ hiệu lực trong batch/thủ tục hiện tại; GLOBAL dùng chung trên kết nối"
+                    ],
+                    [
+                      "Chiều đọc",
+                      "FORWARD_ONLY | SCROLL",
+                      "FORWARD_ONLY chỉ đi tới (FETCH NEXT); SCROLL cho phép cuộn tiến/lùi tự do"
+                    ],
+                    [
+                      "Lệnh duyệt",
+                      "FIRST, NEXT, PRIOR, LAST, ABSOLUTE n, RELATIVE n",
+                      "Đọc dòng đầu, kế tiếp, liền trước, dòng cuối, dòng thứ n, hoặc dịch n dòng"
+                    ],
+                    [
+                      "Biến hệ thống",
+                      "@@FETCH_STATUS / @@CURSOR_ROWS",
+                      "@@FETCH_STATUS = 0 khi đọc thành công (-1 khi hết dòng); @@CURSOR_ROWS trả tổng số hàng"
+                    ]
+                  ]
+                }
               }
             ]
           }
@@ -3390,6 +3785,16 @@ export const courseChapters: Chapter[] = [
                 "body": "Từ khóa OUTPUT cho phép thủ tục trả dữ liệu ngược lại cho chương trình gọi (ví dụ: trả về số lượng sinh viên vừa thêm hoặc tổng số tiền)."
               }
             ]
+          },
+          {
+            "sectionTitle": "3. Bốn cơ chế trả dữ liệu & Bộ nhớ đệm Execution Plan",
+            "content": "Theo Slide 4–10 của Bài giảng 12, Stored Procedure tối ưu hóa giao tiếp Client–Server nhờ kế hoạch thực thi biên dịch sẵn:",
+            "subsections": [
+              {
+                "title": "4 cách trả dữ liệu từ Stored Procedure & SCOPE_IDENTITY() (Slide 4, 7 – 10)",
+                "body": "Một thủ tục lưu trữ có thể trả dữ liệu ra ngoài theo 4 cơ chế: (1) Tham số đầu ra OUTPUT (trả giá trị vô hướng hoặc biến con trỏ); (2) Lệnh RETURN trả về mã trạng thái kiểu số nguyên INT (thường dùng báo thành công/mã lỗi); (3) Một hoặc nhiều tập kết quả Result Sets từ các lệnh SELECT bên trong; (4) Con trỏ toàn cục (Global Cursor). Ở lần gọi đầu tiên, SQL Server kiểm tra cú pháp, biên dịch và lưu Execution Plan vào bộ nhớ cache để các lần gọi tiếp theo thực thi ngay mà không cần biên dịch lại. Khi chèn dòng mới có cột tự tăng, dùng SCOPE_IDENTITY() để lấy ID vừa sinh trong đúng phạm vi thủ tục hiện tại."
+              }
+            ]
           }
         ],
         "definitions": [
@@ -3498,6 +3903,20 @@ export const courseChapters: Chapter[] = [
               {
                 "title": "Các tiêu chí phân biệt quan trọng",
                 "body": "1) Giá trị trả về: Function BẮT BUỘC phải trả về giá trị (vô hướng hoặc bảng); Procedure không bắt buộc trả về;\n2) Lệnh gọi: Function dùng trực tiếp trong SELECT/WHERE/HAVING; Procedure phải gọi bằng lệnh riêng biệt EXEC;\n3) Thay đổi trạng thái CSDL: Function TUYỆT ĐỐI KHÔNG ĐƯỢC thay đổi trạng thái CSDL (không được INSERT/UPDATE/DELETE bảng cơ sở); Procedure được phép toàn quyền thay đổi dữ liệu."
+              }
+            ]
+          },
+          {
+            "sectionTitle": "3. Năm nhóm Hàm hệ thống & Hai dạng Table-Valued Function",
+            "content": "Slide 12–23 hệ thống hóa thư viện hàm có sẵn của SQL Server và phân biệt cú pháp hai loại hàm trả về bảng:",
+            "subsections": [
+              {
+                "title": "5 Nhóm hàm hệ thống & Ký hiệu Datepart (Slide 12 – 17)",
+                "body": "(1) String: LEN, LEFT, RIGHT, SUBSTRING, LTRIM, RTRIM, CHARINDEX, STUFF; (2) Date & Time (với datepart: yy/yyyy = năm, qq/q = quý, mm/m = tháng, dd/d = ngày): GETDATE, YEAR, MONTH, DAY, DATEADD, DATEDIFF, DATEPART; (3) Mathematical: ABS, CEILING, FLOOR, ROUND, SQRT; (4) Aggregate: COUNT, SUM, AVG, MAX, MIN (đều bỏ qua NULL trừ COUNT(*)); (5) System: CAST, CONVERT, DATALENGTH, CURRENT_USER."
+              },
+              {
+                "title": "Inline Table-Valued Function vs Multi-Statement TVF (Slide 19 – 23)",
+                "body": "Inline TVF khai báo RETURNS TABLE AS RETURN (SELECT ...) không có cặp BEGIN...END, cho phép bộ tối ưu SQL Server nhúng trực tiếp như một View có tham số với hiệu năng rất cao. Multi-Statement TVF khai báo cấu trúc bảng trả về RETURNS @TableVar TABLE (...) AS BEGIN ... INSERT INTO @TableVar ... RETURN END, phù hợp khi cần xử lý logic nhiều bước trước khi xuất bảng."
               }
             ]
           }
@@ -3684,6 +4103,16 @@ export const courseChapters: Chapter[] = [
                 "body": "Kích nổ THAY THẾ cho câu lệnh DML ban đầu. Thường dùng để cập nhật dữ liệu trên các VIEW phức tạp kết nối nhiều bảng."
               }
             ]
+          },
+          {
+            "sectionTitle": "3. DDL Triggers (Database / Server) & Bật tắt Trigger",
+            "content": "Ngoài DML Trigger gắn trên bảng/khung nhìn, Slide 6–9 và 14 trình bày nhóm DDL Trigger giám sát thay đổi cấu trúc lược đồ:",
+            "subsections": [
+              {
+                "title": "Phạm vi DDL Trigger & Lệnh DISABLE / ENABLE TRIGGER (Slide 7 – 9, 14)",
+                "body": "DDL Trigger kích hoạt khi chạy các lệnh định nghĩa cấu trúc (CREATE, ALTER, DROP) trên hai phạm vi: ON DATABASE (giám sát các bảng/đối tượng trong 1 CSDL, ví dụ FOR CREATE_TABLE, DROP_TABLE) hoặc ON ALL SERVER (giám sát toàn máy chủ như tạo/xóa Database, Login). Khi cần nhập liệu hàng loạt mà tạm dừng kiểm tra tự động, quản trị viên dùng lệnh DISABLE TRIGGER TenTrigger ON TenBang và bật lại bằng ENABLE TRIGGER TenTrigger ON TenBang."
+              }
+            ]
           }
         ],
         "definitions": [
@@ -3788,6 +4217,17 @@ export const courseChapters: Chapter[] = [
               {
                 "title": "Thủ tục sp_execute_external_script",
                 "body": "Cho phép truyền dữ liệu từ bảng SQL vào đoạn mã Python để thực hiện huấn luyện mô hình (Model Training), phân cụm khách hàng hoặc dự đoán chấm điểm tín dụng (Customer Scoring) ngay tại chỗ mà không cần xuất dữ liệu ra ngoài."
+              }
+            ]
+          },
+          {
+            "sectionTitle": "3. Quy tắc tối ưu mã T-SQL thực chiến (SQL Coding Best Practices)",
+            "content": "Phần tổng kết học phần ở Slide 23–30 của Bài giảng 13 đúc kết các quy tắc viết mã T-SQL an toàn và tối ưu hiệu năng:",
+            "subsections": [
+              {
+                "title": "Chuẩn tối ưu Stored Procedure, HAVING và biểu thức SARGable (Slide 25 – 30)",
+                "body": "Các nguyên tắc bắt buộc khi triển khai thực tế: (1) Bọc nhóm lệnh INSERT/UPDATE/DELETE liên quan trong Transaction để bảo toàn 4 tính chất ACID; (2) Đặt SET NOCOUNT ON và khai báo toàn bộ biến ở đầu Stored Procedure để giảm lưu lượng gói tin DONE_IN_PROC qua mạng và tránh biên dịch lại; (3) Lọc dòng đơn lẻ ngay tại mệnh đề WHERE trước khi GROUP BY, tuyệt đối không đẩy điều kiện lọc cột thường xuống HAVING; (4) Giữ cột độc lập ở một vế của phép so sánh (viết WHERE HocBong < 2500000 thay vì WHERE HocBong + 1000000 < 3500000) để câu lệnh đạt chuẩn SARGable và khai thác được chỉ mục Index.",
+                "code": "-- Viết điều kiện chuẩn SARGable và lọc sớm tại WHERE trước khi GROUP BY\nSELECT MaLop, COUNT(*) AS SoSinhVien, AVG(HocBong) AS TrungBinhHB\nFROM SinhVien\nWHERE HocBong >= 500000 AND MaLop <> 'QTKD01'\nGROUP BY MaLop\nHAVING COUNT(*) >= 1;"
               }
             ]
           }

@@ -5,8 +5,6 @@ import {
   ChevronRight,
   ChevronDown,
   Database,
-  Folder,
-  FolderOpen,
   Table2,
   Eye,
   KeyRound,
@@ -15,11 +13,7 @@ import {
   Play,
   RefreshCw,
   Check,
-  Circle,
-  CircleDot,
-  Bookmark,
   Trash2,
-  Server,
   FileCode2,
   Plus,
 } from 'lucide-react';
@@ -80,14 +74,9 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   onLoadSavedQuery,
   onDeleteSavedQuery,
 }) => {
-  // Object Explorer expand state
-  const [serverExpanded, setServerExpanded] = useState(true);
-  const [dbsFolderExpanded, setDbsFolderExpanded] = useState(true);
   const [tablesExpanded, setTablesExpanded] = useState(true);
   const [viewsExpanded, setViewsExpanded] = useState(true);
   const [expandedTables, setExpandedTables] = useState<Record<string, boolean>>({});
-
-  // Exercise categories expand state
   const [expandedCats, setExpandedCats] = useState<Record<string, boolean>>({
     'SELECT & Lọc cơ bản': true,
     'JOIN & Đại số quan hệ': true,
@@ -95,8 +84,6 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
     'Subquery, CTE & Window': true,
     'DDL, DML, Chuẩn hóa & Giao dịch': true,
   });
-
-  // Saved Query form
   const [newQueryTitle, setNewQueryTitle] = useState('');
 
   const tablesOnly = liveSchema.filter((o) => o.objectType === 'table');
@@ -117,293 +104,239 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   };
 
   return (
-    <aside className="h-full flex flex-col bg-[#F3F3F3] dark:bg-[#252526] border-r border-[#CCCCCC] dark:border-[#3C3C3C] text-[12px] text-[#1E1E1E] dark:text-[#D4D4D4] overflow-hidden select-none">
+    <aside className="h-full flex flex-col bg-[#F8F9FA] dark:bg-[#14171D] border-r border-[#E5E7EB] dark:border-[#242933] text-[12.5px] text-[#111827] dark:text-[#F3F4F6] overflow-hidden select-none">
       {/* Sidebar Mode Tabs */}
-      <div className="h-[30px] shrink-0 bg-[#EAEAEA] dark:bg-[#2D2D30] border-b border-[#CCCCCC] dark:border-[#3C3C3C] flex items-stretch text-[11px] font-medium">
+      <div className="h-[34px] shrink-0 bg-[#F8F9FA] dark:bg-[#14171D] border-b border-[#E5E7EB] dark:border-[#242933] flex items-stretch text-[12px] font-medium">
         <button
           onClick={() => onTabChange('explorer')}
-          className={`flex-1 px-1.5 flex items-center justify-center border-b-2 transition-colors truncate ${
+          className={`flex-1 px-2 flex items-center justify-center border-b-2 transition-colors truncate ${
             activeTab === 'explorer'
-              ? 'bg-[#F3F3F3] dark:bg-[#252526] border-[#0078D4] text-[#1E1E1E] dark:text-white font-semibold'
-              : 'border-transparent text-[#5A5A5A] dark:text-[#9D9D9D] hover:text-[#1E1E1E] dark:hover:text-white'
+              ? 'border-[#2563EB] text-[#111827] dark:text-[#FFFFFF] font-semibold'
+              : 'border-transparent text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
           }`}
         >
-          Object Explorer
+          Cấu trúc bảng
         </button>
         <button
           onClick={() => onTabChange('exercises')}
-          className={`flex-1 px-1.5 flex items-center justify-center gap-1 border-b-2 transition-colors truncate ${
+          className={`flex-1 px-2 flex items-center justify-center gap-1 border-b-2 transition-colors truncate ${
             activeTab === 'exercises'
-              ? 'bg-[#F3F3F3] dark:bg-[#252526] border-[#0078D4] text-[#1E1E1E] dark:text-white font-semibold'
-              : 'border-transparent text-[#5A5A5A] dark:text-[#9D9D9D] hover:text-[#1E1E1E] dark:hover:text-white'
+              ? 'border-[#2563EB] text-[#111827] dark:text-[#FFFFFF] font-semibold'
+              : 'border-transparent text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
           }`}
         >
           <span>Bài tập</span>
-          <span className="font-sql text-[10px] text-[#0078D4] dark:text-[#4FC1FF] tabular-nums">
+          <span className="font-mono text-[11px] tabular-nums text-[#6B7280] dark:text-[#9CA3AF]">
             {passedCount}/{exercises.length}
           </span>
         </button>
         <button
           onClick={() => onTabChange('saved')}
-          className={`flex-1 px-1.5 flex items-center justify-center gap-1 border-b-2 transition-colors truncate ${
+          className={`flex-1 px-2 flex items-center justify-center gap-1 border-b-2 transition-colors truncate ${
             activeTab === 'saved'
-              ? 'bg-[#F3F3F3] dark:bg-[#252526] border-[#0078D4] text-[#1E1E1E] dark:text-white font-semibold'
-              : 'border-transparent text-[#5A5A5A] dark:text-[#9D9D9D] hover:text-[#1E1E1E] dark:hover:text-white'
+              ? 'border-[#2563EB] text-[#111827] dark:text-[#FFFFFF] font-semibold'
+              : 'border-transparent text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
           }`}
         >
-          <span>Saved</span>
+          <span>Đã lưu</span>
           {savedQueries.length > 0 && (
-            <span className="font-sql text-[10px] text-[#5A5A5A] dark:text-[#9D9D9D] tabular-nums">
-              ({savedQueries.length})
+            <span className="font-mono text-[11px] tabular-nums text-[#6B7280] dark:text-[#9CA3AF]">
+              {savedQueries.length}
             </span>
           )}
         </button>
       </div>
 
-      {/* TAB 1: OBJECT EXPLORER */}
+      {/* TAB 1: SCHEMA EXPLORER */}
       {activeTab === 'explorer' && (
         <div className="flex-1 flex flex-col min-h-0">
-          <div className="h-[26px] shrink-0 px-2 border-b border-[#DCDCDC] dark:border-[#3C3C3C] flex items-center justify-between text-[11px] text-[#5A5A5A] dark:text-[#9D9D9D]">
-            <span className="truncate font-medium">Object Explorer</span>
+          <div className="h-[32px] shrink-0 px-3 border-b border-[#E5E7EB] dark:border-[#242933] flex items-center justify-between text-[12px] text-[#6B7280] dark:text-[#9CA3AF]">
+            <span>Cơ sở dữ liệu</span>
             <button
               onClick={onRefreshSchema}
-              title="Làm mới danh sách bảng (Refresh)"
-              className="p-1 rounded-[2px] hover:bg-[#E0E0E0] dark:hover:bg-[#37373D] text-[#1E1E1E] dark:text-[#D4D4D4]"
+              title="Làm mới lược đồ"
+              className="p-1 rounded-[6px] hover:bg-[#E5E7EB] dark:hover:bg-[#1F242D] text-[#111827] dark:text-[#F3F4F6]"
             >
               <RefreshCw className="w-[12px] h-[12px]" />
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto py-1 font-sans text-[12px]">
-            {/* Server Root Node */}
-            <div
-              onClick={() => setServerExpanded(!serverExpanded)}
-              className="flex items-center gap-1 px-1.5 py-0.5 hover:bg-[#E5E5E5] dark:hover:bg-[#37373D] cursor-pointer"
-            >
-              {serverExpanded ? (
-                <ChevronDown className="w-[13px] h-[13px] shrink-0 text-[#5A5A5A]" />
-              ) : (
-                <ChevronRight className="w-[13px] h-[13px] shrink-0 text-[#5A5A5A]" />
-              )}
-              <Server className="w-[13px] h-[13px] shrink-0 text-[#2E7D32]" />
-              <span className="font-sql text-[11px] font-semibold truncate">
-                LOCALHOST\SQLEXPRESS (SQL 16.0)
-              </span>
-            </div>
+          <div className="flex-1 overflow-y-auto py-1.5 text-[12.5px]">
+            {databaseList.map((dbItem) => {
+              const isActive = dbItem.id === selectedDb;
+              return (
+                <div key={dbItem.id}>
+                  <div
+                    onClick={() => {
+                      if (!isActive) onSelectDb(dbItem.id);
+                    }}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 cursor-pointer border-l-2 ${
+                      isActive
+                        ? 'border-l-[#2563EB] bg-[#EFF6FF] dark:bg-[#172033] text-[#111827] dark:text-[#FFFFFF] font-semibold'
+                        : 'border-l-transparent hover:bg-[#EFEFF1] dark:hover:bg-[#1B1F27]'
+                    }`}
+                  >
+                    {isActive ? (
+                      <ChevronDown className="w-[13px] h-[13px] shrink-0 text-[#6B7280]" />
+                    ) : (
+                      <ChevronRight className="w-[13px] h-[13px] shrink-0 text-[#6B7280]" />
+                    )}
+                    <Database className="w-[13px] h-[13px] shrink-0 text-[#6B7280] dark:text-[#9CA3AF]" />
+                    <span className="truncate font-mono text-[12px]">{dbItem.id}</span>
+                  </div>
 
-            {serverExpanded && (
-              <div className="pl-3">
-                {/* Databases Folder */}
-                <div
-                  onClick={() => setDbsFolderExpanded(!dbsFolderExpanded)}
-                  className="flex items-center gap-1 px-1.5 py-0.5 hover:bg-[#E5E5E5] dark:hover:bg-[#37373D] cursor-pointer"
-                >
-                  {dbsFolderExpanded ? (
-                    <ChevronDown className="w-[13px] h-[13px] shrink-0 text-[#5A5A5A]" />
-                  ) : (
-                    <ChevronRight className="w-[13px] h-[13px] shrink-0 text-[#5A5A5A]" />
-                  )}
-                  {dbsFolderExpanded ? (
-                    <FolderOpen className="w-[13px] h-[13px] shrink-0 text-[#D7BA7D]" />
-                  ) : (
-                    <Folder className="w-[13px] h-[13px] shrink-0 text-[#D7BA7D]" />
-                  )}
-                  <span>Databases</span>
-                </div>
+                  {isActive && (
+                    <div className="pl-5 py-0.5">
+                      <div
+                        onClick={() => setTablesExpanded(!tablesExpanded)}
+                        className="flex items-center gap-1.5 px-2 py-1 hover:bg-[#EFEFF1] dark:hover:bg-[#1B1F27] cursor-pointer text-[12px] text-[#6B7280] dark:text-[#9CA3AF]"
+                      >
+                        {tablesExpanded ? (
+                          <ChevronDown className="w-[12px] h-[12px] shrink-0" />
+                        ) : (
+                          <ChevronRight className="w-[12px] h-[12px] shrink-0" />
+                        )}
+                        <span className="font-mono tabular-nums">Bảng ({tablesOnly.length})</span>
+                      </div>
 
-                {dbsFolderExpanded && (
-                  <div className="pl-3">
-                    {databaseList.map((dbItem) => {
-                      const isActive = dbItem.id === selectedDb;
-                      return (
-                        <div key={dbItem.id}>
+                      {tablesExpanded && (
+                        <div className="pl-2">
+                          {tablesOnly.map((tbl) => {
+                            const isTblOpen = Boolean(expandedTables[tbl.name]);
+                            return (
+                              <div key={tbl.name}>
+                                <div className="group flex items-center justify-between px-2 py-1 hover:bg-[#EFEFF1] dark:hover:bg-[#1B1F27]">
+                                  <div
+                                    onClick={() => toggleTableExpand(tbl.name)}
+                                    onDoubleClick={() => onPreviewTable(tbl.name)}
+                                    className="flex items-center gap-1.5 cursor-pointer min-w-0 flex-1"
+                                  >
+                                    {isTblOpen ? (
+                                      <ChevronDown className="w-[12px] h-[12px] shrink-0 text-[#6B7280]" />
+                                    ) : (
+                                      <ChevronRight className="w-[12px] h-[12px] shrink-0 text-[#6B7280]" />
+                                    )}
+                                    <Table2 className="w-[13px] h-[13px] shrink-0 text-[#6B7280] dark:text-[#9CA3AF]" />
+                                    <span className="truncate font-mono text-[12px]">
+                                      {tbl.name}
+                                    </span>
+                                  </div>
+
+                                  <button
+                                    onClick={() => onPreviewTable(tbl.name)}
+                                    title={`Xem 100 dòng đầu bảng ${tbl.name}`}
+                                    className="opacity-0 group-hover:opacity-100 p-1 hover:bg-[#E5E7EB] dark:hover:bg-[#242933] rounded-[6px]"
+                                  >
+                                    <Play className="w-[10px] h-[10px] text-[#2563EB] fill-current" />
+                                  </button>
+                                </div>
+
+                                {isTblOpen && (
+                                  <div className="pl-5 border-l border-[#E5E7EB] dark:border-[#242933] ml-3 my-0.5">
+                                    {tbl.columns.map((col) => (
+                                      <div
+                                        key={col.name}
+                                        onClick={() => onInsertToken(col.name)}
+                                        title={`Chèn '${col.name}'${
+                                          col.fk ? ` (FK -> ${col.fk.table}.${col.fk.column})` : ''
+                                        }`}
+                                        className="flex items-center gap-1.5 px-2 py-1 hover:bg-[#EFEFF1] dark:hover:bg-[#1B1F27] cursor-pointer font-mono text-[11.5px]"
+                                      >
+                                        {col.pk ? (
+                                          <KeyRound className="w-[11px] h-[11px] shrink-0 text-[#111827] dark:text-[#F3F4F6]" />
+                                        ) : col.fk ? (
+                                          <Link2 className="w-[11px] h-[11px] shrink-0 text-[#2563EB] dark:text-[#60A5FA]" />
+                                        ) : (
+                                          <Columns3 className="w-[11px] h-[11px] shrink-0 text-[#6B7280]" />
+                                        )}
+                                        <span className="truncate">{col.name}</span>
+                                        <span className="text-[10.5px] text-[#6B7280] dark:text-[#9CA3AF] truncate ml-auto tabular-nums">
+                                          {col.pk ? 'PK · ' : col.fk ? 'FK · ' : ''}
+                                          {col.type}
+                                        </span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {viewsOnly.length > 0 && (
+                        <>
                           <div
-                            onClick={() => {
-                              if (!isActive) onSelectDb(dbItem.id);
-                            }}
-                            className={`flex items-center gap-1.5 px-1.5 py-0.5 cursor-pointer ${
-                              isActive
-                                ? 'bg-[#E5F1FB] dark:bg-[#094771] text-[#005A9E] dark:text-white font-semibold'
-                                : 'hover:bg-[#E5E5E5] dark:hover:bg-[#37373D]'
-                            }`}
+                            onClick={() => setViewsExpanded(!viewsExpanded)}
+                            className="flex items-center gap-1.5 px-2 py-1 hover:bg-[#EFEFF1] dark:hover:bg-[#1B1F27] cursor-pointer text-[12px] text-[#6B7280] dark:text-[#9CA3AF]"
                           >
-                            {isActive ? (
+                            {viewsExpanded ? (
                               <ChevronDown className="w-[12px] h-[12px] shrink-0" />
                             ) : (
-                              <ChevronRight className="w-[12px] h-[12px] shrink-0 opacity-60" />
+                              <ChevronRight className="w-[12px] h-[12px] shrink-0" />
                             )}
-                            <Database className="w-[13px] h-[13px] shrink-0 text-[#0078D4] dark:text-[#4FC1FF]" />
-                            <span className="truncate font-sql text-[11px]">{dbItem.id}</span>
+                            <span className="font-mono tabular-nums">
+                              View ({viewsOnly.length})
+                            </span>
                           </div>
-
-                          {/* Active Database Expanded Children */}
-                          {isActive && (
-                            <div className="pl-4">
-                              {/* Tables Folder */}
-                              <div
-                                onClick={() => setTablesExpanded(!tablesExpanded)}
-                                className="flex items-center gap-1 px-1.5 py-0.5 hover:bg-[#E5E5E5] dark:hover:bg-[#37373D] cursor-pointer"
-                              >
-                                {tablesExpanded ? (
-                                  <ChevronDown className="w-[12px] h-[12px] shrink-0 text-[#5A5A5A]" />
-                                ) : (
-                                  <ChevronRight className="w-[12px] h-[12px] shrink-0 text-[#5A5A5A]" />
-                                )}
-                                {tablesExpanded ? (
-                                  <FolderOpen className="w-[13px] h-[13px] shrink-0 text-[#D7BA7D]" />
-                                ) : (
-                                  <Folder className="w-[13px] h-[13px] shrink-0 text-[#D7BA7D]" />
-                                )}
-                                <span>Tables ({tablesOnly.length})</span>
-                              </div>
-
-                              {tablesExpanded && (
-                                <div className="pl-3">
-                                  {tablesOnly.map((tbl) => {
-                                    const isTblOpen = Boolean(expandedTables[tbl.name]);
-                                    return (
-                                      <div key={tbl.name}>
-                                        <div className="group flex items-center justify-between px-1.5 py-0.5 hover:bg-[#E5E5E5] dark:hover:bg-[#37373D]">
-                                          <div
-                                            onClick={() => toggleTableExpand(tbl.name)}
-                                            onDoubleClick={() => onPreviewTable(tbl.name)}
-                                            title="Nhấp để mở rộng cột, nhấp đúp để chạy SELECT TOP 100"
-                                            className="flex items-center gap-1 cursor-pointer min-w-0 flex-1"
-                                          >
-                                            {isTblOpen ? (
-                                              <ChevronDown className="w-[12px] h-[12px] shrink-0 text-[#5A5A5A]" />
-                                            ) : (
-                                              <ChevronRight className="w-[12px] h-[12px] shrink-0 text-[#5A5A5A]" />
-                                            )}
-                                            <Table2 className="w-[13px] h-[13px] shrink-0 text-[#0078D4] dark:text-[#4FC1FF]" />
-                                            <span className="truncate font-sql text-[11px]">
-                                              dbo.{tbl.name}
-                                            </span>
-                                          </div>
-
-                                          <button
-                                            onClick={() => onPreviewTable(tbl.name)}
-                                            title={`SELECT TOP 100 * FROM ${tbl.name}`}
-                                            className="opacity-60 group-hover:opacity-100 p-0.5 hover:bg-[#D4D4D4] dark:hover:bg-[#4F4F54] rounded-[2px]"
-                                          >
-                                            <Play className="w-[10px] h-[10px] fill-[#2E7D32] text-[#2E7D32]" />
-                                          </button>
-                                        </div>
-
-                                        {/* Columns List */}
-                                        {isTblOpen && (
-                                          <div className="pl-5 border-l border-[#DCDCDC] dark:border-[#3C3C3C] ml-2">
-                                            <div className="flex items-center gap-1 px-1 py-0.5 text-[11px] text-[#5A5A5A] dark:text-[#9D9D9D]">
-                                              <Columns3 className="w-[11px] h-[11px]" />
-                                              <span>Columns ({tbl.columns.length})</span>
-                                            </div>
-                                            {tbl.columns.map((col) => (
-                                              <div
-                                                key={col.name}
-                                                onClick={() => onInsertToken(col.name)}
-                                                title={`Nhấp để chèn '${col.name}' vào Editor${
-                                                  col.fk ? ` (FK -> ${col.fk.table}.${col.fk.column})` : ''
-                                                }`}
-                                                className="flex items-center gap-1.5 px-1.5 py-0.5 hover:bg-[#E5E5E5] dark:hover:bg-[#37373D] cursor-pointer font-sql text-[11px]"
-                                              >
-                                                {col.pk ? (
-                                                  <KeyRound className="w-[11px] h-[11px] shrink-0 text-[#B26A00] dark:text-[#D7BA7D]" />
-                                                ) : col.fk ? (
-                                                  <Link2 className="w-[11px] h-[11px] shrink-0 text-[#0078D4] dark:text-[#4FC1FF]" />
-                                                ) : (
-                                                  <Columns3 className="w-[11px] h-[11px] shrink-0 text-[#7A7A7A]" />
-                                                )}
-                                                <span className="truncate">
-                                                  {col.name}
-                                                </span>
-                                                <span className="text-[10px] text-[#5A5A5A] dark:text-[#9D9D9D] truncate ml-auto">
-                                                  {col.pk ? 'PK, ' : col.fk ? 'FK, ' : ''}
-                                                  {col.type}
-                                                </span>
-                                              </div>
-                                            ))}
-                                          </div>
-                                        )}
-                                      </div>
-                                    );
-                                  })}
-                                </div>
-                              )}
-
-                              {/* Views Folder (if user created any Views) */}
-                              {viewsOnly.length > 0 && (
-                                <>
-                                  <div
-                                    onClick={() => setViewsExpanded(!viewsExpanded)}
-                                    className="flex items-center gap-1 px-1.5 py-0.5 hover:bg-[#E5E5E5] dark:hover:bg-[#37373D] cursor-pointer"
-                                  >
-                                    {viewsExpanded ? (
-                                      <ChevronDown className="w-[12px] h-[12px] shrink-0 text-[#5A5A5A]" />
-                                    ) : (
-                                      <ChevronRight className="w-[12px] h-[12px] shrink-0 text-[#5A5A5A]" />
-                                    )}
-                                    <FolderOpen className="w-[13px] h-[13px] shrink-0 text-[#D7BA7D]" />
-                                    <span>Views ({viewsOnly.length})</span>
+                          {viewsExpanded && (
+                            <div className="pl-2">
+                              {viewsOnly.map((vw) => (
+                                <div
+                                  key={vw.name}
+                                  onDoubleClick={() => onPreviewTable(vw.name)}
+                                  className="group flex items-center justify-between px-2 py-1 hover:bg-[#EFEFF1] dark:hover:bg-[#1B1F27] cursor-pointer"
+                                >
+                                  <div className="flex items-center gap-1.5 min-w-0">
+                                    <Eye className="w-[12px] h-[12px] text-[#6B7280]" />
+                                    <span className="truncate font-mono text-[12px]">
+                                      {vw.name}
+                                    </span>
                                   </div>
-                                  {viewsExpanded && (
-                                    <div className="pl-3">
-                                      {viewsOnly.map((vw) => (
-                                        <div
-                                          key={vw.name}
-                                          onDoubleClick={() => onPreviewTable(vw.name)}
-                                          className="group flex items-center justify-between px-1.5 py-0.5 hover:bg-[#E5E5E5] dark:hover:bg-[#37373D] cursor-pointer"
-                                        >
-                                          <div className="flex items-center gap-1.5 min-w-0">
-                                            <Eye className="w-[12px] h-[12px] text-[#0078D4]" />
-                                            <span className="truncate font-sql text-[11px]">
-                                              dbo.{vw.name}
-                                            </span>
-                                          </div>
-                                          <button
-                                            onClick={() => onPreviewTable(vw.name)}
-                                            className="opacity-60 group-hover:opacity-100 p-0.5"
-                                          >
-                                            <Play className="w-[10px] h-[10px] fill-[#2E7D32] text-[#2E7D32]" />
-                                          </button>
-                                        </div>
-                                      ))}
-                                    </div>
-                                  )}
-                                </>
-                              )}
+                                  <button
+                                    onClick={() => onPreviewTable(vw.name)}
+                                    className="opacity-0 group-hover:opacity-100 p-1 rounded-[6px]"
+                                  >
+                                    <Play className="w-[10px] h-[10px] text-[#2563EB] fill-current" />
+                                  </button>
+                                </div>
+                              ))}
                             </div>
                           )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            )}
+                        </>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
 
-      {/* TAB 2: CODE-FIRST EXERCISES */}
+      {/* TAB 2: EXERCISES */}
       {activeTab === 'exercises' && (
         <div className="flex-1 flex flex-col min-h-0">
-          <div className="p-2 border-b border-[#DCDCDC] dark:border-[#3C3C3C] flex items-center justify-between gap-2">
-            <span className="text-[11px] font-medium text-[#5A5A5A] dark:text-[#9D9D9D]">
-              Hoàn thành: <strong className="font-sql text-[#1E1E1E] dark:text-white">{passedCount}/{exercises.length}</strong>
+          <div className="px-3 py-2 border-b border-[#E5E7EB] dark:border-[#242933] flex items-center justify-between gap-2">
+            <span className="text-[12px] text-[#6B7280] dark:text-[#9CA3AF]">
+              Đã giải{' '}
+              <strong className="font-mono tabular-nums text-[#111827] dark:text-[#F3F4F6]">
+                {passedCount}/{exercises.length}
+              </strong>
             </span>
             <button
               onClick={onClearExercise}
-              className={`px-2 py-0.5 rounded-[3px] text-[11px] border transition-colors ${
+              className={`h-[26px] px-2.5 rounded-[6px] text-[11.5px] font-medium border transition-colors ${
                 activeExerciseId === null
-                  ? 'bg-[#0078D4] border-[#0078D4] text-white'
-                  : 'bg-white dark:bg-[#1E1E1E] border-[#CCCCCC] dark:border-[#3C3C3C] hover:bg-[#E5E5E5]'
+                  ? 'bg-[#2563EB] border-[#2563EB] text-white'
+                  : 'bg-[#FFFFFF] dark:bg-[#0B0D10] border-[#E5E7EB] dark:border-[#242933] hover:bg-[#EFEFF1] dark:hover:bg-[#1B1F27]'
               }`}
             >
-              Free Query
+              Truy vấn tự do
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto divide-y divide-[#E2E2E2] dark:divide-[#3C3C3C]">
+          <div className="flex-1 overflow-y-auto divide-y divide-[#E5E7EB] dark:divide-[#242933]">
             {EXERCISE_CATEGORIES.map((cat) => {
               const catExercises = exercises.filter((e) => e.category === cat);
               const catDone = catExercises.filter(
@@ -417,23 +350,23 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                     onClick={() =>
                       setExpandedCats((prev) => ({ ...prev, [cat]: !prev[cat] }))
                     }
-                    className="w-full px-2 py-1.5 bg-[#EAEAEA] dark:bg-[#2D2D30] hover:bg-[#E0E0E0] dark:hover:bg-[#37373D] flex items-center justify-between text-left text-[11px] font-semibold"
+                    className="w-full px-3 py-2 bg-[#F8F9FA] dark:bg-[#14171D] hover:bg-[#EFEFF1] dark:hover:bg-[#1B1F27] flex items-center justify-between text-left text-[12px] font-semibold"
                   >
-                    <span className="flex items-center gap-1 min-w-0 truncate">
+                    <span className="flex items-center gap-1.5 min-w-0 truncate">
                       {isOpen ? (
-                        <ChevronDown className="w-[12px] h-[12px] shrink-0" />
+                        <ChevronDown className="w-[13px] h-[13px] shrink-0 text-[#6B7280]" />
                       ) : (
-                        <ChevronRight className="w-[12px] h-[12px] shrink-0" />
+                        <ChevronRight className="w-[13px] h-[13px] shrink-0 text-[#6B7280]" />
                       )}
                       <span className="truncate">{cat}</span>
                     </span>
-                    <span className="font-sql text-[10px] text-[#5A5A5A] dark:text-[#9D9D9D] shrink-0 ml-1 tabular-nums">
+                    <span className="font-mono text-[11px] text-[#6B7280] dark:text-[#9CA3AF] shrink-0 ml-1 tabular-nums">
                       {catDone}/{catExercises.length}
                     </span>
                   </button>
 
                   {isOpen && (
-                    <div className="divide-y divide-[#EBEBEB] dark:divide-[#2D2D30]">
+                    <div className="divide-y divide-[#E5E7EB] dark:divide-[#242933] bg-[#FFFFFF] dark:bg-[#0B0D10]">
                       {catExercises.map((ex) => {
                         const isCur = ex.id === activeExerciseId;
                         const status = progressMap[ex.id]?.status;
@@ -441,28 +374,34 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                           <button
                             key={ex.id}
                             onClick={() => onSelectExercise(ex)}
-                            className={`w-full px-2.5 py-1.5 text-left flex items-start gap-2 transition-colors ${
+                            className={`w-full px-3 py-2 text-left flex items-start gap-2.5 transition-colors border-l-2 ${
                               isCur
-                                ? 'bg-[#E5F1FB] dark:bg-[#094771] text-[#005A9E] dark:text-white'
-                                : 'bg-[#F8F8F8] dark:bg-[#252526] hover:bg-[#E9E9E9] dark:hover:bg-[#2A2D2E]'
+                                ? 'border-l-[#2563EB] bg-[#EFF6FF] dark:bg-[#172033]'
+                                : 'border-l-transparent hover:bg-[#F8F9FA] dark:hover:bg-[#14171D]'
                             }`}
                           >
-                            <span className="mt-0.5 shrink-0">
+                            <span className="mt-1 shrink-0">
                               {status === 'passed' ? (
-                                <Check className="w-[13px] h-[13px] text-[#2E7D32] dark:text-[#6A9955]" />
-                              ) : status === 'attempted' ? (
-                                <CircleDot className="w-[12px] h-[12px] text-[#0078D4] dark:text-[#4FC1FF]" />
+                                <Check className="w-[13px] h-[13px] text-[#16A34A] dark:text-[#4ADE80]" />
                               ) : (
-                                <Circle className="w-[12px] h-[12px] text-[#9E9E9E]" />
+                                <span
+                                  className={`block w-1.5 h-1.5 mt-0.5 rounded-full ${
+                                    status === 'attempted'
+                                      ? 'bg-[#2563EB]'
+                                      : 'bg-[#D1D5DB] dark:bg-[#374151]'
+                                  }`}
+                                />
                               )}
                             </span>
 
                             <div className="min-w-0 flex-1">
-                              <div className="flex items-center justify-between gap-1 font-sql text-[10px]">
-                                <span className="font-semibold">{ex.id}</span>
-                                <span className="opacity-70">{ex.database}</span>
+                              <div className="flex items-center justify-between gap-1 font-mono text-[11px] tabular-nums text-[#6B7280] dark:text-[#9CA3AF]">
+                                <span className="font-medium text-[#111827] dark:text-[#F3F4F6]">
+                                  {ex.id}
+                                </span>
+                                <span>{ex.database}</span>
                               </div>
-                              <div className="text-[11px] leading-snug line-clamp-2 font-medium mt-0.5">
+                              <div className="text-[12.5px] leading-[1.4] line-clamp-2 mt-0.5 text-[#111827] dark:text-[#E5E7EB]">
                                 {ex.title}
                               </div>
                             </div>
@@ -483,23 +422,19 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
         <div className="flex-1 flex flex-col min-h-0">
           <form
             onSubmit={handleSaveSubmit}
-            className="p-2 border-b border-[#DCDCDC] dark:border-[#3C3C3C] space-y-1.5 bg-[#EAEAEA] dark:bg-[#2D2D30]"
+            className="p-3 border-b border-[#E5E7EB] dark:border-[#242933] space-y-2"
           >
-            <label className="block text-[11px] font-medium text-[#5A5A5A] dark:text-[#9D9D9D]">
-              Lưu truy vấn từ Editor ({selectedDb}):
-            </label>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
               <input
                 type="text"
                 value={newQueryTitle}
                 onChange={(e) => setNewQueryTitle(e.target.value)}
-                placeholder="Tên file.sql..."
-                className="flex-1 min-w-0 px-2 py-1 text-[11px] font-sql bg-white dark:bg-[#1E1E1E] border border-[#CCCCCC] dark:border-[#3C3C3C] rounded-[2px] outline-none focus:border-[#0078D4]"
+                placeholder="Tên truy vấn..."
+                className="flex-1 min-w-0 h-[30px] px-2.5 text-[12px] font-mono bg-[#FFFFFF] dark:bg-[#0B0D10] border border-[#E5E7EB] dark:border-[#242933] rounded-[6px] outline-none focus:border-[#2563EB]"
               />
               <button
                 type="submit"
-                title="Lưu mã SQL đang mở"
-                className="px-2 py-1 rounded-[3px] bg-[#0078D4] hover:bg-[#106EBE] text-white text-[11px] inline-flex items-center gap-1 shrink-0"
+                className="h-[30px] px-2.5 rounded-[6px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[12px] font-medium inline-flex items-center gap-1 shrink-0"
               >
                 <Plus className="w-[12px] h-[12px]" />
                 <span>Lưu</span>
@@ -507,39 +442,36 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
             </div>
           </form>
 
-          <div className="flex-1 overflow-y-auto divide-y divide-[#E2E2E2] dark:divide-[#3C3C3C]">
+          <div className="flex-1 overflow-y-auto divide-y divide-[#E5E7EB] dark:divide-[#242933]">
             {savedQueries.length === 0 ? (
-              <div className="p-4 text-center text-[11px] text-[#5A5A5A] dark:text-[#9D9D9D]">
-                Chưa có câu truy vấn nào được lưu.
+              <div className="p-4 text-center text-[12px] text-[#6B7280] dark:text-[#9CA3AF]">
+                Chưa có truy vấn đã lưu.
               </div>
             ) : (
               savedQueries.map((item) => (
                 <div
                   key={item.id}
-                  className="p-2 hover:bg-[#E9E9E9] dark:hover:bg-[#2A2D2E] space-y-1 group"
+                  className="px-3 py-2.5 hover:bg-[#EFEFF1] dark:hover:bg-[#1B1F27] space-y-1 group"
                 >
                   <div className="flex items-start justify-between gap-1">
                     <button
                       onClick={() => onLoadSavedQuery(item)}
-                      className="flex items-center gap-1.5 text-left min-w-0 flex-1 font-medium text-[12px] hover:text-[#0078D4]"
+                      className="flex items-center gap-1.5 text-left min-w-0 flex-1 font-medium text-[12.5px] hover:text-[#2563EB]"
                     >
-                      <FileCode2 className="w-[13px] h-[13px] shrink-0 text-[#0078D4] dark:text-[#4FC1FF]" />
+                      <FileCode2 className="w-[13px] h-[13px] shrink-0 text-[#6B7280]" />
                       <span className="truncate">{item.title}</span>
                     </button>
                     <button
                       onClick={() => onDeleteSavedQuery(item.id)}
-                      title="Xóa truy vấn đã lưu"
-                      className="opacity-50 group-hover:opacity-100 p-0.5 text-[#D32F2F] hover:bg-[#FDECEA] dark:hover:bg-[#3F2323] rounded-[2px]"
+                      title="Xóa truy vấn"
+                      className="opacity-0 group-hover:opacity-100 p-1 text-[#DC2626] rounded-[6px]"
                     >
                       <Trash2 className="w-[12px] h-[12px]" />
                     </button>
                   </div>
-                  <div className="flex items-center justify-between text-[10px] font-sql text-[#5A5A5A] dark:text-[#9D9D9D]">
+                  <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[#6B7280] dark:text-[#9CA3AF]">
                     <span>{item.dbName}</span>
                     <span>{new Date(item.updatedAt).toLocaleDateString('vi-VN')}</span>
-                  </div>
-                  <div className="font-sql text-[10px] text-[#5A5A5A] dark:text-[#9D9D9D] truncate bg-white dark:bg-[#1E1E1E] px-1.5 py-0.5 border border-[#E0E0E0] dark:border-[#3C3C3C] rounded-[2px]">
-                    {item.sqlContent}
                   </div>
                 </div>
               ))
