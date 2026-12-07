@@ -4,12 +4,9 @@ import React, { useState } from 'react';
 import {
   ChevronDown,
   ChevronRight,
-  Table2,
   HelpCircle,
   Code2,
   BookOpen,
-  CheckCircle2,
-  XCircle,
   ArrowRight,
   Eye,
 } from 'lucide-react';
@@ -22,7 +19,7 @@ interface ExercisePromptBarProps {
   validationResult: ValidationResult | null;
   expectedPreview: QueryResult | null;
   onLoadSolutionToEditor: (sql: string) => void;
-  onOpenSyntaxReference: (chapterId: string) => void;
+  onOpenChapterLesson: (chapterId: string) => void;
   onNextExercise?: () => void;
 }
 
@@ -32,7 +29,7 @@ export const ExercisePromptBar: React.FC<ExercisePromptBarProps> = ({
   validationResult,
   expectedPreview,
   onLoadSolutionToEditor,
-  onOpenSyntaxReference,
+  onOpenChapterLesson,
   onNextExercise,
 }) => {
   const [collapsed, setCollapsed] = useState(false);
@@ -45,132 +42,131 @@ export const ExercisePromptBar: React.FC<ExercisePromptBarProps> = ({
   }
 
   return (
-    <div className="shrink-0 bg-[#F9F9F9] dark:bg-[#252526] border-b border-[#CCCCCC] dark:border-[#3C3C3C] text-[12px] text-[#1E1E1E] dark:text-[#D4D4D4]">
-      {/* Compact Title Strip */}
-      <div className="px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 bg-[#F3F3F3] dark:bg-[#2D2D30] border-b border-[#E0E0E0] dark:border-[#3C3C3C]">
+    <div className="shrink-0 bg-[#FFFFFF] dark:bg-[#0B0D10] border-b border-[#E5E7EB] dark:border-[#242933] text-[13px] text-[#111827] dark:text-[#F3F4F6]">
+      {/* Compact Header Strip */}
+      <div className="px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 bg-[#F8F9FA] dark:bg-[#14171D] border-b border-[#E5E7EB] dark:border-[#242933]">
         <div
           onClick={() => setCollapsed(!collapsed)}
-          className="flex items-center gap-1.5 cursor-pointer min-w-0 flex-1 basis-[240px]"
+          className="flex items-center gap-2 cursor-pointer min-w-0 flex-1 basis-[240px]"
         >
           {collapsed ? (
-            <ChevronRight className="w-[14px] h-[14px] shrink-0 text-[#5A5A5A]" />
+            <ChevronRight className="w-[14px] h-[14px] shrink-0 text-[#6B7280]" />
           ) : (
-            <ChevronDown className="w-[14px] h-[14px] shrink-0 text-[#5A5A5A]" />
+            <ChevronDown className="w-[14px] h-[14px] shrink-0 text-[#6B7280]" />
           )}
-          <span className="font-sql text-[11px] font-bold px-1.5 py-0.5 bg-white dark:bg-[#1E1E1E] border border-[#CCCCCC] dark:border-[#3C3C3C] rounded-[2px] shrink-0">
+          <span className="font-mono text-[12px] tabular-nums text-[#6B7280] dark:text-[#9CA3AF] shrink-0">
             {exercise.id}
           </span>
           <span className="font-semibold truncate">
             <MathText text={exercise.title} />
           </span>
-          <span className="font-sql text-[10px] px-1.5 py-0.5 bg-white dark:bg-[#1E1E1E] border border-[#CCCCCC] dark:border-[#3C3C3C] rounded-[2px] text-[#5A5A5A] dark:text-[#9D9D9D] shrink-0 hidden sm:inline">
-            {exercise.level}
+          <span className="text-[12px] text-[#6B7280] dark:text-[#9CA3AF] shrink-0 hidden sm:inline">
+            · {exercise.level}
           </span>
           {isPassed && (
-            <span className="inline-flex items-center gap-1 font-sql text-[10px] px-1.5 py-0.5 bg-[#E8F5E9] dark:bg-[#1E3320] text-[#2E7D32] dark:text-[#6A9955] border border-[#A5D6A7] dark:border-[#2E7D32] rounded-[2px] shrink-0">
-              <CheckCircle2 className="w-[11px] h-[11px]" />
-              PASSED
+            <span className="inline-flex items-center gap-1.5 text-[12px] text-[#16A34A] dark:text-[#4ADE80] shrink-0 ml-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] dark:bg-[#4ADE80]" />
+              <span>Đã hoàn thành</span>
             </span>
           )}
         </div>
 
-        {/* Action toggles */}
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             onClick={() => setShowExpected(!showExpected)}
-            className={`px-2 py-0.5 rounded-[3px] border text-[11px] inline-flex items-center gap-1 transition-colors ${
+            className={`h-[28px] px-2.5 rounded-[6px] border text-[12px] font-medium inline-flex items-center gap-1.5 transition-colors ${
               showExpected
-                ? 'bg-[#0078D4] border-[#0078D4] text-white'
-                : 'bg-white dark:bg-[#1E1E1E] border-[#CCCCCC] dark:border-[#3C3C3C] hover:bg-[#E5E5E5]'
+                ? 'bg-[#2563EB] border-[#2563EB] text-white'
+                : 'bg-[#FFFFFF] dark:bg-[#0B0D10] border-[#E5E7EB] dark:border-[#242933] hover:bg-[#EFEFF1] dark:hover:bg-[#1B1F27]'
             }`}
           >
-            <Eye className="w-[11px] h-[11px]" />
+            <Eye className="w-[12px] h-[12px]" />
             <span>Kết quả mẫu</span>
           </button>
 
           <button
             onClick={() => setShowHints(!showHints)}
-            className={`px-2 py-0.5 rounded-[3px] border text-[11px] inline-flex items-center gap-1 transition-colors ${
+            className={`h-[28px] px-2.5 rounded-[6px] border text-[12px] font-medium inline-flex items-center gap-1.5 transition-colors ${
               showHints
-                ? 'bg-[#0078D4] border-[#0078D4] text-white'
-                : 'bg-white dark:bg-[#1E1E1E] border-[#CCCCCC] dark:border-[#3C3C3C] hover:bg-[#E5E5E5]'
+                ? 'bg-[#2563EB] border-[#2563EB] text-white'
+                : 'bg-[#FFFFFF] dark:bg-[#0B0D10] border-[#E5E7EB] dark:border-[#242933] hover:bg-[#EFEFF1] dark:hover:bg-[#1B1F27]'
             }`}
           >
-            <HelpCircle className="w-[11px] h-[11px]" />
-            <span>Gợi ý ({exercise.hints.length})</span>
+            <HelpCircle className="w-[12px] h-[12px]" />
+            <span className="tabular-nums">Gợi ý ({exercise.hints.length})</span>
           </button>
 
           <button
             onClick={() => setShowSolution(!showSolution)}
-            className={`px-2 py-0.5 rounded-[3px] border text-[11px] inline-flex items-center gap-1 transition-colors ${
+            className={`h-[28px] px-2.5 rounded-[6px] border text-[12px] font-medium inline-flex items-center gap-1.5 transition-colors ${
               showSolution
-                ? 'bg-[#0078D4] border-[#0078D4] text-white'
-                : 'bg-white dark:bg-[#1E1E1E] border-[#CCCCCC] dark:border-[#3C3C3C] hover:bg-[#E5E5E5]'
+                ? 'bg-[#2563EB] border-[#2563EB] text-white'
+                : 'bg-[#FFFFFF] dark:bg-[#0B0D10] border-[#E5E7EB] dark:border-[#242933] hover:bg-[#EFEFF1] dark:hover:bg-[#1B1F27]'
             }`}
           >
-            <Code2 className="w-[11px] h-[11px]" />
+            <Code2 className="w-[12px] h-[12px]" />
             <span>Đáp án</span>
           </button>
 
           <button
-            onClick={() => onOpenSyntaxReference(exercise.chapterId)}
-            title="Xem cú pháp cô đọng trong Tài liệu tra cứu"
-            className="px-2 py-0.5 rounded-[3px] border border-[#CCCCCC] dark:border-[#3C3C3C] bg-white dark:bg-[#1E1E1E] hover:bg-[#E5E5E5] text-[11px] inline-flex items-center gap-1"
+            onClick={() => onOpenChapterLesson(exercise.chapterId)}
+            title="Mở bài học lý thuyết của chương này"
+            className="h-[28px] px-2.5 rounded-[6px] border border-[#E5E7EB] dark:border-[#242933] bg-[#FFFFFF] dark:bg-[#0B0D10] hover:bg-[#EFEFF1] dark:hover:bg-[#1B1F27] text-[12px] font-medium inline-flex items-center gap-1.5"
           >
-            <BookOpen className="w-[11px] h-[11px] text-[#0078D4]" />
-            <span className="hidden md:inline">Cú pháp</span>
+            <BookOpen className="w-[12px] h-[12px] text-[#6B7280]" />
+            <span className="hidden md:inline">Bài học</span>
           </button>
         </div>
       </div>
 
       {/* Body when expanded */}
       {!collapsed && (
-        <div className="px-3.5 py-2.5 space-y-2.5 max-h-[250px] overflow-y-auto">
-          {/* Requirement Description */}
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-            <div className="space-y-1.5 flex-1">
-              <p className="text-[12.5px] text-[#1E1E1E] dark:text-[#E5E5E5] leading-[1.6]">
-                <MathText text={exercise.description} />
-              </p>
-              <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] font-sql text-[#5A5A5A] dark:text-[#A0A0A0]">
-                <span>Bảng:</span>
-                {exercise.relatedTables.map((tbl) => (
-                  <span
-                    key={tbl}
-                    className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-white dark:bg-[#1E1E1E] border border-[#CCCCCC] dark:border-[#3C3C3C] rounded-[2px] text-[#0078D4] dark:text-[#4FC1FF]"
-                  >
-                    <Table2 className="w-[10px] h-[10px]" />
-                    {tbl}
-                  </span>
-                ))}
-                {exercise.requirements.map((req, idx) => (
-                  <span key={idx} className="font-sans text-[11.5px] text-[#555555] dark:text-[#B0B0B0]">
-                    • <MathText text={req} />
-                  </span>
-                ))}
-              </div>
+        <div className="px-3.5 py-2.5 space-y-2.5 max-h-[240px] overflow-y-auto">
+          <div className="space-y-1.5">
+            <p className="text-[13px] text-[#111827] dark:text-[#F3F4F6] leading-[1.6]">
+              <MathText text={exercise.description} />
+            </p>
+            <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#6B7280] dark:text-[#9CA3AF]">
+              <span>Bảng liên quan:</span>
+              {exercise.relatedTables.map((tbl) => (
+                <code
+                  key={tbl}
+                  className="font-mono text-[12px] text-[#111827] dark:text-[#F3F4F6] bg-[#F8F9FA] dark:bg-[#14171D] px-1.5 py-0.5 border border-[#E5E7EB] dark:border-[#242933] rounded-[6px]"
+                >
+                  {tbl}
+                </code>
+              ))}
+              {exercise.requirements.map((req, idx) => (
+                <span key={idx}>
+                  · <MathText text={req} />
+                </span>
+              ))}
             </div>
           </div>
 
-          {/* Inline Grading Result Diagnostic */}
+          {/* Grading Diagnostic */}
           {validationResult && (
             <div
-              className={`px-2.5 py-1.5 rounded-[2px] border text-[12px] flex items-center justify-between gap-2 ${
+              className={`px-3 py-2 rounded-[8px] border text-[12.5px] flex items-center justify-between gap-3 bg-[#F8F9FA] dark:bg-[#14171D] ${
                 validationResult.isCorrect
-                  ? 'bg-[#E8F5E9] dark:bg-[#1E3320] border-[#2E7D32] text-[#1B5E20] dark:text-[#A5D6A7]'
-                  : 'bg-[#FDECEA] dark:bg-[#3F2323] border-[#D32F2F] text-[#B71C1C] dark:text-[#F48771]'
+                  ? 'border-[#16A34A] dark:border-[#4ADE80]'
+                  : 'border-[#DC2626] dark:border-[#F87171]'
               }`}
             >
-              <div className="flex items-start gap-2 min-w-0">
-                {validationResult.isCorrect ? (
-                  <CheckCircle2 className="w-[15px] h-[15px] shrink-0 mt-0.5" />
-                ) : (
-                  <XCircle className="w-[15px] h-[15px] shrink-0 mt-0.5" />
-                )}
+              <div className="flex items-start gap-2.5 min-w-0">
+                <span
+                  className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${
+                    validationResult.isCorrect
+                      ? 'bg-[#16A34A] dark:bg-[#4ADE80]'
+                      : 'bg-[#DC2626] dark:bg-[#F87171]'
+                  }`}
+                />
                 <div className="min-w-0">
-                  <div className="font-semibold">{validationResult.message}</div>
+                  <div className="font-medium text-[#111827] dark:text-[#F3F4F6]">
+                    {validationResult.message}
+                  </div>
                   {validationResult.diagnosticDetails && (
-                    <div className="font-sql text-[11px] opacity-90 mt-0.5 whitespace-pre-wrap">
+                    <div className="font-mono text-[11.5px] text-[#6B7280] dark:text-[#9CA3AF] mt-0.5 whitespace-pre-wrap">
                       {validationResult.diagnosticDetails}
                     </div>
                   )}
@@ -180,7 +176,7 @@ export const ExercisePromptBar: React.FC<ExercisePromptBarProps> = ({
               {validationResult.isCorrect && onNextExercise && (
                 <button
                   onClick={onNextExercise}
-                  className="px-2.5 py-1 rounded-[3px] bg-[#2E7D32] hover:bg-[#1B5E20] text-white text-[11px] font-medium inline-flex items-center gap-1 shrink-0"
+                  className="h-[28px] px-3 rounded-[6px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[12px] font-medium inline-flex items-center gap-1.5 shrink-0"
                 >
                   <span>Bài tiếp theo</span>
                   <ArrowRight className="w-[12px] h-[12px]" />
@@ -189,35 +185,35 @@ export const ExercisePromptBar: React.FC<ExercisePromptBarProps> = ({
             </div>
           )}
 
-          {/* Expected Output Sample Grid Preview */}
+          {/* Expected Output Sample Grid (Single flat container, zero nested cards) */}
           {showExpected && expectedPreview && (
-            <div className="border border-[#CCCCCC] dark:border-[#3C3C3C] rounded-[2px] bg-white dark:bg-[#1E1E1E] overflow-hidden">
-              <div className="px-2 py-1 bg-[#F3F3F3] dark:bg-[#2D2D30] border-b border-[#CCCCCC] dark:border-[#3C3C3C] font-sql text-[11px] font-semibold">
-                Kết quả mong đợi (hiển thị tối đa 5 dòng đầu / tổng {expectedPreview.values.length} dòng)
+            <div className="border border-[#E5E7EB] dark:border-[#242933] rounded-[8px] overflow-hidden">
+              <div className="px-3 py-1.5 bg-[#F8F9FA] dark:bg-[#14171D] border-b border-[#E5E7EB] dark:border-[#242933] font-mono text-[11.5px] tabular-nums text-[#6B7280] dark:text-[#9CA3AF]">
+                Kết quả mẫu (tối đa 5 / {expectedPreview.values.length} dòng)
               </div>
-              <div className="overflow-x-auto max-h-[120px]">
-                <table className="w-full border-collapse text-left font-sql text-[11px] tabular-nums">
-                  <thead className="bg-[#F9F9F9] dark:bg-[#252526]">
+              <div className="overflow-x-auto max-h-[130px]">
+                <table className="w-full border-collapse text-left font-mono text-[12px] tabular-nums">
+                  <thead className="bg-[#F8F9FA] dark:bg-[#14171D] border-b border-[#E5E7EB] dark:border-[#242933]">
                     <tr>
                       {expectedPreview.columns.map((c, idx) => (
                         <th
                           key={idx}
-                          className="px-2 py-1 border-r border-b border-[#D4D4D4] dark:border-[#3C3C3C] font-semibold whitespace-nowrap"
+                          className="px-2.5 py-1.5 border-r last:border-r-0 border-[#E5E7EB] dark:border-[#242933] font-semibold whitespace-nowrap"
                         >
                           {c}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="divide-y divide-[#E5E7EB] dark:divide-[#242933]">
                     {expectedPreview.values.slice(0, 5).map((row, ri) => (
                       <tr key={ri}>
                         {row.map((val, vi) => (
                           <td
                             key={vi}
-                            className={`px-2 py-0.5 border-r border-b border-[#E5E5E5] dark:border-[#3C3C3C] whitespace-nowrap ${
+                            className={`px-2.5 py-1 border-r last:border-r-0 border-[#E5E7EB] dark:border-[#242933] whitespace-nowrap ${
                               val === null || val === undefined
-                                ? 'bg-[#FFF9C4] dark:bg-[#2D2A1B] italic'
+                                ? 'text-[#6B7280] dark:text-[#9CA3AF] italic'
                                 : ''
                             }`}
                           >
@@ -232,43 +228,44 @@ export const ExercisePromptBar: React.FC<ExercisePromptBarProps> = ({
             </div>
           )}
 
-          {/* Hints List */}
+          {/* Hints */}
           {showHints && (
-            <div className="p-2.5 rounded-[2px] bg-white dark:bg-[#1E1E1E] border border-[#CCCCCC] dark:border-[#3C3C3C] space-y-1.5 font-sql text-[12px] leading-[1.55]">
-              <div className="font-semibold text-[#0078D4] dark:text-[#4FC1FF]">
-                Tóm tắt cú pháp & Gợi ý từng bước:
-              </div>
+            <div className="p-3 rounded-[8px] bg-[#F8F9FA] dark:bg-[#14171D] border border-[#E5E7EB] dark:border-[#242933] space-y-1.5 text-[12.5px] leading-[1.6]">
               {exercise.syntaxSummary.map((line, i) => (
-                <div key={`syn-${i}`} className="text-[#555555] dark:text-[#A0A0A0]">
-                  # <MathText text={line} />
+                <div key={`syn-${i}`} className="font-mono text-[12px] text-[#6B7280] dark:text-[#9CA3AF]">
+                  <MathText text={line} />
                 </div>
               ))}
               {exercise.hints.map((h, i) => (
-                <div key={`h-${i}`} className="text-[#1E1E1E] dark:text-[#DCDCDC]">
-                  [{i + 1}] <MathText text={h} />
+                <div key={`h-${i}`} className="text-[#111827] dark:text-[#E5E7EB]">
+                  {i + 1}. <MathText text={h} />
                 </div>
               ))}
             </div>
           )}
 
-          {/* Reference Solution */}
+          {/* Reference Solution (Single flat divided block, zero nested inner bordered pre) */}
           {showSolution && (
-            <div className="p-2.5 rounded-[2px] bg-white dark:bg-[#1E1E1E] border border-[#CCCCCC] dark:border-[#3C3C3C] space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-sql text-[11.5px] font-semibold">Đáp án tham khảo:</span>
+            <div className="rounded-[8px] border border-[#E5E7EB] dark:border-[#242933] divide-y divide-[#E5E7EB] dark:divide-[#242933] overflow-hidden">
+              <div className="px-3 py-1.5 bg-[#F8F9FA] dark:bg-[#14171D] flex items-center justify-between">
+                <span className="text-[12px] font-medium text-[#6B7280] dark:text-[#9CA3AF]">
+                  Đáp án tham khảo
+                </span>
                 <button
                   onClick={() => onLoadSolutionToEditor(exercise.solution)}
-                  className="px-2 py-0.5 rounded-[3px] bg-[#0078D4] hover:bg-[#106EBE] text-white text-[11px]"
+                  className="h-[26px] px-2.5 rounded-[6px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[11.5px] font-medium"
                 >
                   Chép vào Editor
                 </button>
               </div>
-              <pre className="p-2 bg-[#F3F3F3] dark:bg-[#252526] border border-[#DCDCDC] dark:border-[#3C3C3C] font-sql text-[12px] leading-[1.5] overflow-x-auto whitespace-pre-wrap">
+              <pre className="p-3 bg-[#FFFFFF] dark:bg-[#0B0D10] font-mono text-[12.5px] leading-[1.55] overflow-x-auto whitespace-pre-wrap">
                 {exercise.solution}
               </pre>
-              <div className="text-[12px] leading-[1.55] text-[#444444] dark:text-[#BBBBBB]">
-                <MathText text={exercise.explanation} />
-              </div>
+              {exercise.explanation && (
+                <div className="px-3 py-2 bg-[#F8F9FA] dark:bg-[#14171D] text-[12.5px] leading-[1.55] text-[#4B5563] dark:text-[#9CA3AF]">
+                  <MathText text={exercise.explanation} />
+                </div>
+              )}
             </div>
           )}
         </div>

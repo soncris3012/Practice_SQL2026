@@ -37,15 +37,22 @@ export function normalizeMathSymbols(input: string): string {
     .replace(/\\Leftrightarrow\b/g, '⇔')
     .replace(/\\Rightarrow\b/g, '⇒')
     .replace(/\\rightarrow\b/g, '→')
+    .replace(/\\vdash\b/g, '⊢')
+    .replace(/\\models\b/g, '⊨')
+    .replace(/\\equiv\b/g, '≡')
+    .replace(/\\emptyset\b/g, '∅')
+    .replace(/\\notin\b/g, '∉')
     // ASCII relational/logic operators
     .replace(/\|><\|/g, '⋈')
     .replace(/=\|></g, '⟕')
+    .replace(/><\|=/g, '⟖')
+    .replace(/=\|><\|=/g, '⟗')
     .replace(/<=>/g, '⇔')
     .replace(/!=>/g, '⇏')
     .replace(/=>/g, '⇒')
     .replace(/->/g, '→')
-    // Unbraced Greek subscripts like σ_P, π_A, π_MaNV, ⋈_θ
-    .replace(/([σπρ⋈])_([A-Za-zÀ-ỹ0-9θ]+)(?!\{)/g, '$1_{$2}')
+    // Unbraced Greek/relational subscripts like σ_P, π_A, π_MaNV, ⋈_θ, ℑ_F
+    .replace(/([σπρ⋈⟕⟖⟗⋉⋊ℑ])_([A-Za-zÀ-ỹ0-9θ]+)(?!\{)/g, '$1_{$2}')
     // Standalone closure superscripts like X+, F+, K+, A+, (AC)+, (K')+
     .replace(
       /(^|[\s(=,:{])(\([A-Za-z0-9']+\)|[A-Z]\d?)\+(?=$|[\s,.;:)=≠⊆⊂∪∩∈\]])/g,

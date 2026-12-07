@@ -4,10 +4,9 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   Play,
   RotateCcw,
-  CheckSquare,
+  Check,
   BookOpen,
   Database,
-  Server,
   Save,
   LogIn,
   LogOut,
@@ -19,7 +18,11 @@ import {
 import { DatabaseId } from '@/types';
 import { databaseList } from '@/data/databases';
 
+export type WorkspaceMode = 'lessons' | 'sql' | 'normalization' | 'quiz';
+
 interface TopToolbarProps {
+  activeMode: WorkspaceMode;
+  onChangeMode: (mode: WorkspaceMode) => void;
   selectedDb: DatabaseId;
   onSelectDb: (dbId: DatabaseId) => void;
   onExecute: () => void;
@@ -43,7 +46,16 @@ interface TopToolbarProps {
   isSigningIn: boolean;
 }
 
+const MODE_TABS: Array<{ id: WorkspaceMode; label: string }> = [
+  { id: 'lessons', label: 'Bài học' },
+  { id: 'sql', label: 'Thực hành SQL' },
+  { id: 'normalization', label: 'Chuẩn hóa' },
+  { id: 'quiz', label: 'Trắc nghiệm' },
+];
+
 export const TopToolbar: React.FC<TopToolbarProps> = ({
+  activeMode,
+  onChangeMode,
   selectedDb,
   onSelectDb,
   onExecute,
@@ -79,154 +91,161 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const showSidebarToggle = activeMode === 'lessons' || activeMode === 'sql';
+
   return (
-    <header className="h-[38px] shrink-0 bg-[#F3F3F3] dark:bg-[#2D2D30] border-b border-[#CCCCCC] dark:border-[#3C3C3C] px-2 flex items-center justify-between gap-2 text-[12px] text-[#1E1E1E] dark:text-[#D4D4D4] select-none">
-      {/* Left: Sidebar toggle + Connection + DB Switcher + Action Buttons */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        <button
-          onClick={onToggleSidebar}
-          title={isSidebarVisible ? 'Ẩn thanh bên trái' : 'Hiện thanh bên trái'}
-          className={`h-[26px] w-[26px] flex items-center justify-center rounded-[3px] border transition-colors shrink-0 ${
-            isSidebarVisible
-              ? 'bg-[#E5E5E5] dark:bg-[#3E3E42] border-[#CCCCCC] dark:border-[#4F4F54]'
-              : 'bg-transparent border-transparent hover:bg-[#E5E5E5] dark:hover:bg-[#3E3E42]'
-          }`}
-        >
-          <PanelLeft className="w-[14px] h-[14px]" />
-        </button>
-
-        {/* Connection Context */}
-        <div className="hidden md:flex items-center gap-1.5 px-2 h-[26px] bg-white dark:bg-[#1E1E1E] border border-[#CCCCCC] dark:border-[#3C3C3C] rounded-[2px] text-[11px] font-sql shrink-0">
-          <Server className="w-[13px] h-[13px] text-[#0078D4] dark:text-[#4FC1FF]" />
-          <span className="font-semibold">LOCALHOST\SQLEXPRESS</span>
-          <span className="text-[#5A5A5A] dark:text-[#9D9D9D]">(sa)</span>
-        </div>
-
-        {/* Database Selector */}
-        <div className="flex items-center gap-1 h-[26px] bg-white dark:bg-[#1E1E1E] border border-[#CCCCCC] dark:border-[#3C3C3C] rounded-[2px] px-1.5 shrink-0">
-          <Database className="w-[13px] h-[13px] text-[#0078D4] dark:text-[#4FC1FF] shrink-0" />
-          <select
-            value={selectedDb}
-            onChange={(e) => onSelectDb(e.target.value as DatabaseId)}
-            aria-label="Chọn cơ sở dữ liệu"
-            className="bg-transparent text-[12px] font-medium text-[#1E1E1E] dark:text-[#D4D4D4] focus:outline-none cursor-pointer pr-1"
+    <header className="h-[44px] shrink-0 bg-[#F8F9FA] dark:bg-[#14171D] border-b border-[#E5E7EB] dark:border-[#242933] px-3 flex items-center justify-between gap-2 text-[13px] text-[#111827] dark:text-[#F3F4F6] select-none">
+      {/* Left: Sidebar Toggle + Primary Workspace Navigation + Contextual SQL Controls */}
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar h-full">
+        {showSidebarToggle && (
+          <button
+            onClick={onToggleSidebar}
+            title={isSidebarVisible ? 'Ẩn danh mục trái' : 'Hiện danh mục trái'}
+            className={`h-[30px] w-[30px] flex items-center justify-center rounded-[6px] border transition-colors shrink-0 ${
+              isSidebarVisible
+                ? 'bg-[#FFFFFF] dark:bg-[#0B0D10] border-[#E5E7EB] dark:border-[#242933] text-[#111827] dark:text-[#F3F4F6]'
+                : 'bg-transparent border-transparent text-[#6B7280] dark:text-[#9CA3AF] hover:bg-[#FFFFFF] dark:hover:bg-[#0B0D10]'
+            }`}
           >
-            {databaseList.map((db) => (
-              <option key={db.id} value={db.id} className="bg-white dark:bg-[#252526]">
-                {db.id}
-              </option>
-            ))}
-          </select>
-        </div>
+            <PanelLeft className="w-[15px] h-[15px]" />
+          </button>
+        )}
 
-        <span className="h-[18px] w-[1px] bg-[#CCCCCC] dark:bg-[#3C3C3C] mx-0.5 shrink-0" />
+        {/* Primary Workspace Tabs */}
+        <nav className="flex items-stretch h-full">
+          {MODE_TABS.map((tab) => {
+            const isActive = activeMode === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => onChangeMode(tab.id)}
+                className={`px-3 h-full inline-flex items-center border-b-2 text-[13px] font-medium transition-colors whitespace-nowrap ${
+                  isActive
+                    ? 'border-[#2563EB] text-[#111827] dark:text-[#FFFFFF] font-semibold'
+                    : 'border-transparent text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </nav>
 
-        {/* Execute (F5) */}
-        <button
-          onClick={onExecute}
-          disabled={isExecuting}
-          title="Chạy câu truy vấn hoặc đoạn mã đang bôi đen (F5 / Ctrl+Enter)"
-          className="h-[26px] px-2.5 inline-flex items-center gap-1.5 rounded-[3px] bg-white dark:bg-[#1E1E1E] hover:bg-[#E5F1FB] dark:hover:bg-[#3E3E42] border border-[#CCCCCC] dark:border-[#3C3C3C] hover:border-[#0078D4] text-[12px] font-medium transition-colors cursor-pointer disabled:opacity-60 shrink-0"
-        >
-          <Play className="w-[13px] h-[13px] fill-[#2E7D32] text-[#2E7D32]" />
-          <span>{isExecuting ? 'Executing...' : 'Execute'}</span>
-          <span className="text-[10px] font-sql text-[#5A5A5A] dark:text-[#9D9D9D] hidden sm:inline">
-            (F5)
-          </span>
-        </button>
+        {/* Contextual SQL Controls */}
+        {activeMode === 'sql' && (
+          <>
+            <span className="h-[18px] w-[1px] bg-[#E5E7EB] dark:bg-[#242933] mx-1 shrink-0" />
 
-        {/* Check / Grade Exercise */}
-        <button
-          onClick={onCheckExercise}
-          disabled={!hasActiveExercise || isChecking}
-          title="Kiểm tra và chấm điểm bài tập hiện tại"
-          className="h-[26px] px-2.5 inline-flex items-center gap-1.5 rounded-[3px] bg-[#0078D4] hover:bg-[#106EBE] disabled:bg-[#CCCCCC] dark:disabled:bg-[#3C3C3C] text-white disabled:text-[#777777] text-[12px] font-medium transition-colors cursor-pointer disabled:cursor-not-allowed shrink-0"
-        >
-          <CheckSquare className="w-[13px] h-[13px]" />
-          <span>{isChecking ? 'Đang chấm...' : 'Chấm bài'}</span>
-        </button>
+            <div className="flex items-center gap-1.5 h-[30px] bg-[#FFFFFF] dark:bg-[#0B0D10] border border-[#E5E7EB] dark:border-[#242933] rounded-[6px] px-2 shrink-0">
+              <Database className="w-[13px] h-[13px] text-[#6B7280] dark:text-[#9CA3AF] shrink-0" />
+              <select
+                value={selectedDb}
+                onChange={(e) => onSelectDb(e.target.value as DatabaseId)}
+                aria-label="Chọn cơ sở dữ liệu"
+                className="bg-transparent text-[12.5px] font-mono font-medium text-[#111827] dark:text-[#F3F4F6] focus:outline-none cursor-pointer"
+              >
+                {databaseList.map((db) => (
+                  <option key={db.id} value={db.id} className="bg-[#FFFFFF] dark:bg-[#14171D]">
+                    {db.id}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-        {/* Reset DB */}
-        <button
-          onClick={onResetDb}
-          title="Khôi phục dữ liệu mẫu gốc của Database đang chọn"
-          className="h-[26px] px-2 inline-flex items-center gap-1.5 rounded-[3px] bg-white dark:bg-[#1E1E1E] hover:bg-[#FDECEA] dark:hover:bg-[#3F2323] border border-[#CCCCCC] dark:border-[#3C3C3C] hover:border-[#D32F2F] text-[12px] text-[#1E1E1E] dark:text-[#D4D4D4] hover:text-[#D32F2F] dark:hover:text-[#F48771] transition-colors cursor-pointer shrink-0"
-        >
-          <RotateCcw className="w-[13px] h-[13px]" />
-          <span className="hidden lg:inline">Reset DB</span>
-        </button>
+            <button
+              onClick={onExecute}
+              disabled={isExecuting}
+              title="Thực thi truy vấn (F5 / Ctrl+Enter)"
+              className="h-[30px] px-3 inline-flex items-center gap-1.5 rounded-[6px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[12.5px] font-medium transition-colors disabled:opacity-60 shrink-0"
+            >
+              <Play className="w-[12px] h-[12px] fill-current" />
+              <span>{isExecuting ? 'Đang chạy...' : 'Chạy'}</span>
+              <span className="font-mono text-[11px] opacity-80 hidden sm:inline">F5</span>
+            </button>
 
-        {/* Reference Cheat-Sheet Drawer */}
-        <button
-          onClick={onToggleDrawer}
-          title="Mở/Đóng ngăn kéo Tài liệu tra cứu nhanh (Cheat-sheet, Chuẩn hóa, Trắc nghiệm)"
-          className={`h-[26px] px-2.5 inline-flex items-center gap-1.5 rounded-[3px] border text-[12px] transition-colors cursor-pointer shrink-0 ${
-            isDrawerOpen
-              ? 'bg-[#0078D4] border-[#0078D4] text-white'
-              : 'bg-white dark:bg-[#1E1E1E] border-[#CCCCCC] dark:border-[#3C3C3C] hover:bg-[#E5E5E5] dark:hover:bg-[#3E3E42]'
-          }`}
-        >
-          <BookOpen className="w-[13px] h-[13px]" />
-          <span className="hidden sm:inline">Tra cứu</span>
-        </button>
+            <button
+              onClick={onCheckExercise}
+              disabled={!hasActiveExercise || isChecking}
+              title="Chấm điểm bài tập đang mở"
+              className="h-[30px] px-2.5 inline-flex items-center gap-1.5 rounded-[6px] bg-[#FFFFFF] dark:bg-[#0B0D10] border border-[#E5E7EB] dark:border-[#242933] hover:border-[#2563EB] disabled:opacity-50 text-[12.5px] font-medium transition-colors disabled:cursor-not-allowed shrink-0"
+            >
+              <Check className="w-[13px] h-[13px]" />
+              <span>{isChecking ? 'Đang chấm...' : 'Chấm bài'}</span>
+            </button>
+
+            <button
+              onClick={onResetDb}
+              title="Khôi phục dữ liệu mẫu gốc"
+              className="h-[30px] px-2.5 inline-flex items-center gap-1.5 rounded-[6px] bg-[#FFFFFF] dark:bg-[#0B0D10] border border-[#E5E7EB] dark:border-[#242933] hover:bg-[#F1F3F5] dark:hover:bg-[#1B1F27] text-[12.5px] text-[#374151] dark:text-[#D1D5DB] transition-colors shrink-0"
+            >
+              <RotateCcw className="w-[13px] h-[13px]" />
+              <span className="hidden xl:inline">Khôi phục</span>
+            </button>
+
+            <button
+              onClick={onToggleDrawer}
+              title="Tra cứu nhanh cú pháp T-SQL"
+              className={`h-[30px] px-2.5 inline-flex items-center gap-1.5 rounded-[6px] border text-[12.5px] font-medium transition-colors shrink-0 ${
+                isDrawerOpen
+                  ? 'bg-[#2563EB] border-[#2563EB] text-white'
+                  : 'bg-[#FFFFFF] dark:bg-[#0B0D10] border-[#E5E7EB] dark:border-[#242933] hover:bg-[#F1F3F5] dark:hover:bg-[#1B1F27]'
+              }`}
+            >
+              <BookOpen className="w-[13px] h-[13px]" />
+              <span className="hidden md:inline">Tra cứu</span>
+            </button>
+          </>
+        )}
       </div>
 
-      {/* Right: Save DB (Ctrl+S), Theme Toggle, Auth [Sign In] */}
+      {/* Right: Save, Theme, Account */}
       <div className="flex items-center gap-1.5 shrink-0">
-        {/* Manual Save DB Snapshot */}
-        <button
-          onClick={onSaveDb}
-          disabled={isSavingDb}
-          title="Lưu ngay trạng thái Database & Snapshot (Ctrl+S)"
-          className="h-[26px] px-2 inline-flex items-center gap-1.5 rounded-[3px] bg-white dark:bg-[#1E1E1E] hover:bg-[#E5E5E5] dark:hover:bg-[#3E3E42] border border-[#CCCCCC] dark:border-[#3C3C3C] text-[12px] transition-colors cursor-pointer disabled:opacity-60"
-        >
-          <Save className="w-[13px] h-[13px] text-[#0078D4] dark:text-[#4FC1FF]" />
-          <span className="hidden md:inline">{isSavingDb ? 'Saving...' : 'Save DB'}</span>
-        </button>
+        {activeMode === 'sql' && (
+          <button
+            onClick={onSaveDb}
+            disabled={isSavingDb}
+            title="Lưu trạng thái CSDL (Ctrl+S)"
+            className="h-[30px] px-2.5 inline-flex items-center gap-1.5 rounded-[6px] bg-[#FFFFFF] dark:bg-[#0B0D10] border border-[#E5E7EB] dark:border-[#242933] hover:bg-[#F1F3F5] dark:hover:bg-[#1B1F27] text-[12.5px] font-medium transition-colors disabled:opacity-60"
+          >
+            <Save className="w-[13px] h-[13px] text-[#6B7280] dark:text-[#9CA3AF]" />
+            <span className="hidden md:inline">{isSavingDb ? 'Đang lưu...' : 'Lưu'}</span>
+          </button>
+        )}
 
-        {/* SSMS Light / ADS Dark Toggle */}
         <button
           onClick={onToggleDarkMode}
-          title={darkMode ? 'Chuyển sang SSMS Classic Light' : 'Chuyển sang Azure Data Studio Dark'}
-          className="h-[26px] w-[26px] flex items-center justify-center rounded-[3px] bg-white dark:bg-[#1E1E1E] hover:bg-[#E5E5E5] dark:hover:bg-[#3E3E42] border border-[#CCCCCC] dark:border-[#3C3C3C] transition-colors cursor-pointer"
-          aria-label="Toggle theme"
+          title={darkMode ? 'Chế độ sáng' : 'Chế độ tối'}
+          aria-label="Đổi giao diện sáng tối"
+          className="h-[30px] w-[30px] flex items-center justify-center rounded-[6px] bg-[#FFFFFF] dark:bg-[#0B0D10] border border-[#E5E7EB] dark:border-[#242933] hover:bg-[#F1F3F5] dark:hover:bg-[#1B1F27] text-[#6B7280] dark:text-[#9CA3AF] transition-colors"
         >
-          {darkMode ? (
-            <Sun className="w-[13px] h-[13px] text-[#D7BA7D]" />
-          ) : (
-            <Moon className="w-[13px] h-[13px] text-[#5A5A5A]" />
-          )}
+          {darkMode ? <Sun className="w-[14px] h-[14px]" /> : <Moon className="w-[14px] h-[14px]" />}
         </button>
 
-        {/* Auth Control */}
         {!userEmail ? (
           <button
             onClick={onSignIn}
             disabled={isSigningIn}
-            title="Đăng nhập bằng Google để đồng bộ CSDL và tiến độ lên Cloud Firestore"
-            className="h-[26px] px-2.5 inline-flex items-center gap-1.5 rounded-[3px] bg-white dark:bg-[#1E1E1E] hover:bg-[#E5F1FB] dark:hover:bg-[#3E3E42] border border-[#CCCCCC] dark:border-[#3C3C3C] hover:border-[#0078D4] text-[12px] font-medium transition-colors cursor-pointer"
+            className="h-[30px] px-3 inline-flex items-center gap-1.5 rounded-[6px] bg-[#FFFFFF] dark:bg-[#0B0D10] border border-[#E5E7EB] dark:border-[#242933] hover:border-[#2563EB] text-[12.5px] font-medium transition-colors"
           >
-            <LogIn className="w-[13px] h-[13px] text-[#0078D4] dark:text-[#4FC1FF]" />
-            <span>{isSigningIn ? 'Signing in...' : 'Sign In'}</span>
+            <LogIn className="w-[13px] h-[13px] text-[#6B7280] dark:text-[#9CA3AF]" />
+            <span>{isSigningIn ? 'Đang xử lý...' : 'Đăng nhập'}</span>
           </button>
         ) : (
           <div className="relative" ref={authMenuRef}>
             <button
               onClick={() => setAuthMenuOpen(!authMenuOpen)}
-              className="h-[26px] px-2 inline-flex items-center gap-1.5 rounded-[3px] bg-white dark:bg-[#1E1E1E] hover:bg-[#E5E5E5] dark:hover:bg-[#3E3E42] border border-[#CCCCCC] dark:border-[#3C3C3C] text-[11px] cursor-pointer max-w-[180px]"
+              className="h-[30px] px-2.5 inline-flex items-center gap-1.5 rounded-[6px] bg-[#FFFFFF] dark:bg-[#0B0D10] border border-[#E5E7EB] dark:border-[#242933] text-[12px] max-w-[180px]"
             >
-              <span className="w-2 h-2 bg-[#2E7D32] rounded-[2px] shrink-0" />
-              <span className="truncate font-medium">
-                {userDisplayName || userEmail}
-              </span>
-              <ChevronDown className="w-[12px] h-[12px] shrink-0 text-[#5A5A5A]" />
+              <span className="w-1.5 h-1.5 bg-[#16A34A] dark:bg-[#4ADE80] rounded-full shrink-0" />
+              <span className="truncate font-medium">{userDisplayName || userEmail}</span>
+              <ChevronDown className="w-[12px] h-[12px] shrink-0 text-[#6B7280]" />
             </button>
 
             {authMenuOpen && (
-              <div className="absolute right-0 mt-1 w-56 bg-white dark:bg-[#252526] border border-[#CCCCCC] dark:border-[#3C3C3C] rounded-[2px] z-50 py-1 text-[12px]">
-                <div className="px-3 py-1.5 border-b border-[#E5E5E5] dark:border-[#3C3C3C]">
-                  <div className="font-semibold truncate">{userDisplayName || 'Signed In'}</div>
-                  <div className="text-[11px] text-[#5A5A5A] dark:text-[#9D9D9D] truncate font-sql">
+              <div className="absolute right-0 mt-1.5 w-56 bg-[#FFFFFF] dark:bg-[#14171D] border border-[#E5E7EB] dark:border-[#242933] rounded-[8px] z-50 py-1 text-[12.5px]">
+                <div className="px-3 py-2 border-b border-[#E5E7EB] dark:border-[#242933]">
+                  <div className="font-semibold truncate">{userDisplayName || 'Tài khoản'}</div>
+                  <div className="text-[11.5px] text-[#6B7280] dark:text-[#9CA3AF] truncate font-mono">
                     {userEmail}
                   </div>
                 </div>
@@ -235,10 +254,10 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
                     setAuthMenuOpen(false);
                     onSignOut();
                   }}
-                  className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-[#F3F3F3] dark:hover:bg-[#37373D] text-[#D32F2F] dark:text-[#F48771]"
+                  className="w-full px-3 py-2 text-left flex items-center gap-2 hover:bg-[#F8F9FA] dark:hover:bg-[#1B1F27] text-[#DC2626] dark:text-[#F87171]"
                 >
                   <LogOut className="w-[13px] h-[13px]" />
-                  <span>Sign Out</span>
+                  <span>Đăng xuất</span>
                 </button>
               </div>
             )}
