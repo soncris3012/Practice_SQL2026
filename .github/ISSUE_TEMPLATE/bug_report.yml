@@ -1,0 +1,37 @@
+name: Báo lỗi (Bug Report)
+description: Báo cáo lỗi cú pháp T-SQL, chấm bài, chuẩn hóa hoặc hiển thị giao diện
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Mô tả lỗi
+      description: Mô tả ngắn gọn hành vi lỗi đang gặp phải.
+      placeholder: Ví dụ: Câu truy vấn EX-15 chạy đúng kết quả nhưng bộ chấm báo lệch tên cột...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Phân hệ liên quan
+      options:
+        - SQL Engine / T-SQL Transpiler
+        - Bộ bài tập thực hành (46 bài)
+        - Tài liệu tra cứu & Ký hiệu toán học
+        - Công cụ chuẩn hóa (Bao đóng / Tìm khóa / NF)
+        - Đồng bộ Cloud (Firebase / IndexedDB)
+        - Giao diện Workbench (Light / Dark)
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Các bước tái hiện / Câu lệnh SQL
+      placeholder: |
+        1. Chọn CSDL `QL_SinhVien`
+        2. Chạy câu lệnh:
+           SELECT TOP 5 * FROM SinhVien;
+        3. Quan sát thông báo ở tab Messages...
+    validations:
+      required: true
