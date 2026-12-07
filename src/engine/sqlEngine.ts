@@ -24,8 +24,13 @@ let activeDbId: DatabaseId = 'QL_SinhVien';
 
 export async function getSqlInstance(): Promise<SqlJsStatic> {
   if (SQL) return SQL;
+  const isNode =
+    typeof window === 'undefined' &&
+    typeof process !== 'undefined' &&
+    typeof process.cwd === 'function';
   SQL = await initSqlJs({
-    locateFile: (file: string) => `/${file}`,
+    locateFile: (file: string) =>
+      isNode ? `${process.cwd()}/public/${file}` : `/${file}`,
   } as any);
   return SQL;
 }

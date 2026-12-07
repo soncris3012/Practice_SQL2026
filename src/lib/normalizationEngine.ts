@@ -24,26 +24,56 @@ export interface NormalFormAnalysis {
   explanations: string[];
 }
 
-// Parse string representation of FDs, e.g. "AB -> C, C -> D, D -> E"
+// Parse string representation of FDs, supporting both textbook single-letter
+// notation ("AB -> C, C -> D") and named attributes ("(MaSV, MaMH) -> Diem; MaMH -> TenMH")
 export function parseFDs(fdString: string): FunctionalDependency[] {
   const fds: FunctionalDependency[] = [];
-  const lines = fdString.split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean);
+  const rawLines = fdString
+    .split(/[\n;]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
 
-  for (const line of lines) {
-    const parts = line.split(/->|→/).map((s) => s.trim());
+  const clauses: string[] = [];
+  for (const rawLine of rawLines) {
+    // Split on comma ONLY when separating distinct FD clauses (both sides contain -> or →)
+    const commaParts = rawLine.split(',');
+    let current = commaParts[0];
+    for (let i = 1; i < commaParts.length; i++) {
+      const rest = commaParts.slice(i).join(',');
+      if (/->|→/.test(current) && /->|→/.test(rest)) {
+        clauses.push(current.trim());
+        current = commaParts[i];
+      } else {
+        current += ',' + commaParts[i];
+      }
+    }
+    if (current.trim()) {
+      clauses.push(current.trim());
+    }
+  }
+
+  const parseSideAttrs = (str: string): string[] => {
+    const clean = str.replace(/[{}()]/g, ' ').trim();
+    if (!clean) return [];
+    if (/[\s,]/.test(clean)) {
+      return clean
+        .split(/[\s,]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+    // All-uppercase token without lowercase letters => textbook single-letter attributes ("AB" -> ["A", "B"])
+    if (/^[A-Z0-9]+$/.test(clean)) {
+      return clean.split('');
+    }
+    // Named identifier containing lowercase letters ("MaSV", "TenMH", "Diem")
+    return [clean];
+  };
+
+  for (const clause of clauses) {
+    const parts = clause.split(/->|→/).map((s) => s.trim());
     if (parts.length === 2 && parts[0] && parts[1]) {
-      // Split attributes: either space-separated or single characters e.g. "AB" -> ["A", "B"]
-      const parseAttrs = (str: string) => {
-        if (str.includes(' ')) {
-          return str.split(/\s+/).filter(Boolean);
-        }
-        // If single words like MaSV, let's check
-        const tokens = str.match(/[A-Z][a-z0-9_]*|[A-Z]|[a-z0-9_]+/g);
-        return tokens ? tokens : str.split('');
-      };
-
-      const left = parseAttrs(parts[0]);
-      const right = parseAttrs(parts[1]);
+      const left = parseSideAttrs(parts[0]);
+      const right = parseSideAttrs(parts[1]);
       if (left.length && right.length) {
         fds.push({ left, right });
       }

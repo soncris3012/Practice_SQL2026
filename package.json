@@ -6,11 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx scripts/verify-workbench.ts"
   },
   "dependencies": {
     "@codemirror/lang-sql": "^6.7.1",
-    "@supabase/supabase-js": "^2.45.6",
     "@uiw/react-codemirror": "^4.23.5",
     "canvas-confetti": "^1.9.3",
     "clsx": "^2.1.1",
@@ -31,6 +32,7 @@
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.14",
+    "tsx": "^4.23.15",
     "typescript": "^5.6.3"
   }
 }
