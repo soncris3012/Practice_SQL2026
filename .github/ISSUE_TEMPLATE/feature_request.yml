@@ -1,0 +1,19 @@
+name: Đề xuất tính năng (Feature Request)
+description: Đề xuất bài tập SQL mới, cải tiến bộ biên dịch T-SQL hoặc trải nghiệm SSMS Workbench
+title: "[Feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Vấn đề hoặc nhu cầu học tập
+      description: Tính năng này giúp cải thiện việc học Cơ sở dữ liệu / thực hành SQL như thế nào?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Giải pháp đề xuất
+      description: Mô tả cách hoạt động mong muốn (cú pháp T-SQL, bố cục UI hoặc kịch bản chấm điểm).
+    validations:
+      required: true
