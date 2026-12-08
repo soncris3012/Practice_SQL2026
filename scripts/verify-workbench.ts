@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import { practiceExercises } from '../src/data/exercises';
-import { evaluateExerciseSubmission } from '../src/engine/sqlEngine';
+import {
+  evaluateExerciseSubmission,
+  initDatabaseFromSeed,
+  inspectLiveSchema,
+} from '../src/engine/sqlEngine';
+import {
+  analyzeTSqlSyntax,
+  extractRuntimeDiagnosticsFromMessages,
+} from '../src/engine/sqlLiveDiagnostics';
+import type { DatabaseId, LiveTableInfo } from '../src/types';
 import { courseChapters } from '../src/data/courseData';
 import { mockFinalExam } from '../src/data/mockExamData';
 import {
@@ -104,8 +113,148 @@ function verifyCurriculumAndMath(): void {
   console.log(`[PASS] Curriculum & Math Integrity: ${quizQuestionsChecked} quiz items and symbol transforms verified.`);
 }
 
+async function verifyLiveDiagnostics(): Promise<void> {
+  const dbIds: DatabaseId[] = ['QL_SinhVien', 'QL_BanHang', 'QL_NhanSu', 'QL_ThuVien'];
+  let svSchema: LiveTableInfo[] = [];
+
+  // Process one active database at a time because sqlEngine owns a single activeDb singleton
+  for (const dbId of dbIds) {
+    const db = await initDatabaseFromSeed(dbId);
+    const schema = await inspectLiveSchema(dbId);
+    if (dbId === 'QL_SinhVien') svSchema = schema;
+
+    for (const ex of practiceExercises) {
+      if (ex.database !== dbId) continue;
+      const diags = analyzeTSqlSyntax(ex.solution, schema, db, ex.database);
+      const errors = diags.filter((d) => d.severity === 'error');
+      assert.equal(
+        errors.length,
+        0,
+        `False positive error on exercise ${ex.id} (${ex.database}): ${JSON.stringify(errors)}`
+      );
+    }
+  }
+
+  // Leave QL_SinhVien active for targeted positive assertions
+  const svDb = await initDatabaseFromSeed('QL_SinhVien');
+  svSchema = await inspectLiveSchema('QL_SinhVien');
+  const svEntry = { db: svDb, schema: svSchema };
+
+  // Keyword typo on line 2
+  const formTypo = analyzeTSqlSyntax('SELECT MaSV\nFORM SinhVien', svEntry.schema, svEntry.db, 'QL_SinhVien');
+  assert.ok(
+    formTypo.some((d) => d.severity === 'error' && d.line === 2 && d.message.includes('FROM')),
+    `Expected FORM typo error on line 2, got ${JSON.stringify(formTypo)}`
+  );
+
+  // Trailing comma before FROM on line 2
+  const trailingComma = analyzeTSqlSyntax(
+    'SELECT MaSV,\n  HoTen,\nFROM SinhVien',
+    svEntry.schema,
+    svEntry.db,
+    'QL_SinhVien'
+  );
+  assert.ok(
+    trailingComma.some((d) => d.severity === 'error' && d.line === 2 && d.message.includes("','")),
+    `Expected trailing comma error on line 2, got ${JSON.stringify(trailingComma)}`
+  );
+
+  // Unknown table against live schema
+  const unknownTbl = analyzeTSqlSyntax(
+    'SELECT * FROM SinhVienn',
+    svEntry.schema,
+    svEntry.db,
+    'QL_SinhVien'
+  );
+  assert.ok(
+    unknownTbl.some(
+      (d) =>
+        d.severity === 'error' &&
+        d.line === 1 &&
+        d.message.includes('SinhVienn') &&
+        d.message.includes('SinhVien')
+    ),
+    `Expected unknown table suggestion, got ${JSON.stringify(unknownTbl)}`
+  );
+
+  // Unknown alias.column against live schema
+  const unknownCol = analyzeTSqlSyntax(
+    'SELECT s.CotKhongTonTai\nFROM SinhVien s',
+    svEntry.schema,
+    svEntry.db,
+    'QL_SinhVien'
+  );
+  assert.ok(
+    unknownCol.some(
+      (d) => d.severity === 'error' && d.line === 1 && d.message.includes('CotKhongTonTai')
+    ),
+    `Expected unknown column error on line 1, got ${JSON.stringify(unknownCol)}`
+  );
+
+  // Unbalanced paren & unclosed string literal
+  const unbalParen = analyzeTSqlSyntax(
+    'SELECT COUNT(*))\nFROM SinhVien',
+    svEntry.schema,
+    svEntry.db,
+    'QL_SinhVien'
+  );
+  assert.ok(
+    unbalParen.some((d) => d.severity === 'error' && d.line === 1),
+    `Expected unbalanced paren error on line 1, got ${JSON.stringify(unbalParen)}`
+  );
+
+  const unclosedStr = analyzeTSqlSyntax(
+    "SELECT * FROM SinhVien WHERE MaSV = 'SV01\nORDER BY MaSV",
+    svEntry.schema,
+    svEntry.db,
+    'QL_SinhVien'
+  );
+  assert.ok(
+    unclosedStr.some((d) => d.severity === 'error' && d.line === 1),
+    `Expected unclosed string error on line 1, got ${JSON.stringify(unclosedStr)}`
+  );
+
+  // SQLite prepare() syntax catch
+  const incompleteWhere = analyzeTSqlSyntax(
+    'SELECT MaSV\nFROM SinhVien\nWHERE MaSV =',
+    svEntry.schema,
+    svEntry.db,
+    'QL_SinhVien'
+  );
+  assert.ok(
+    incompleteWhere.some((d) => d.severity === 'error'),
+    `Expected syntax error on incomplete WHERE, got ${JSON.stringify(incompleteWhere)}`
+  );
+
+  // Warning on `= NULL` in WHERE filter
+  const nullEq = analyzeTSqlSyntax(
+    'SELECT * FROM SinhVien WHERE HoTen = NULL',
+    svEntry.schema,
+    svEntry.db,
+    'QL_SinhVien'
+  );
+  assert.ok(
+    nullEq.some((d) => d.severity === 'warning' && d.line === 1 && d.message.includes('IS NULL')),
+    `Expected IS NULL warning, got ${JSON.stringify(nullEq)}`
+  );
+
+  // Runtime console message line extraction
+  const runtimeDiags = extractRuntimeDiagnosticsFromMessages(
+    [{ type: 'error', text: 'Msg 207, Level 16, State 1, Line 3\nInvalid column name X.' }],
+    'SELECT 1\nSELECT 2\nSELECT X FROM SinhVien'
+  );
+  assert.equal(runtimeDiags.length, 1);
+  assert.equal(runtimeDiags[0].line, 3);
+  assert.equal(runtimeDiags[0].source, 'Runtime');
+
+  console.log(
+    `[PASS] T-SQL Live Diagnostics Suite: 0 false positives across ${practiceExercises.length} solutions + syntax/schema/runtime checks passed.`
+  );
+}
+
 async function main(): Promise<void> {
   await verifyExercises();
+  await verifyLiveDiagnostics();
   verifyNormalizationEngine();
   verifyCurriculumAndMath();
 }

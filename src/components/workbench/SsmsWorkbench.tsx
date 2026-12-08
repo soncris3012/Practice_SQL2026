@@ -681,6 +681,7 @@ export const SsmsWorkbench: React.FC = () => {
 
               <SqlEditorPane
                 ref={editorRef}
+                runtimeMessages={messages}
                 value={sqlCode}
                 onChange={setSqlCode}
                 selectedDb={selectedDb}

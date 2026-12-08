@@ -2,19 +2,91 @@
 
 import React, {
   forwardRef,
+  useCallback,
+  useEffect,
   useImperativeHandle,
   useMemo,
   useRef,
-  useEffect,
+  useState,
+  useSyncExternalStore,
 } from 'react';
+import type { Database } from 'sql.js';
 import CodeMirror from '@uiw/react-codemirror';
 import { MSSQL, sql } from '@codemirror/lang-sql';
 import { EditorView, keymap } from '@codemirror/view';
 import { Prec } from '@codemirror/state';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
+import {
+  forceLinting,
+  lintGutter,
+  linter,
+  type Diagnostic,
+} from '@codemirror/lint';
 import { tags } from '@lezer/highlight';
-import { FileCode2, Trash2 } from 'lucide-react';
-import { DatabaseId, LiveTableInfo } from '@/types';
+import {
+  AlertCircle,
+  AlertTriangle,
+  Eye,
+  EyeOff,
+  FileCode2,
+  Trash2,
+} from 'lucide-react';
+import { ConsoleMessage, DatabaseId, LiveTableInfo } from '@/types';
+import { getActiveDatabase } from '@/engine/sqlEngine';
+import {
+  analyzeTSqlSyntax,
+  extractRuntimeDiagnosticsFromMessages,
+} from '@/engine/sqlLiveDiagnostics';
+import { createSqlErrorLensExtension } from './sqlErrorLens';
+
+const SQL_ERROR_LENS_STORAGE_KEY = 'sql_studio_error_lens';
+const sqlErrorLensListeners = new Set<() => void>();
+
+function subscribeSqlErrorLens(cb: () => void): () => void {
+  sqlErrorLensListeners.add(cb);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === SQL_ERROR_LENS_STORAGE_KEY) cb();
+  };
+  if (typeof window !== 'undefined') {
+    window.addEventListener('storage', onStorage);
+  }
+  return () => {
+    sqlErrorLensListeners.delete(cb);
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('storage', onStorage);
+    }
+  };
+}
+
+function getSqlErrorLensSnapshot(): boolean {
+  try {
+    return window.localStorage.getItem(SQL_ERROR_LENS_STORAGE_KEY) !== '0';
+  } catch {
+    return true;
+  }
+}
+
+function getSqlErrorLensServerSnapshot(): boolean {
+  return true;
+}
+
+function useSqlErrorLensPreference(): [boolean, () => void] {
+  const enabled = useSyncExternalStore(
+    subscribeSqlErrorLens,
+    getSqlErrorLensSnapshot,
+    getSqlErrorLensServerSnapshot
+  );
+
+  const toggle = useCallback(() => {
+    const next = !getSqlErrorLensSnapshot();
+    try {
+      window.localStorage.setItem(SQL_ERROR_LENS_STORAGE_KEY, next ? '1' : '0');
+    } catch {}
+    sqlErrorLensListeners.forEach((fn) => fn());
+  }, []);
+
+  return [enabled, toggle];
+}
 
 export interface SqlEditorHandle {
   getExecutableSql: () => { sql: string; isSelection: boolean };
@@ -31,6 +103,7 @@ interface SqlEditorPaneProps {
   onSaveDb: () => void;
   onCursorChange: (pos: { line: number; col: number }) => void;
   activeExerciseId: string | null;
+  runtimeMessages?: ConsoleMessage[];
 }
 
 const lightHighlight = HighlightStyle.define([
@@ -118,6 +191,7 @@ export const SqlEditorPane = forwardRef<SqlEditorHandle, SqlEditorPaneProps>(
       onSaveDb,
       onCursorChange,
       activeExerciseId,
+      runtimeMessages,
     },
     ref
   ) => {
@@ -172,6 +246,117 @@ export const SqlEditorPane = forwardRef<SqlEditorHandle, SqlEditorPaneProps>(
       return dict;
     }, [liveSchema]);
 
+    const [errorLensEnabled, toggleErrorLens] = useSqlErrorLensPreference();
+    const [diagMeta, setDiagMeta] = useState<{
+      errorCount: number;
+      warningCount: number;
+      firstFrom: number | null;
+    }>({ errorCount: 0, warningCount: 0, firstFrom: null });
+
+    const liveSchemaRef = useRef(liveSchema);
+    liveSchemaRef.current = liveSchema;
+    const selectedDbRef = useRef(selectedDb);
+    selectedDbRef.current = selectedDb;
+    const runtimeMessagesRef = useRef<ConsoleMessage[]>(runtimeMessages ?? []);
+    runtimeMessagesRef.current = runtimeMessages ?? [];
+    const runtimeActiveRef = useRef(false);
+    const dbRef = useRef<Database | null>(null);
+
+    useEffect(() => {
+      let cancelled = false;
+      dbRef.current = null;
+      getActiveDatabase(selectedDb)
+        .then((db) => {
+          if (cancelled) return;
+          dbRef.current = db;
+          if (viewRef.current) {
+            forceLinting(viewRef.current);
+          }
+        })
+        .catch(() => {});
+      return () => {
+        cancelled = true;
+      };
+    }, [selectedDb, liveSchema]);
+
+    useEffect(() => {
+      runtimeActiveRef.current = Boolean(runtimeMessages && runtimeMessages.length > 0);
+      if (viewRef.current) {
+        forceLinting(viewRef.current);
+      }
+    }, [runtimeMessages]);
+
+    useEffect(() => {
+      if (viewRef.current) {
+        forceLinting(viewRef.current);
+      }
+    }, [liveSchema, selectedDb]);
+
+    const sqlLinterExtension = useMemo(
+      () =>
+        linter(
+          (view): Diagnostic[] => {
+            viewRef.current = view;
+            const docText = view.state.doc.toString();
+            const docLen = docText.length;
+            const liveDiags = analyzeTSqlSyntax(
+              docText,
+              liveSchemaRef.current,
+              dbRef.current,
+              selectedDbRef.current
+            );
+            const runtimeDiags = runtimeActiveRef.current
+              ? extractRuntimeDiagnosticsFromMessages(
+                  runtimeMessagesRef.current,
+                  docText
+                )
+              : [];
+
+            const seenKey = new Set(
+              liveDiags.map((d) => `${d.line}:${d.message.toLowerCase()}`)
+            );
+            const merged = [...liveDiags];
+            for (const rt of runtimeDiags) {
+              const key = `${rt.line}:${rt.message.toLowerCase()}`;
+              if (!seenKey.has(key)) {
+                seenKey.add(key);
+                merged.push(rt);
+              }
+            }
+
+            const cmDiags: Diagnostic[] = merged.map((d) => {
+              const from = Math.max(0, Math.min(docLen, d.from));
+              const to = Math.max(from, Math.min(docLen, d.to));
+              return {
+                from,
+                to,
+                severity: d.severity,
+                source: d.source,
+                message: d.message,
+              };
+            });
+
+            const errorCount = cmDiags.filter((d) => d.severity === 'error').length;
+            const warningCount = cmDiags.filter((d) => d.severity === 'warning').length;
+            const firstTarget =
+              cmDiags.find((d) => d.severity === 'error') ?? cmDiags[0] ?? null;
+            const firstFrom = firstTarget ? firstTarget.from : null;
+
+            setDiagMeta((prev) =>
+              prev.errorCount === errorCount &&
+              prev.warningCount === warningCount &&
+              prev.firstFrom === firstFrom
+                ? prev
+                : { errorCount, warningCount, firstFrom }
+            );
+
+            return cmDiags;
+          },
+          { delay: 140 }
+        ),
+      []
+    );
+
     const extensions = useMemo(
       () => [
         sql({
@@ -181,6 +366,9 @@ export const SqlEditorPane = forwardRef<SqlEditorHandle, SqlEditorPaneProps>(
         }),
         darkMode ? darkEditorTheme : lightEditorTheme,
         syntaxHighlighting(darkMode ? darkHighlight : lightHighlight),
+        lintGutter(),
+        sqlLinterExtension,
+        createSqlErrorLensExtension(darkMode, errorLensEnabled),
         Prec.highest(
           keymap.of([
             {
@@ -207,8 +395,19 @@ export const SqlEditorPane = forwardRef<SqlEditorHandle, SqlEditorPaneProps>(
           ])
         ),
       ],
-      [schemaDict, darkMode]
+      [schemaDict, darkMode, sqlLinterExtension, errorLensEnabled]
     );
+
+    const handleJumpToFirstDiagnostic = useCallback(() => {
+      const view = viewRef.current;
+      if (!view || diagMeta.firstFrom === null) return;
+      const targetPos = Math.max(0, Math.min(view.state.doc.length, diagMeta.firstFrom));
+      view.dispatch({
+        selection: { anchor: targetPos },
+        scrollIntoView: true,
+      });
+      view.focus();
+    }, [diagMeta.firstFrom]);
 
     return (
       <div className="flex-1 flex flex-col min-h-0 bg-[#FFFFFF] dark:bg-[#0B0D10] overflow-hidden">
@@ -220,13 +419,60 @@ export const SqlEditorPane = forwardRef<SqlEditorHandle, SqlEditorPaneProps>(
             </span>
           </div>
 
-          <button
-            onClick={() => onChange('')}
-            title="Xóa nội dung"
-            className="p-1 rounded-[6px] hover:bg-[#E5E7EB] dark:hover:bg-[#1F242D] text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#DC2626]"
-          >
-            <Trash2 className="w-[13px] h-[13px]" />
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {(diagMeta.errorCount > 0 || diagMeta.warningCount > 0) && (
+              <button
+                type="button"
+                onClick={handleJumpToFirstDiagnostic}
+                title="Nhảy tới dòng lỗi đầu tiên"
+                className={`h-[20px] px-2 rounded-[5px] border text-[11px] font-mono inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                  diagMeta.errorCount > 0
+                    ? 'border-[#DC2626]/40 bg-[#DC2626]/10 text-[#DC2626] dark:border-[#F87171]/40 dark:bg-[#EF4444]/15 dark:text-[#FCA5A5] hover:bg-[#DC2626]/20'
+                    : 'border-[#D97706]/40 bg-[#D97706]/10 text-[#B45309] dark:border-[#FBBF24]/40 dark:bg-[#F59E0B]/15 dark:text-[#FCD34D] hover:bg-[#D97706]/20'
+                }`}
+              >
+                {diagMeta.errorCount > 0 ? (
+                  <AlertCircle className="w-[11px] h-[11px]" />
+                ) : (
+                  <AlertTriangle className="w-[11px] h-[11px]" />
+                )}
+                <span>
+                  {diagMeta.errorCount > 0
+                    ? `${diagMeta.errorCount} lỗi`
+                    : `${diagMeta.warningCount} cảnh báo`}
+                </span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={toggleErrorLens}
+              title="Bật/tắt Error Lens (hiển thị lỗi ngay trên dòng SQL)"
+              className={`h-[20px] px-2 rounded-[5px] border text-[11px] font-sans inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                errorLensEnabled
+                  ? 'border-[#DC2626]/40 bg-[#DC2626]/10 text-[#DC2626] dark:border-[#F87171]/40 dark:bg-[#EF4444]/15 dark:text-[#FCA5A5]'
+                  : 'border-[#E5E7EB] dark:border-[#242933] bg-transparent text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
+              }`}
+            >
+              {errorLensEnabled ? (
+                <Eye className="w-[11px] h-[11px]" />
+              ) : (
+                <EyeOff className="w-[11px] h-[11px]" />
+              )}
+              <span>Error Lens</span>
+            </button>
+
+            <button
+              onClick={() => {
+                runtimeActiveRef.current = false;
+                onChange('');
+              }}
+              title="Xóa nội dung"
+              className="p-1 rounded-[6px] hover:bg-[#E5E7EB] dark:hover:bg-[#1F242D] text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#DC2626]"
+            >
+              <Trash2 className="w-[13px] h-[13px]" />
+            </button>
+          </div>
         </div>
 
         <div className="flex-1 min-h-0 overflow-hidden">
@@ -235,7 +481,10 @@ export const SqlEditorPane = forwardRef<SqlEditorHandle, SqlEditorPaneProps>(
             height="100%"
             extensions={extensions}
             theme={darkMode ? 'dark' : 'light'}
-            onChange={(val) => onChange(val)}
+            onChange={(val) => {
+              runtimeActiveRef.current = false;
+              onChange(val);
+            }}
             onCreateEditor={(view) => {
               viewRef.current = view;
             }}
