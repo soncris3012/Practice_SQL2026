@@ -1428,4 +1428,330 @@ export const practiceExercises: Exercise[] = [
       "BEGIN TRANSACTION;\nUPDATE SanPham SET GiaBan = GiaBan * 0.9 WHERE MaNCC = 'NCC01';\nCOMMIT;",
     explanation: 'Giao dịch bảo đảm tính toàn vẹn ACID khi thực hiện chuỗi cập nhật liên hoàn.',
   },
+  {
+    id: 'EX-47',
+    chapterId: 'chuong-3',
+    chapterLabel: 'Ch.3 (Phép chia ĐSQH)',
+    category: 'JOIN & Đại số quan hệ',
+    title: 'Phép chia quan hệ: Nhân viên tham gia tất cả đề án phòng PB01',
+    level: 'Nâng cao',
+    topic: 'Relational Division / HAVING COUNT',
+    database: 'QL_NhanSu',
+    description:
+      "Tìm MaNV và HoTen của những nhân viên tham gia TẤT CẢ các đề án do phòng 'PB01' chủ trì, sắp xếp theo MaNV tăng dần.",
+    relatedTables: ['NhanVien', 'PhanCong', 'DeAn'],
+    requirements: [
+      'Cột đầu ra: MaNV, HoTen',
+      "Điều kiện: Tham gia đủ mọi đề án có PhongChuTri = 'PB01'",
+      'Sắp xếp theo MaNV tăng dần',
+    ],
+    syntaxSummary: [
+      'Cách 1 (Đếm số đề án): GROUP BY + HAVING COUNT(DISTINCT pc.MaDA) = (SELECT COUNT(*) FROM DeAn WHERE ...)',
+      'Cách 2 (Phép chia phủ định kép): WHERE NOT EXISTS (... NOT EXISTS (...))',
+    ],
+    validationQuery:
+      "SELECT nv.MaNV, nv.HoTen FROM NhanVien nv JOIN PhanCong pc ON nv.MaNV = pc.MaNV JOIN DeAn da ON pc.MaDA = da.MaDA WHERE da.PhongChuTri = 'PB01' GROUP BY nv.MaNV, nv.HoTen HAVING COUNT(DISTINCT da.MaDA) = (SELECT COUNT(*) FROM DeAn WHERE PhongChuTri = 'PB01') ORDER BY nv.MaNV ASC;",
+    checkOrder: true,
+    requireExactColumnNames: true,
+    hints: [
+      "Lọc các phân công thuộc đề án có da.PhongChuTri = 'PB01'.",
+      "Dùng GROUP BY nv.MaNV, nv.HoTen rồi so sánh COUNT(DISTINCT da.MaDA) với tổng số đề án của phòng 'PB01'.",
+    ],
+    solution:
+      "SELECT nv.MaNV, nv.HoTen\nFROM NhanVien nv\nINNER JOIN PhanCong pc ON nv.MaNV = pc.MaNV\nINNER JOIN DeAn da ON pc.MaDA = da.MaDA\nWHERE da.PhongChuTri = 'PB01'\nGROUP BY nv.MaNV, nv.HoTen\nHAVING COUNT(DISTINCT da.MaDA) = (\n  SELECT COUNT(*) FROM DeAn WHERE PhongChuTri = 'PB01'\n)\nORDER BY nv.MaNV ASC;",
+    explanation: 'Phép chia quan hệ (r ÷ s) trong SQL thường được cài đặt bằng đếm nhóm HAVING COUNT hoặc phủ định kép NOT EXISTS.',
+  },
+  {
+    id: 'EX-48',
+    chapterId: 'chuong-10',
+    chapterLabel: 'Ch.10 (Pivot CASE)',
+    category: 'GROUP BY, HAVING & Hàm T-SQL',
+    title: 'Xoay bảng thống kê chéo Nam / Nữ theo lớp (CASE WHEN)',
+    level: 'Trung bình',
+    topic: 'CASE WHEN Pivot',
+    database: 'QL_SinhVien',
+    description:
+      'Thống kê theo từng MaLop số lượng sinh viên Nam (SoNam), số lượng sinh viên Nữ (SoNu) và tổng số sinh viên (TongSo), sắp xếp theo MaLop tăng dần.',
+    relatedTables: ['SinhVien'],
+    requirements: [
+      'Cột đầu ra: MaLop, SoNam, SoNu, TongSo',
+      'Dùng SUM(CASE WHEN GioiTinh = ... THEN 1 ELSE 0 END)',
+      'Sắp xếp theo MaLop tăng dần',
+    ],
+    syntaxSummary: [
+      "SUM(CASE WHEN Cot = N'GiáTrị' THEN 1 ELSE 0 END) AS TenCotMoi",
+    ],
+    validationQuery:
+      "SELECT MaLop, SUM(CASE WHEN GioiTinh = N'Nam' THEN 1 ELSE 0 END) AS SoNam, SUM(CASE WHEN GioiTinh = N'Nữ' THEN 1 ELSE 0 END) AS SoNu, COUNT(*) AS TongSo FROM SinhVien GROUP BY MaLop ORDER BY MaLop ASC;",
+    checkOrder: true,
+    requireExactColumnNames: true,
+    hints: [
+      "GROUP BY MaLop và dùng hai biểu thức SUM(CASE WHEN GioiTinh = N'Nam' ...), SUM(CASE WHEN GioiTinh = N'Nữ' ...).",
+    ],
+    solution:
+      "SELECT MaLop,\n       SUM(CASE WHEN GioiTinh = N'Nam' THEN 1 ELSE 0 END) AS SoNam,\n       SUM(CASE WHEN GioiTinh = N'Nữ' THEN 1 ELSE 0 END) AS SoNu,\n       COUNT(*) AS TongSo\nFROM SinhVien\nGROUP BY MaLop\nORDER BY MaLop ASC;",
+    explanation: 'Kỹ thuật kết hợp SUM và CASE WHEN giúp xoay giá trị dòng thành cột báo cáo tương đương PIVOT.',
+  },
+  {
+    id: 'EX-49',
+    chapterId: 'chuong-9',
+    chapterLabel: 'Ch.9 (DDL Constraints)',
+    category: 'DDL, DML, Chuẩn hóa & Giao dịch',
+    title: 'Tạo bảng đầy đủ 5 ràng buộc (PK, FK, UNIQUE, CHECK, DEFAULT)',
+    level: 'Trung bình',
+    topic: 'CREATE TABLE Constraints',
+    database: 'QL_SinhVien',
+    gradingMode: 'ddl_table',
+    description:
+      "Tạo bảng ChungChi gồm: MaCC (VARCHAR(10) PRIMARY KEY), TenCC (NVARCHAR(100) NOT NULL UNIQUE), MaSV (VARCHAR(10) NOT NULL tham chiếu SinhVien(MaSV)), DiemDat (FLOAT CHECK (DiemDat >= 0 AND DiemDat <= 10)), TrangThai (NVARCHAR(20) DEFAULT N'Hợp lệ').",
+    relatedTables: ['SinhVien'],
+    requirements: [
+      'Tên bảng: ChungChi',
+      'Đủ 5 cột: MaCC, TenCC, MaSV, DiemDat, TrangThai',
+      'Đủ ràng buộc PRIMARY KEY, UNIQUE, FOREIGN KEY, CHECK và DEFAULT',
+    ],
+    syntaxSummary: [
+      'CREATE TABLE TenBang (',
+      '  Col1 VARCHAR(10) PRIMARY KEY,',
+      '  Col2 NVARCHAR(100) NOT NULL UNIQUE,',
+      '  Col3 VARCHAR(10) NOT NULL REFERENCES BangCha(Khoa),',
+      "  Col4 FLOAT CHECK (Col4 >= 0 AND Col4 <= 10),",
+      "  Col5 NVARCHAR(20) DEFAULT N'GiáTrị'",
+      ');',
+    ],
+    validationQuery:
+      "INSERT INTO ChungChi(MaCC, TenCC, MaSV, DiemDat) VALUES ('CC01', N'MOS Excel', 'SV001', 8.5); SELECT MaCC, TenCC, MaSV, DiemDat, TrangThai FROM ChungChi;",
+    requireExactColumnNames: true,
+    hints: [
+      "Dùng DEFAULT N'Hợp lệ' cho cột TrangThai và FOREIGN KEY (MaSV) REFERENCES SinhVien(MaSV).",
+    ],
+    solution:
+      "CREATE TABLE ChungChi (\n  MaCC VARCHAR(10) PRIMARY KEY,\n  TenCC NVARCHAR(100) NOT NULL UNIQUE,\n  MaSV VARCHAR(10) NOT NULL,\n  DiemDat FLOAT CHECK (DiemDat >= 0 AND DiemDat <= 10),\n  TrangThai NVARCHAR(20) DEFAULT N'Hợp lệ',\n  FOREIGN KEY (MaSV) REFERENCES SinhVien(MaSV)\n);",
+    explanation: 'Kết hợp đồng thời 5 loại ràng buộc giúp đảm bảo toàn vẹn thực thể, miền giá trị và tham chiếu ngay ở tầng CSDL.',
+  },
+  {
+    id: 'EX-50',
+    chapterId: 'chuong-9',
+    chapterLabel: 'Ch.9 (ALTER + UPDATE)',
+    category: 'DDL, DML, Chuẩn hóa & Giao dịch',
+    title: 'Thêm cột có DEFAULT (ALTER TABLE) và cập nhật dữ liệu',
+    level: 'Cơ bản',
+    topic: 'ALTER TABLE ADD DEFAULT',
+    database: 'QL_SinhVien',
+    gradingMode: 'ddl_table',
+    description:
+      "Mở rộng bảng Khoa bằng lệnh ALTER TABLE thêm cột EmailLienHe kiểu VARCHAR(100) có giá trị mặc định DEFAULT 'info@mta.edu.vn', sau đó cập nhật EmailLienHe = 'cntt@mta.edu.vn' cho khoa có MaKhoa = 'CNTT'.",
+    relatedTables: ['Khoa'],
+    requirements: [
+      "ALTER TABLE Khoa ADD EmailLienHe VARCHAR(100) DEFAULT 'info@mta.edu.vn'",
+      "UPDATE Khoa SET EmailLienHe = 'cntt@mta.edu.vn' WHERE MaKhoa = 'CNTT'",
+    ],
+    syntaxSummary: [
+      "ALTER TABLE TenBang ADD TenCot VARCHAR(100) DEFAULT 'MacDinh';",
+      "UPDATE TenBang SET TenCot = 'Moi' WHERE DieuKien;",
+    ],
+    validationQuery:
+      'SELECT MaKhoa, EmailLienHe FROM Khoa ORDER BY MaKhoa ASC;',
+    checkOrder: true,
+    requireExactColumnNames: true,
+    hints: [
+      'Viết lần lượt 2 câu lệnh ALTER TABLE và UPDATE cách nhau bởi dấu chấm phẩy (;).',
+    ],
+    solution:
+      "ALTER TABLE Khoa ADD EmailLienHe VARCHAR(100) DEFAULT 'info@mta.edu.vn';\nUPDATE Khoa SET EmailLienHe = 'cntt@mta.edu.vn' WHERE MaKhoa = 'CNTT';",
+    explanation: 'Khi thêm cột mới kèm DEFAULT vào bảng đã có dữ liệu, các dòng cũ tự nhận giá trị mặc định trước khi cập nhật ngoại lệ.',
+  },
+  {
+    id: 'EX-51',
+    chapterId: 'chuong-9',
+    chapterLabel: 'Ch.9 (DROP TABLE)',
+    category: 'DDL, DML, Chuẩn hóa & Giao dịch',
+    title: 'Xóa bảng đúng thứ tự ràng buộc khóa ngoại (DROP TABLE)',
+    level: 'Cơ bản',
+    topic: 'DROP TABLE Order',
+    database: 'QL_ThuVien',
+    gradingMode: 'ddl_table',
+    description:
+      'Xóa hoàn toàn hai bảng PhieuMuon và DocGia khỏi CSDL QL_ThuVien bằng lệnh DROP TABLE theo đúng thứ tự ràng buộc khóa ngoại (xóa bảng con trước, bảng cha sau).',
+    relatedTables: ['PhieuMuon', 'DocGia'],
+    requirements: [
+      'Xóa bảng PhieuMuon trước (đang giữ FK MaDG)',
+      'Xóa bảng DocGia sau',
+    ],
+    syntaxSummary: [
+      'DROP TABLE BangCon;',
+      'DROP TABLE BangCha;',
+    ],
+    validationQuery:
+      "SELECT COUNT(*) AS ConLai FROM sqlite_master WHERE type = 'table' AND name IN ('PhieuMuon', 'DocGia');",
+    requireExactColumnNames: true,
+    hints: [
+      'PhieuMuon tham chiếu tới DocGia(MaDG) nên phải chạy DROP TABLE PhieuMuon; trước DROP TABLE DocGia;.',
+    ],
+    solution:
+      'DROP TABLE PhieuMuon;\nDROP TABLE DocGia;',
+    explanation: 'Hệ quản trị CSDL không cho phép DROP bảng cha khi vẫn còn bảng con tham chiếu khóa ngoại tới nó.',
+  },
+  {
+    id: 'EX-52',
+    chapterId: 'chuong-7',
+    chapterLabel: 'Ch.7 (INDEX)',
+    category: 'DDL, DML, Chuẩn hóa & Giao dịch',
+    title: 'Tạo chỉ mục phi cụm tăng tốc tìm kiếm (CREATE INDEX)',
+    level: 'Cơ bản',
+    topic: 'CREATE INDEX',
+    database: 'QL_BanHang',
+    gradingMode: 'ddl_table',
+    description:
+      'Tạo chỉ mục tên IX_SanPham_MaNCC trên cột MaNCC của bảng SanPham để tăng tốc truy vấn lọc sản phẩm theo nhà cung cấp.',
+    relatedTables: ['SanPham'],
+    requirements: [
+      'Tên chỉ mục: IX_SanPham_MaNCC',
+      'Bảng và cột đánh chỉ mục: SanPham(MaNCC)',
+    ],
+    syntaxSummary: [
+      'CREATE INDEX TenChiMuc ON TenBang(TenCot);',
+      'DROP INDEX TenBang.TenChiMuc; (hoặc DROP INDEX IF EXISTS TenChiMuc;)',
+    ],
+    validationQuery:
+      "SELECT name, tbl_name FROM sqlite_master WHERE type = 'index' AND name = 'IX_SanPham_MaNCC';",
+    requireExactColumnNames: true,
+    hints: [
+      'CREATE INDEX IX_SanPham_MaNCC ON SanPham(MaNCC);',
+    ],
+    solution:
+      'CREATE INDEX IX_SanPham_MaNCC ON SanPham(MaNCC);',
+    explanation: 'Nonclustered Index giúp bộ tối ưu tìm thẳng tới các dòng theo MaNCC mà không phải quét toàn bảng.',
+  },
+  {
+    id: 'EX-53',
+    chapterId: 'chuong-9',
+    chapterLabel: 'Ch.9 (INSERT Multi)',
+    category: 'DDL, DML, Chuẩn hóa & Giao dịch',
+    title: 'Thêm nhiều bản ghi cùng lúc bằng INSERT INTO',
+    level: 'Cơ bản',
+    topic: 'Multi-row INSERT',
+    database: 'QL_ThuVien',
+    gradingMode: 'dml_state',
+    description:
+      "Thêm đồng thời 2 chủ đề sách mới vào bảng ChuDe bằng một câu lệnh INSERT INTO: ('CD07', N'Trí tuệ nhân tạo') và ('CD08', N'An toàn thông tin').",
+    relatedTables: ['ChuDe'],
+    requirements: [
+      "Dòng 1: MaCD = 'CD07', TenCD = N'Trí tuệ nhân tạo'",
+      "Dòng 2: MaCD = 'CD08', TenCD = N'An toàn thông tin'",
+    ],
+    syntaxSummary: [
+      'INSERT INTO TenBang(Cot1, Cot2) VALUES (GT1, GT2), (GT3, GT4);',
+    ],
+    validationQuery:
+      "SELECT MaCD, TenCD FROM ChuDe WHERE MaCD IN ('CD07', 'CD08') ORDER BY MaCD ASC;",
+    checkOrder: true,
+    requireExactColumnNames: true,
+    hints: [
+      "Liệt kê 2 bộ giá trị sau VALUES cách nhau bằng dấu phẩy (,).",
+    ],
+    solution:
+      "INSERT INTO ChuDe(MaCD, TenCD)\nVALUES\n  ('CD07', N'Trí tuệ nhân tạo'),\n  ('CD08', N'An toàn thông tin');",
+    explanation: 'Chèn nhiều dòng trong một câu lệnh INSERT giúp giảm số lần giao tiếp mạng và gọn mã SQL.',
+  },
+  {
+    id: 'EX-54',
+    chapterId: 'chuong-11',
+    chapterLabel: 'Ch.11 (UPDATE CASE)',
+    category: 'DDL, DML, Chuẩn hóa & Giao dịch',
+    title: 'Cập nhật học bổng theo ĐTB bằng UPDATE kết hợp CASE & Subquery',
+    level: 'Nâng cao',
+    topic: 'UPDATE + CASE + Subquery',
+    database: 'QL_SinhVien',
+    gradingMode: 'dml_state',
+    description:
+      'Cập nhật lại cột HocBong cho toàn bộ bảng SinhVien dựa trên điểm trung bình AVG(DiemThi) trong bảng KetQua: ĐTB >= 8.5 gán 2000000; ĐTB >= 7.5 gán 1000000; ngược lại (kể cả chưa có điểm) gán 0.',
+    relatedTables: ['SinhVien', 'KetQua'],
+    requirements: [
+      'Dùng UPDATE SinhVien SET HocBong = CASE ... END',
+      'Tính AVG(DiemThi) theo từng SinhVien.MaSV bằng Subquery tương quan',
+    ],
+    syntaxSummary: [
+      'UPDATE Bang SET Cot = CASE',
+      '  WHEN (SELECT AVG(...) FROM ... WHERE ...) >= 8.5 THEN ...',
+      '  WHEN ... >= 7.5 THEN ...',
+      '  ELSE 0',
+      'END;',
+    ],
+    validationQuery:
+      'SELECT MaSV, HocBong FROM SinhVien ORDER BY MaSV ASC;',
+    checkOrder: true,
+    requireExactColumnNames: true,
+    hints: [
+      'Nhánh ELSE 0 tự động xử lý cả sinh viên có ĐTB < 7.5 lẫn sinh viên có AVG(DiemThi) là NULL.',
+    ],
+    solution:
+      'UPDATE SinhVien\nSET HocBong = CASE\n  WHEN (SELECT AVG(DiemThi) FROM KetQua WHERE MaSV = SinhVien.MaSV) >= 8.5 THEN 2000000\n  WHEN (SELECT AVG(DiemThi) FROM KetQua WHERE MaSV = SinhVien.MaSV) >= 7.5 THEN 1000000\n  ELSE 0\nEND;',
+    explanation: 'Kết hợp UPDATE, CASE WHEN và Subquery giúp cập nhật hàng loạt theo logic nhiều nhánh mà không cần dùng Cursor.',
+  },
+  {
+    id: 'EX-55',
+    chapterId: 'chuong-9',
+    chapterLabel: 'Ch.9 (DELETE Subquery)',
+    category: 'DDL, DML, Chuẩn hóa & Giao dịch',
+    title: 'Xóa khách hàng chưa từng mua hàng bằng DELETE + Subquery',
+    level: 'Trung bình',
+    topic: 'DELETE + NOT IN / NOT EXISTS',
+    database: 'QL_BanHang',
+    gradingMode: 'dml_state',
+    description:
+      'Xóa tất cả khách hàng trong bảng KhachHang chưa từng phát sinh bất kỳ hóa đơn nào trong bảng HoaDon.',
+    relatedTables: ['KhachHang', 'HoaDon'],
+    requirements: [
+      'Dùng DELETE FROM KhachHang kết hợp NOT IN hoặc NOT EXISTS',
+      'Không ảnh hưởng tới khách hàng đã có hóa đơn',
+    ],
+    syntaxSummary: [
+      'DELETE FROM BangA WHERE NOT EXISTS (SELECT 1 FROM BangB WHERE BangB.FK = BangA.PK);',
+    ],
+    validationQuery:
+      'SELECT MaKH, TenKH FROM KhachHang ORDER BY MaKH ASC;',
+    checkOrder: true,
+    requireExactColumnNames: true,
+    hints: [
+      'Dùng WHERE NOT EXISTS (SELECT 1 FROM HoaDon hd WHERE hd.MaKH = KhachHang.MaKH) để tránh rủi ro giá trị NULL của NOT IN.',
+    ],
+    solution:
+      'DELETE FROM KhachHang\nWHERE NOT EXISTS (\n  SELECT 1 FROM HoaDon hd WHERE hd.MaKH = KhachHang.MaKH\n);',
+    explanation: 'NOT EXISTS là mẫu an toàn nhất khi xóa các bản ghi mồ côi chưa phát sinh dữ liệu liên kết ở bảng con.',
+  },
+  {
+    id: 'EX-56',
+    chapterId: 'chuong-13',
+    chapterLabel: 'Ch.13 (Trigger)',
+    category: 'DDL, DML, Chuẩn hóa & Giao dịch',
+    title: 'Tạo Trigger AFTER INSERT tự động giảm tồn kho sản phẩm',
+    level: 'Nâng cao',
+    topic: 'CREATE TRIGGER AFTER INSERT',
+    database: 'QL_BanHang',
+    gradingMode: 'ddl_table',
+    description:
+      'Tạo Trigger tên trg_GiamTonKho gắn AFTER INSERT trên bảng CTHoaDon để tự động cập nhật giảm SoLuongTon trong bảng SanPham đi đúng lượng NEW.SoLuong vừa được chèn cho MaSP tương ứng.',
+    relatedTables: ['CTHoaDon', 'SanPham'],
+    requirements: [
+      'Tên Trigger: trg_GiamTonKho',
+      'Sự kiện: AFTER INSERT ON CTHoaDon',
+      'Trong thân Trigger cập nhật SanPham.SoLuongTon = SoLuongTon - NEW.SoLuong WHERE MaSP = NEW.MaSP',
+    ],
+    syntaxSummary: [
+      'CREATE TRIGGER TenTrigger AFTER INSERT ON BangSuKien',
+      'BEGIN',
+      '  UPDATE BangDich SET Cot = Cot - NEW.SoLuong WHERE Khoa = NEW.Khoa;',
+      'END;',
+    ],
+    validationQuery:
+      "INSERT INTO CTHoaDon(MaHD, MaSP, SoLuong, DonGia) VALUES ('HD01', 'SP17', 5, 890000); SELECT MaSP, SoLuongTon FROM SanPham WHERE MaSP = 'SP17';",
+    requireExactColumnNames: true,
+    hints: [
+      'Trong môi trường thực hành SQLite của trình duyệt, dòng mới vừa chèn được truy cập qua tiền tố NEW (NEW.MaSP, NEW.SoLuong).',
+    ],
+    solution:
+      'CREATE TRIGGER trg_GiamTonKho\nAFTER INSERT ON CTHoaDon\nBEGIN\n  UPDATE SanPham\n  SET SoLuongTon = SoLuongTon - NEW.SoLuong\n  WHERE MaSP = NEW.MaSP;\nEND;',
+    explanation: 'Trigger tự động thực thi nghiệp vụ đồng bộ tồn kho ngay khi phát sinh chi tiết hóa đơn mới (tương ứng bảng ảo INSERTED trong SQL Server).',
+  },
 ];

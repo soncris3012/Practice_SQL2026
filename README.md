@@ -38,7 +38,7 @@ flowchart LR
 - Chuyển mã cú pháp đặc trưng của SQL Server sang SQLite WASM: `SELECT TOP (N)`, `NVARCHAR` & chuỗi Unicode `N'...'`, `IDENTITY(1,1)`, `ISNULL()`, `IIF()`, `LEN()`, `CHARINDEX()`, `STUFF()`, `LEFT()`, `RIGHT()`, `DATEADD()`, `DATEDIFF()`, `GETDATE()`, `YEAR()/MONTH()/DAY()`, `NEWID()`.
 - Chuẩn hóa thông báo lỗi theo định dạng `Msg ..., Level 16, State 1, Line N` của SQL Server.
 
-### 3. Hệ thống 46 bài tập T-SQL tự động chấm điểm ngữ nghĩa
+### 3. Hệ thống 56 bài tập T-SQL tự động chấm điểm ngữ nghĩa
 - Phân bố trên **4 Cơ sở dữ liệu nghiệp vụ**: `QL_SinhVien`, `QL_CongTy`, `QL_BanHang`, `QL_ThuVien`.
 - Bao phủ 6 nhóm chủ đề: `SELECT / WHERE`, `JOIN & Đại số quan hệ`, `GROUP BY / HAVING`, `Subquery`, `CTE & Window Functions`, `DML & DDL`.
 - **3 chế độ chấm điểm trên bản sao CSDL cô lập (Isolated Database Clones)**:
@@ -83,7 +83,7 @@ npm run dev
 # Kiểm tra kiểu dữ liệu TypeScript
 npm run typecheck
 
-# Chạy bộ kiểm thử tự động (46 bài tập T-SQL + Chuẩn hóa + 84 câu trắc nghiệm)
+# Chạy bộ kiểm thử tự động (56 bài tập T-SQL + Chuẩn hóa + 84 câu trắc nghiệm)
 npm test
 
 # Build bản Production Next.js

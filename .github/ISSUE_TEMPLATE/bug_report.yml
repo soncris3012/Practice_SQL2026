@@ -17,7 +17,7 @@ body:
       label: Phân hệ liên quan
       options:
         - SQL Engine / T-SQL Transpiler
-        - Bộ bài tập thực hành (46 bài)
+        - Bộ bài tập thực hành (56 bài)
         - Tài liệu tra cứu & Ký hiệu toán học
         - Công cụ chuẩn hóa (Bao đóng / Tìm khóa / NF)
         - Đồng bộ Cloud (Firebase / IndexedDB)
