@@ -600,6 +600,7 @@ function splitTokensIntoStatements(tokens: ScannedToken[]): ScannedToken[][] {
   const stmts: ScannedToken[][] = [];
   let current: ScannedToken[] = [];
   let parenDepth = 0;
+  let blockDepth = 0;
   let currentVerb = '';
   let insideWithCte = false;
   let justSawAs = false;
@@ -620,6 +621,7 @@ function splitTokensIntoStatements(tokens: ScannedToken[]): ScannedToken[][] {
     const tok = tokens[idx];
     const prev = idx > 0 ? tokens[idx - 1] : null;
     const prev2 = idx > 1 ? tokens[idx - 2] : null;
+    const next = idx + 1 < tokens.length ? tokens[idx + 1] : null;
 
     if (tok.value === '(') {
       parenDepth++;
@@ -627,12 +629,32 @@ function splitTokensIntoStatements(tokens: ScannedToken[]): ScannedToken[][] {
       parenDepth--;
     }
 
-    if (parenDepth === 0 && tok.value === ';') {
+    if (parenDepth === 0) {
+      if (tok.upper === 'BEGIN') {
+        const isTxnStart =
+          !next ||
+          next.upper === 'TRAN' ||
+          next.upper === 'TRANSACTION' ||
+          next.value === ';';
+        if (!isTxnStart) blockDepth++;
+      } else if (tok.upper === 'CASE') {
+        blockDepth++;
+      } else if (tok.upper === 'END' && blockDepth > 0) {
+        blockDepth--;
+      }
+    }
+
+    if (parenDepth === 0 && blockDepth === 0 && tok.value === ';') {
       flush();
       continue;
     }
 
-    if (parenDepth === 0 && current.length > 0 && STATEMENT_START_VERBS.has(tok.upper)) {
+    if (
+      parenDepth === 0 &&
+      blockDepth === 0 &&
+      current.length > 0 &&
+      STATEMENT_START_VERBS.has(tok.upper)
+    ) {
       const isControlBodyContinuation =
         prev?.upper === 'ELSE' ||
         prev?.upper === 'THEN' ||
@@ -765,6 +787,15 @@ function collectScriptDefinedObjects(tokens: ScannedToken[]): Set<string> {
         localTables.add(unquoteIdentifier(tokens[i + 6]).toLowerCase());
       } else {
         localTables.add(unquoteIdentifier(tokens[i + 4]).toLowerCase());
+      }
+    }
+
+    // ALTER TABLE [dbo.]Name (schema mutated in-script; skip pre-exec column false positives)
+    if (tok.upper === 'ALTER' && next?.upper === 'TABLE' && next2) {
+      if (next3?.value === '.' && tokens[i + 4]) {
+        localTables.add(unquoteIdentifier(tokens[i + 4]).toLowerCase());
+      } else {
+        localTables.add(unquoteIdentifier(next2).toLowerCase());
       }
     }
 
