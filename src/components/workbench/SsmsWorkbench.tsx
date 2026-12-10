@@ -28,6 +28,7 @@ import {
   signInWithEmailPassword,
   signInWithGooglePopup,
   signOutFirebase,
+  signUpWithEmailPassword,
   subscribeToAuthChanges,
 } from '@/services/firebase';
 import {
@@ -61,6 +62,7 @@ import { ReferenceDrawer } from './ReferenceDrawer';
 import { LessonWorkspace } from './LessonWorkspace';
 import { StudyToolsWorkspace } from './StudyToolsWorkspace';
 import { AdminDashboard } from './AdminDashboard';
+import { AuthGate } from './AuthGate';
 
 const LS_COMPLETED_LESSONS_KEY = 'csdl_completed_lessons_v1';
 
@@ -76,6 +78,7 @@ export const SsmsWorkbench: React.FC = () => {
 
   // Auth state
   const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isSigningIn, setIsSigningIn] = useState(false);
 
@@ -214,11 +217,17 @@ export const SsmsWorkbench: React.FC = () => {
       setUser(fbUser);
       const uid = fbUser?.uid || null;
 
-      if (fbUser) {
-        setCloudStatus({ state: 'synced', label: 'Đã đồng bộ' });
-      } else {
+      if (!fbUser) {
         setCloudStatus({ state: 'local', label: '' });
+        setIsAdmin(false);
+        setProgressMap({});
+        setSavedQueries([]);
+        setActiveMode((prev) => (prev === 'admin' ? 'lessons' : prev));
+        setAuthReady(true);
+        return;
       }
+
+      setCloudStatus({ state: 'synced', label: 'Đã đồng bộ' });
 
       const [prog, queries, adminFlag] = await Promise.all([
         loadAllExerciseProgress(uid),
@@ -233,6 +242,7 @@ export const SsmsWorkbench: React.FC = () => {
       setSavedQueries(queries);
 
       await initializeDbWithSnapshot(activeDbRef.current, uid);
+      setAuthReady(true);
     });
 
     return () => {
@@ -512,6 +522,34 @@ export const SsmsWorkbench: React.FC = () => {
     }
   };
 
+  const handleSignInGoogleForGate = async (): Promise<string | null> => {
+    setIsSigningIn(true);
+    try {
+      const res = await signInWithGooglePopup();
+      if (res.error) return res.error;
+      return null;
+    } catch (err: any) {
+      return err?.message || 'Đăng nhập Google thất bại.';
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleSignUpEmail = async (
+    email: string,
+    password: string,
+    displayName: string
+  ): Promise<string | null> => {
+    setIsSigningIn(true);
+    try {
+      const res = await signUpWithEmailPassword(email, password, displayName);
+      if (res.error) return res.error;
+      return null;
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
   const handleSignOut = async () => {
     await signOutFirebase();
     setIsAdmin(false);
@@ -602,7 +640,7 @@ export const SsmsWorkbench: React.FC = () => {
 
   const publishTelemetryHeartbeat = useCallback(
     async (requestGps = false) => {
-      if (typeof window === 'undefined') return;
+      if (typeof window === 'undefined' || !user) return;
       if (!deviceInfoRef.current) {
         deviceInfoRef.current = await collectDeviceTelemetry();
       }
@@ -670,6 +708,27 @@ export const SsmsWorkbench: React.FC = () => {
     setSqlCode(snippet);
     setActiveMode('sql');
   };
+
+  if (!authReady) {
+    return (
+      <div className="h-screen w-screen flex items-center justify-center bg-[#FFFFFF] dark:bg-[#0B0D10] text-[13px] text-[#6B7280] dark:text-[#9CA3AF]">
+        Đang kiểm tra phiên đăng nhập...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <AuthGate
+        darkMode={darkMode}
+        onToggleDarkMode={handleToggleDarkMode}
+        isSigningIn={isSigningIn}
+        onSignInGoogle={handleSignInGoogleForGate}
+        onSignInEmail={handleSignInEmail}
+        onSignUpEmail={handleSignUpEmail}
+      />
+    );
+  }
 
   return (
     <div className="h-screen w-screen overflow-hidden flex flex-col bg-[#FFFFFF] dark:bg-[#0B0D10]">
