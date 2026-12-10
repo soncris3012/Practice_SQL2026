@@ -3,11 +3,13 @@ import {
   Auth,
   GoogleAuthProvider,
   User,
+  createUserWithEmailAndPassword,
   getAuth,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
+  updateProfile,
 } from 'firebase/auth';
 import { Firestore, getFirestore } from 'firebase/firestore';
 
@@ -75,6 +77,9 @@ export async function signInWithGooglePopup(): Promise<{
     if (code === 'auth/popup-closed-by-user') {
       return { user: null, error: 'Đã đóng cửa sổ đăng nhập Google.' };
     }
+    if (code === 'auth/popup-blocked') {
+      return { user: null, error: 'Trình duyệt đã chặn cửa sổ đăng nhập Google.' };
+    }
     return { user: null, error: err?.message || 'Đăng nhập Google thất bại.' };
   }
 }
@@ -105,9 +110,51 @@ export async function signInWithEmailPassword(
       code === 'auth/wrong-password' ||
       code === 'auth/user-not-found'
     ) {
-      return { user: null, error: 'Sai email hoặc mật khẩu quản trị.' };
+      return { user: null, error: 'Sai email hoặc mật khẩu.' };
+    }
+    if (code === 'auth/invalid-email') {
+      return { user: null, error: 'Địa chỉ email không hợp lệ.' };
     }
     return { user: null, error: err?.message || 'Đăng nhập thất bại.' };
+  }
+}
+
+export async function signUpWithEmailPassword(
+  email: string,
+  password: string,
+  displayName?: string
+): Promise<{ user: User | null; error?: string }> {
+  ensureInitialized();
+  if (!isFirebaseConfigured || !authInstance) {
+    return {
+      user: null,
+      error: 'Firebase chưa được cấu hình.',
+    };
+  }
+
+  try {
+    const credential = await createUserWithEmailAndPassword(
+      authInstance,
+      email.trim(),
+      password
+    );
+    const trimmedName = displayName?.trim();
+    if (trimmedName) {
+      await updateProfile(credential.user, { displayName: trimmedName });
+    }
+    return { user: credential.user };
+  } catch (err: any) {
+    const code = err?.code || '';
+    if (code === 'auth/email-already-in-use') {
+      return { user: null, error: 'Email này đã được đăng ký.' };
+    }
+    if (code === 'auth/invalid-email') {
+      return { user: null, error: 'Địa chỉ email không hợp lệ.' };
+    }
+    if (code === 'auth/weak-password') {
+      return { user: null, error: 'Mật khẩu phải có ít nhất 6 ký tự.' };
+    }
+    return { user: null, error: err?.message || 'Đăng ký thất bại.' };
   }
 }
 
