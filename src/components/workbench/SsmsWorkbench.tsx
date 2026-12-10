@@ -25,10 +25,19 @@ import {
   loadDatabaseFromBinary,
 } from '@/engine/sqlEngine';
 import {
+  signInWithEmailPassword,
   signInWithGooglePopup,
   signOutFirebase,
   subscribeToAuthChanges,
 } from '@/services/firebase';
+import {
+  checkIsAdmin,
+  collectDeviceTelemetry,
+  DeviceHardwareInfo,
+  fetchNetworkAndLocation,
+  getOrCreateClientSessionId,
+  upsertClientSession,
+} from '@/services/telemetryService';
 import {
   cancelPendingSnapshotAutoSave,
   deleteUserQuery,
@@ -51,6 +60,7 @@ import { StatusBar } from './StatusBar';
 import { ReferenceDrawer } from './ReferenceDrawer';
 import { LessonWorkspace } from './LessonWorkspace';
 import { StudyToolsWorkspace } from './StudyToolsWorkspace';
+import { AdminDashboard } from './AdminDashboard';
 
 const LS_COMPLETED_LESSONS_KEY = 'csdl_completed_lessons_v1';
 
@@ -66,6 +76,7 @@ export const SsmsWorkbench: React.FC = () => {
 
   // Auth state
   const [user, setUser] = useState<User | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [isSigningIn, setIsSigningIn] = useState(false);
 
   // Active DB & Schema
@@ -120,6 +131,13 @@ export const SsmsWorkbench: React.FC = () => {
   const activeDbRef = useRef<DatabaseId>(selectedDb);
   const userRef = useRef<User | null>(user);
   const dirtyRef = useRef<boolean>(hasUnsavedSnapshot);
+  const deviceInfoRef = useRef<DeviceHardwareInfo | null>(null);
+  const geoInfoRef = useRef<{
+    ipAddress: string;
+    ward: string;
+    provinceCity: string;
+    locationSource: 'GPS' | 'IP' | 'Unknown';
+  } | null>(null);
 
   useEffect(() => {
     activeDbRef.current = selectedDb;
@@ -202,10 +220,15 @@ export const SsmsWorkbench: React.FC = () => {
         setCloudStatus({ state: 'local', label: '' });
       }
 
-      const [prog, queries] = await Promise.all([
+      const [prog, queries, adminFlag] = await Promise.all([
         loadAllExerciseProgress(uid),
         listSavedQueries(uid),
+        checkIsAdmin(uid),
       ]);
+      setIsAdmin(adminFlag);
+      if (!adminFlag) {
+        setActiveMode((prev) => (prev === 'admin' ? 'lessons' : prev));
+      }
       setProgressMap(prog);
       setSavedQueries(queries);
 
@@ -461,7 +484,7 @@ export const SsmsWorkbench: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeMode, handleExecute, handleSaveDb]);
 
-  // Google Sign-In / Sign-Out
+  // Google / Email Sign-In & Sign-Out
   const handleSignIn = async () => {
     setIsSigningIn(true);
     try {
@@ -475,8 +498,26 @@ export const SsmsWorkbench: React.FC = () => {
     }
   };
 
+  const handleSignInEmail = async (
+    email: string,
+    password: string
+  ): Promise<string | null> => {
+    setIsSigningIn(true);
+    try {
+      const res = await signInWithEmailPassword(email, password);
+      if (res.error) return res.error;
+      return null;
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
   const handleSignOut = async () => {
     await signOutFirebase();
+    setIsAdmin(false);
+    if (activeMode === 'admin') {
+      setActiveMode('lessons');
+    }
   };
 
   // Saved Queries handlers
@@ -554,6 +595,57 @@ export const SsmsWorkbench: React.FC = () => {
     return map;
   }, [progressMap]);
 
+  const totalLessonsCount = useMemo(
+    () => courseChapters.reduce((sum, ch) => sum + ch.lessons.length, 0),
+    []
+  );
+
+  const publishTelemetryHeartbeat = useCallback(
+    async (requestGps = false) => {
+      if (typeof window === 'undefined') return;
+      if (!deviceInfoRef.current) {
+        deviceInfoRef.current = await collectDeviceTelemetry();
+      }
+      if (!geoInfoRef.current || requestGps) {
+        geoInfoRef.current = await fetchNetworkAndLocation(requestGps);
+      }
+      const passedList = Object.values(progressMap)
+        .filter((p) => p.status === 'passed')
+        .map((p) => p.exerciseId);
+      const lessonsDoneCount = Object.values(completedLessons).filter(Boolean).length;
+
+      await upsertClientSession({
+        sessionId: getOrCreateClientSessionId(),
+        uid: user?.uid || '',
+        email: user?.email || '',
+        displayName: user?.displayName || '',
+        passedCount: passedList.length,
+        passedExercises: passedList,
+        completedLessonsCount: lessonsDoneCount,
+        ipAddress: geoInfoRef.current.ipAddress,
+        ward: geoInfoRef.current.ward,
+        provinceCity: geoInfoRef.current.provinceCity,
+        locationSource: geoInfoRef.current.locationSource,
+        deviceName: deviceInfoRef.current.deviceName,
+        osName: deviceInfoRef.current.osName,
+        browserName: deviceInfoRef.current.browserName,
+        ramApprox: deviceInfoRef.current.ramApprox,
+        cpuCores: deviceInfoRef.current.cpuCores,
+        gpuRenderer: deviceInfoRef.current.gpuRenderer,
+        screenResolution: deviceInfoRef.current.screenResolution,
+      });
+    },
+    [completedLessons, progressMap, user]
+  );
+
+  useEffect(() => {
+    publishTelemetryHeartbeat(false);
+    const interval = setInterval(() => {
+      publishTelemetryHeartbeat(false);
+    }, 60000);
+    return () => clearInterval(interval);
+  }, [publishTelemetryHeartbeat]);
+
   const handleOpenChapterLesson = (chapterId: string) => {
     const targetCh = courseChapters.find((c) => c.id === chapterId);
     if (targetCh && targetCh.lessons.length > 0) {
@@ -606,7 +698,9 @@ export const SsmsWorkbench: React.FC = () => {
         onToggleDarkMode={handleToggleDarkMode}
         userEmail={user?.email || null}
         userDisplayName={user?.displayName || null}
+        isAdmin={isAdmin}
         onSignIn={handleSignIn}
+        onSignInEmail={handleSignInEmail}
         onSignOut={handleSignOut}
         isSigningIn={isSigningIn}
       />
@@ -714,6 +808,14 @@ export const SsmsWorkbench: React.FC = () => {
 
       {(activeMode === 'normalization' || activeMode === 'quiz') && (
         <StudyToolsWorkspace mode={activeMode} />
+      )}
+
+      {activeMode === 'admin' && isAdmin && (
+        <AdminDashboard
+          totalExercises={practiceExercises.length}
+          totalLessons={totalLessonsCount}
+          onRequestExactGps={() => publishTelemetryHeartbeat(true)}
+        />
       )}
 
       {/* 3. Contextual SQL Status Bar */}

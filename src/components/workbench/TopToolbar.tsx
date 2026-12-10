@@ -18,7 +18,7 @@ import {
 import { DatabaseId } from '@/types';
 import { databaseList } from '@/data/databases';
 
-export type WorkspaceMode = 'lessons' | 'sql' | 'normalization' | 'quiz';
+export type WorkspaceMode = 'lessons' | 'sql' | 'normalization' | 'quiz' | 'admin';
 
 interface TopToolbarProps {
   activeMode: WorkspaceMode;
@@ -41,16 +41,19 @@ interface TopToolbarProps {
   onToggleDarkMode: () => void;
   userEmail: string | null;
   userDisplayName: string | null;
+  isAdmin: boolean;
   onSignIn: () => void;
+  onSignInEmail: (email: string, password: string) => Promise<string | null>;
   onSignOut: () => void;
   isSigningIn: boolean;
 }
 
-const MODE_TABS: Array<{ id: WorkspaceMode; label: string }> = [
+const MODE_TABS: Array<{ id: WorkspaceMode; label: string; adminOnly?: boolean }> = [
   { id: 'lessons', label: 'Bài học' },
   { id: 'sql', label: 'Thực hành SQL' },
   { id: 'normalization', label: 'Chuẩn hóa' },
   { id: 'quiz', label: 'Trắc nghiệm' },
+  { id: 'admin', label: 'Quản trị', adminOnly: true },
 ];
 
 export const TopToolbar: React.FC<TopToolbarProps> = ({
@@ -74,22 +77,42 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
   onToggleDarkMode,
   userEmail,
   userDisplayName,
+  isAdmin,
   onSignIn,
+  onSignInEmail,
   onSignOut,
   isSigningIn,
 }) => {
   const [authMenuOpen, setAuthMenuOpen] = useState(false);
+  const [showEmailForm, setShowEmailForm] = useState(false);
+  const [emailInput, setEmailInput] = useState('');
+  const [passwordInput, setPasswordInput] = useState('');
+  const [emailError, setEmailError] = useState<string | null>(null);
   const authMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (authMenuRef.current && !authMenuRef.current.contains(e.target as Node)) {
         setAuthMenuOpen(false);
+        setShowEmailForm(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  const handleEmailSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setEmailError(null);
+    const err = await onSignInEmail(emailInput, passwordInput);
+    if (err) {
+      setEmailError(err);
+    } else {
+      setAuthMenuOpen(false);
+      setShowEmailForm(false);
+      setPasswordInput('');
+    }
+  };
 
   const showSidebarToggle = activeMode === 'lessons' || activeMode === 'sql';
 
@@ -113,7 +136,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
 
         {/* Primary Workspace Tabs */}
         <nav className="flex items-stretch h-full">
-          {MODE_TABS.map((tab) => {
+          {MODE_TABS.filter((tab) => !tab.adminOnly || isAdmin).map((tab) => {
             const isActive = activeMode === tab.id;
             return (
               <button
@@ -222,14 +245,86 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
         </button>
 
         {!userEmail ? (
-          <button
-            onClick={onSignIn}
-            disabled={isSigningIn}
-            className="h-[30px] px-3 inline-flex items-center gap-1.5 rounded-[6px] bg-[#FFFFFF] dark:bg-[#0B0D10] border border-[#E5E7EB] dark:border-[#242933] hover:border-[#2563EB] text-[12.5px] font-medium transition-colors"
-          >
-            <LogIn className="w-[13px] h-[13px] text-[#6B7280] dark:text-[#9CA3AF]" />
-            <span>{isSigningIn ? 'Đang xử lý...' : 'Đăng nhập'}</span>
-          </button>
+          <div className="relative" ref={authMenuRef}>
+            <button
+              onClick={() => {
+                setAuthMenuOpen(!authMenuOpen);
+                setEmailError(null);
+              }}
+              disabled={isSigningIn}
+              className="h-[30px] px-3 inline-flex items-center gap-1.5 rounded-[6px] bg-[#FFFFFF] dark:bg-[#0B0D10] border border-[#E5E7EB] dark:border-[#242933] hover:border-[#2563EB] text-[12.5px] font-medium transition-colors"
+            >
+              <LogIn className="w-[13px] h-[13px] text-[#6B7280] dark:text-[#9CA3AF]" />
+              <span>{isSigningIn ? 'Đang xử lý...' : 'Đăng nhập'}</span>
+            </button>
+
+            {authMenuOpen && (
+              <div className="absolute right-0 mt-1.5 w-64 bg-[#FFFFFF] dark:bg-[#14171D] border border-[#E5E7EB] dark:border-[#242933] rounded-[8px] z-50 p-2 text-[12.5px] space-y-1.5">
+                {!showEmailForm ? (
+                  <>
+                    <button
+                      onClick={() => {
+                        setAuthMenuOpen(false);
+                        onSignIn();
+                      }}
+                      className="w-full h-[32px] px-2.5 rounded-[6px] border border-[#E5E7EB] dark:border-[#242933] hover:border-[#2563EB] text-left font-medium"
+                    >
+                      Đăng nhập Google
+                    </button>
+                    <button
+                      onClick={() => setShowEmailForm(true)}
+                      className="w-full h-[32px] px-2.5 rounded-[6px] hover:bg-[#F8F9FA] dark:hover:bg-[#1B1F27] text-left text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]"
+                    >
+                      Đăng nhập bằng Email
+                    </button>
+                  </>
+                ) : (
+                  <form onSubmit={handleEmailSubmit} className="space-y-2 p-1">
+                    <input
+                      type="email"
+                      required
+                      value={emailInput}
+                      onChange={(e) => setEmailInput(e.target.value)}
+                      placeholder="Email"
+                      className="w-full h-[32px] px-2.5 bg-[#FFFFFF] dark:bg-[#0B0D10] border border-[#E5E7EB] dark:border-[#242933] rounded-[6px] text-[12px] focus:outline-none focus:border-[#2563EB]"
+                    />
+                    <input
+                      type="password"
+                      required
+                      value={passwordInput}
+                      onChange={(e) => setPasswordInput(e.target.value)}
+                      placeholder="Mật khẩu"
+                      className="w-full h-[32px] px-2.5 bg-[#FFFFFF] dark:bg-[#0B0D10] border border-[#E5E7EB] dark:border-[#242933] rounded-[6px] text-[12px] focus:outline-none focus:border-[#2563EB]"
+                    />
+                    {emailError && (
+                      <div className="text-[11.5px] text-[#DC2626] dark:text-[#F87171]">
+                        {emailError}
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between gap-1.5 pt-0.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowEmailForm(false);
+                          setEmailError(null);
+                        }}
+                        className="h-[28px] px-2.5 rounded-[6px] border border-[#E5E7EB] dark:border-[#242933] text-[12px]"
+                      >
+                        Quay lại
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={isSigningIn}
+                        className="h-[28px] px-3 rounded-[6px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[12px] font-medium"
+                      >
+                        {isSigningIn ? 'Đang vào...' : 'Xác nhận'}
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            )}
+          </div>
         ) : (
           <div className="relative" ref={authMenuRef}>
             <button
