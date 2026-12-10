@@ -32,6 +32,35 @@ rules_version = '2';
 //   - sqlContent: string (required, 0..100000 chars; empty editor saves allowed)
 //   - updatedAt: timestamp (required, recent server timestamp <= request.time)
 //
+// Collection: admins/{adminUid}
+// Document ID: adminUid (Firebase Auth UID of an administrator)
+//   - Read-only by the matching authenticated user (used by client & isAdmin()
+//     to verify admin privileges). All client writes are denied; manage via
+//     Firebase Console or Admin SDK.
+//
+// Collection: client_sessions/{sessionId}
+// Document ID: sessionId (string, 1..128 chars)
+// Fields:
+//   - sessionId: string (required, 1..128 chars, must equal document ID)
+//   - uid: string (required, 0..128 chars, empty string when anonymous)
+//   - email: string (required, 0..200 chars)
+//   - displayName: string (required, 0..120 chars)
+//   - passedCount: int (required, 0..200)
+//   - passedExercises: list (required, size <= 200)
+//   - completedLessonsCount: int (required, 0..100)
+//   - ipAddress: string (required, 0..64 chars)
+//   - ward: string (required, 0..120 chars)
+//   - provinceCity: string (required, 0..120 chars)
+//   - locationSource: string (required, 'GPS' | 'IP' | 'Unknown')
+//   - deviceName: string (required, 0..160 chars)
+//   - osName: string (required, 0..80 chars)
+//   - browserName: string (required, 0..80 chars)
+//   - ramApprox: string (required, 0..40 chars)
+//   - cpuCores: int (required, 0..256)
+//   - gpuRenderer: string (required, 0..160 chars)
+//   - screenResolution: string (required, 0..40 chars)
+//   - lastActiveAt: timestamp (required, recent server timestamp <= request.time)
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -49,6 +78,12 @@ service cloud.firestore {
     // Check if user owns the resource path (for user-scoped subcollections)
     function isOwner(userId) {
       return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if the authenticated user is registered as an administrator
+    function isAdmin() {
+      return isAuthenticated() &&
+             exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
     // Validate required fields exist in the resulting document
@@ -125,6 +160,47 @@ service cloud.firestore {
              isRecent(data.updatedAt);
     }
 
+    // Validate client_sessions/{sessionId}
+    function isValidClientSession(data, sessionId) {
+      let allowedFields = [
+        'sessionId', 'uid', 'email', 'displayName',
+        'passedCount', 'passedExercises', 'completedLessonsCount',
+        'ipAddress', 'ward', 'provinceCity', 'locationSource',
+        'deviceName', 'osName', 'browserName', 'ramApprox',
+        'cpuCores', 'gpuRenderer', 'screenResolution', 'lastActiveAt'
+      ];
+      return hasRequiredFields(allowedFields) &&
+             hasOnlyAllowedFields(allowedFields) &&
+             validStringLength('sessionId', 1, 128) &&
+             data.sessionId == sessionId &&
+             validStringLength('uid', 0, 128) &&
+             validStringLength('email', 0, 200) &&
+             validStringLength('displayName', 0, 120) &&
+             data.passedCount is int &&
+             data.passedCount >= 0 &&
+             data.passedCount <= 200 &&
+             data.passedExercises is list &&
+             data.passedExercises.size() <= 200 &&
+             data.completedLessonsCount is int &&
+             data.completedLessonsCount >= 0 &&
+             data.completedLessonsCount <= 100 &&
+             validStringLength('ipAddress', 0, 64) &&
+             validStringLength('ward', 0, 120) &&
+             validStringLength('provinceCity', 0, 120) &&
+             data.locationSource is string &&
+             data.locationSource in ['GPS', 'IP', 'Unknown'] &&
+             validStringLength('deviceName', 0, 160) &&
+             validStringLength('osName', 0, 80) &&
+             validStringLength('browserName', 0, 80) &&
+             validStringLength('ramApprox', 0, 40) &&
+             data.cpuCores is int &&
+             data.cpuCores >= 0 &&
+             data.cpuCores <= 256 &&
+             validStringLength('gpuRenderer', 0, 160) &&
+             validStringLength('screenResolution', 0, 40) &&
+             isRecent(data.lastActiveAt);
+    }
+
     // ===============================================================
     // Default Deny & Collection Rules
     // ===============================================================
@@ -164,6 +240,22 @@ service cloud.firestore {
                                  isValidSavedQuery(request.resource.data);
         allow delete: if isOwner(userId) && isValidDocId(queryId);
       }
+    }
+
+    // Admin registry: admins/{adminUid}
+    // Only the matching user may read their own admin record; all client writes are denied.
+    match /admins/{adminUid} {
+      allow read: if isOwner(adminUid);
+      allow write: if false;
+    }
+
+    // Visitor/learner telemetry sessions: client_sessions/{sessionId}
+    // Admins can read and delete; any app visitor (authenticated or anonymous)
+    // can create/update their session document only when strictly schema-validated.
+    match /client_sessions/{sessionId} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isValidDocId(sessionId) &&
+                               isValidClientSession(request.resource.data, sessionId);
     }
   }
 }

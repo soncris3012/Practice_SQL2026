@@ -5,6 +5,7 @@ import {
   User,
   getAuth,
   onAuthStateChanged,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
 } from 'firebase/auth';
@@ -75,6 +76,38 @@ export async function signInWithGooglePopup(): Promise<{
       return { user: null, error: 'Đã đóng cửa sổ đăng nhập Google.' };
     }
     return { user: null, error: err?.message || 'Đăng nhập Google thất bại.' };
+  }
+}
+
+export async function signInWithEmailPassword(
+  email: string,
+  password: string
+): Promise<{ user: User | null; error?: string }> {
+  ensureInitialized();
+  if (!isFirebaseConfigured || !authInstance) {
+    return {
+      user: null,
+      error: 'Firebase chưa được cấu hình.',
+    };
+  }
+
+  try {
+    const credential = await signInWithEmailAndPassword(
+      authInstance,
+      email.trim(),
+      password
+    );
+    return { user: credential.user };
+  } catch (err: any) {
+    const code = err?.code || '';
+    if (
+      code === 'auth/invalid-credential' ||
+      code === 'auth/wrong-password' ||
+      code === 'auth/user-not-found'
+    ) {
+      return { user: null, error: 'Sai email hoặc mật khẩu quản trị.' };
+    }
+    return { user: null, error: err?.message || 'Đăng nhập thất bại.' };
   }
 }
 
