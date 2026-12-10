@@ -92,6 +92,8 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   const passedCount = exercises.filter(
     (ex) => progressMap[ex.id]?.status === 'passed'
   ).length;
+  const progressPct =
+    exercises.length > 0 ? Math.round((passedCount / exercises.length) * 100) : 0;
 
   const toggleTableExpand = (name: string) => {
     setExpandedTables((prev) => ({ ...prev, [name]: !prev[name] }));
@@ -317,23 +319,39 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
       {/* TAB 2: EXERCISES */}
       {activeTab === 'exercises' && (
         <div className="flex-1 flex flex-col min-h-0">
-          <div className="px-3 py-2 border-b border-[#E5E7EB] dark:border-[#242933] flex items-center justify-between gap-2">
-            <span className="text-[12px] text-[#6B7280] dark:text-[#9CA3AF]">
-              Đã giải{' '}
-              <strong className="font-mono tabular-nums text-[#111827] dark:text-[#F3F4F6]">
-                {passedCount}/{exercises.length}
-              </strong>
-            </span>
-            <button
-              onClick={onClearExercise}
-              className={`h-[26px] px-2.5 rounded-[6px] text-[11.5px] font-medium border transition-colors ${
-                activeExerciseId === null
-                  ? 'bg-[#2563EB] border-[#2563EB] text-white'
-                  : 'bg-[#FFFFFF] dark:bg-[#0B0D10] border-[#E5E7EB] dark:border-[#242933] hover:bg-[#EFEFF1] dark:hover:bg-[#1B1F27]'
-              }`}
+          <div className="px-3 py-2.5 border-b border-[#E5E7EB] dark:border-[#242933] space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12px] text-[#6B7280] dark:text-[#9CA3AF]">
+                Đã giải{' '}
+                <strong className="font-mono tabular-nums text-[#111827] dark:text-[#F3F4F6]">
+                  {passedCount}/{exercises.length}
+                </strong>{' '}
+                <span className="font-mono tabular-nums text-[11px]">({progressPct}%)</span>
+              </span>
+              <button
+                onClick={onClearExercise}
+                className={`h-[26px] px-2.5 rounded-[6px] text-[11.5px] font-medium border transition-colors ${
+                  activeExerciseId === null
+                    ? 'bg-[#2563EB] border-[#2563EB] text-white'
+                    : 'bg-[#FFFFFF] dark:bg-[#0B0D10] border-[#E5E7EB] dark:border-[#242933] hover:bg-[#EFEFF1] dark:hover:bg-[#1B1F27]'
+                }`}
+              >
+                Truy vấn tự do
+              </button>
+            </div>
+            <div
+              className="h-[5px] w-full bg-[#E5E7EB] dark:bg-[#242933] overflow-hidden"
+              role="progressbar"
+              aria-label="Tiến độ bài tập SQL"
+              aria-valuenow={progressPct}
+              aria-valuemin={0}
+              aria-valuemax={100}
             >
-              Truy vấn tự do
-            </button>
+              <div
+                className="h-full bg-[#2563EB] transition-all duration-200"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
           </div>
 
           <div className="flex-1 overflow-y-auto divide-y divide-[#E5E7EB] dark:divide-[#242933]">

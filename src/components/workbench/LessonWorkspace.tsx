@@ -133,6 +133,10 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
   const completedLessonsCount = allLessonsFlat.filter(
     (item) => completedLessons[item.lessonId]
   ).length;
+  const lessonProgressPct =
+    totalLessonsCount > 0
+      ? Math.round((completedLessonsCount / totalLessonsCount) * 100)
+      : 0;
   const isCurrentCompleted = Boolean(completedLessons[lesson.id]);
   const defaultChapterDb = mapLegacyDbId(chapter.comprehensiveProject?.database);
 
@@ -145,8 +149,21 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
             <div className="flex items-center justify-between text-[12px] text-[#6B7280] dark:text-[#9CA3AF]">
               <span>Tiến độ bài học</span>
               <span className="font-mono tabular-nums text-[#111827] dark:text-[#F3F4F6] font-medium">
-                {completedLessonsCount}/{totalLessonsCount}
+                {completedLessonsCount}/{totalLessonsCount} ({lessonProgressPct}%)
               </span>
+            </div>
+            <div
+              className="h-[5px] w-full bg-[#E5E7EB] dark:bg-[#242933] overflow-hidden"
+              role="progressbar"
+              aria-label="Tiến độ bài học"
+              aria-valuenow={lessonProgressPct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <div
+                className="h-full bg-[#2563EB] transition-all duration-200"
+                style={{ width: `${lessonProgressPct}%` }}
+              />
             </div>
             <div className="relative">
               <Search className="w-[14px] h-[14px] text-[#6B7280] dark:text-[#9CA3AF] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
