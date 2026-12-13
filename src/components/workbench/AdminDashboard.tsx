@@ -28,6 +28,7 @@ interface AdminDashboardProps {
 }
 
 const ONLINE_WINDOW_MS = 3 * 60 * 1000;
+const STALE_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 type StatusFilter = 'all' | 'online' | 'gps' | 'active_learners';
 type SortKey = 'recent' | 'sql_desc' | 'lessons_desc';
@@ -74,6 +75,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [sortBy, setSortBy] = useState<SortKey>('recent');
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [copiedIp, setCopiedIp] = useState<string | null>(null);
+  const [lastUpdatedMs, setLastUpdatedMs] = useState<number | null>(null);
+  const [confirmClearStale, setConfirmClearStale] = useState(false);
+  const [isClearingStale, setIsClearingStale] = useState(false);
 
   const loadSessions = useCallback(async () => {
     setLoading(true);
@@ -81,6 +85,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     try {
       const data = await listClientSessions();
       setSessions(data);
+      setLastUpdatedMs(Date.now());
     } catch (err: any) {
       setErrorMsg(err?.message || 'Không thể tải danh sách phiên truy cập.');
     } finally {
@@ -94,6 +99,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     return () => clearInterval(timer);
   }, [loadSessions]);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedSessionId(null);
+        setConfirmClearStale(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   const metrics = useMemo(() => {
     const now = Date.now();
     let online = 0;
@@ -101,8 +117,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     let totalSqlPassed = 0;
     const uniqueAccounts = new Set<string>();
 
+    const staleIds: string[] = [];
+
     sessions.forEach((s) => {
       if (now - s.lastActiveAtMs <= ONLINE_WINDOW_MS) online += 1;
+      if (now - s.lastActiveAtMs > STALE_WINDOW_MS) staleIds.push(s.sessionId);
       if (s.locationSource === 'GPS') gps += 1;
       totalSqlPassed += s.passedCount;
       if (s.uid) uniqueAccounts.add(s.uid);
@@ -125,6 +144,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       avgPct,
       gps,
       ipOnly: Math.max(0, sessions.length - gps),
+      staleIds,
     };
   }, [sessions, totalExercises]);
 
@@ -174,6 +194,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       }
     } catch (err: any) {
       setErrorMsg(err?.message || 'Không thể xóa phiên.');
+    }
+  };
+
+  const handleClearStaleSessions = async () => {
+    if (metrics.staleIds.length === 0) return;
+    setIsClearingStale(true);
+    try {
+      await Promise.all(metrics.staleIds.map((id) => deleteClientSession(id)));
+      const staleSet = new Set(metrics.staleIds);
+      setSessions((prev) => prev.filter((s) => !staleSet.has(s.sessionId)));
+      if (selectedSessionId && staleSet.has(selectedSessionId)) {
+        setSelectedSessionId(null);
+      }
+      setConfirmClearStale(false);
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Không thể dọn phiên cũ.');
+    } finally {
+      setIsClearingStale(false);
     }
   };
 
@@ -247,11 +285,52 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="max-w-[1380px] mx-auto px-5 py-5 space-y-4">
           {/* Header & Primary Actions */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="text-[17px] font-semibold tracking-tight">
-              Giám sát phiên & Tiến độ người học
-            </h1>
+            <div className="flex items-baseline gap-3">
+              <h1 className="text-[17px] font-semibold tracking-tight">
+                Giám sát phiên & Tiến độ người học
+              </h1>
+              {lastUpdatedMs && (
+                <span className="font-mono text-[11.5px] tabular-nums text-[#6B7280] dark:text-[#9CA3AF]">
+                  Cập nhật{' '}
+                  {new Date(lastUpdatedMs).toLocaleTimeString('vi-VN', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                  })}
+                </span>
+              )}
+            </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              {metrics.staleIds.length > 0 &&
+                (confirmClearStale ? (
+                  <div className="inline-flex items-center gap-1.5">
+                    <button
+                      onClick={handleClearStaleSessions}
+                      disabled={isClearingStale}
+                      className="h-[32px] px-3 rounded-[6px] bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-60 text-white text-[12px] font-medium"
+                    >
+                      {isClearingStale
+                        ? 'Đang xóa...'
+                        : `Xác nhận xóa ${metrics.staleIds.length} phiên (>24h)`}
+                    </button>
+                    <button
+                      onClick={() => setConfirmClearStale(false)}
+                      className="h-[32px] px-2.5 rounded-[6px] border border-[#E5E7EB] dark:border-[#242933] bg-[#FFFFFF] dark:bg-[#0B0D10] text-[12px]"
+                    >
+                      Hủy
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => setConfirmClearStale(true)}
+                    className="h-[32px] px-3 rounded-[6px] border border-[#E5E7EB] dark:border-[#242933] bg-[#FFFFFF] dark:bg-[#0B0D10] hover:border-[#DC2626] hover:text-[#DC2626] text-[12.5px] font-medium inline-flex items-center gap-1.5"
+                  >
+                    <Trash2 className="w-[13px] h-[13px]" />
+                    <span>Dọn phiên &gt;24h ({metrics.staleIds.length})</span>
+                  </button>
+                ))}
+
               {onRequestExactGps && (
                 <button
                   onClick={async () => {
@@ -490,7 +569,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         </td>
 
                         <td className="px-3 py-2.5 align-top">
-                          <div className="font-mono text-[12px] tabular-nums text-[#111827] dark:text-[#E5E7EB]">
+                          <div
+                            title={s.ipAddress}
+                            className="font-mono text-[12px] tabular-nums text-[#111827] dark:text-[#E5E7EB] max-w-[180px] truncate"
+                          >
                             {s.ipAddress}
                           </div>
                           <div className="text-[12px] text-[#374151] dark:text-[#D1D5DB] mt-0.5">
@@ -533,15 +615,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       </div>
 
-      {/* Right Session Inspector Panel (shown when a row is clicked) */}
+      {/* Right Session Inspector Panel (slide-over on <lg, split-pane on lg+) */}
       {selectedSession && (
-        <aside className="w-[360px] shrink-0 border-l border-[#E5E7EB] dark:border-[#242933] bg-[#F8F9FA] dark:bg-[#14171D] flex flex-col overflow-hidden">
+        <aside className="fixed inset-y-0 right-0 z-40 w-full max-w-[380px] lg:static lg:w-[360px] shrink-0 border-l border-[#E5E7EB] dark:border-[#242933] bg-[#F8F9FA] dark:bg-[#14171D] flex flex-col overflow-hidden">
           <div className="h-[44px] px-4 border-b border-[#E5E7EB] dark:border-[#242933] flex items-center justify-between shrink-0">
             <span className="text-[13px] font-semibold">Chi tiết phiên truy cập</span>
             <button
               onClick={() => setSelectedSessionId(null)}
               className="p-1 rounded-[6px] text-[#6B7280] hover:text-[#111827] dark:hover:text-[#F3F4F6]"
-              title="Đóng"
+              title="Đóng (Esc)"
             >
               <X className="w-4 h-4" />
             </button>
@@ -560,8 +642,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <div className="font-mono text-[11.5px] text-[#6B7280] dark:text-[#9CA3AF] break-all">
                 {selectedSession.email || 'Không có email'}
               </div>
-              <div className="font-mono text-[11px] tabular-nums text-[#6B7280] dark:text-[#9CA3AF]">
+              <div className="font-mono text-[11px] tabular-nums text-[#6B7280] dark:text-[#9CA3AF] break-all">
                 UID: {selectedSession.uid || 'N/A'}
+              </div>
+              <div className="font-mono text-[11px] tabular-nums text-[#6B7280] dark:text-[#9CA3AF] break-all">
+                Session: {selectedSession.sessionId}
               </div>
               <div className="font-mono text-[11px] tabular-nums text-[#6B7280] dark:text-[#9CA3AF]">
                 Hoạt động: {formatExactTime(selectedSession.lastActiveAtMs)}
@@ -638,19 +723,70 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
 
             {/* Learning Progress Block */}
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <div className="flex items-center gap-1.5 font-semibold text-[#111827] dark:text-[#F3F4F6]">
                 <HardDrive className="w-3.5 h-3.5 text-[#2563EB]" />
-                <span>
-                  Bài SQL đã đạt ({selectedSession.passedCount}/{totalExercises})
-                </span>
+                <span>Tiến độ học tập</span>
               </div>
+
+              <div className="space-y-2">
+                <div>
+                  <div className="flex items-center justify-between font-mono text-[11.5px] tabular-nums">
+                    <span>Bài tập SQL</span>
+                    <span>
+                      {selectedSession.passedCount}/{totalExercises}
+                    </span>
+                  </div>
+                  <div className="mt-1 h-[4px] w-full bg-[#E5E7EB] dark:bg-[#242933] rounded-[2px] overflow-hidden">
+                    <div
+                      className="h-full bg-[#2563EB]"
+                      style={{
+                        width: `${
+                          totalExercises > 0
+                            ? Math.min(
+                                100,
+                                Math.round((selectedSession.passedCount / totalExercises) * 100)
+                              )
+                            : 0
+                        }%`,
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between font-mono text-[11.5px] tabular-nums">
+                    <span>Bài lý thuyết</span>
+                    <span>
+                      {selectedSession.completedLessonsCount}/{totalLessons}
+                    </span>
+                  </div>
+                  <div className="mt-1 h-[4px] w-full bg-[#E5E7EB] dark:bg-[#242933] rounded-[2px] overflow-hidden">
+                    <div
+                      className="h-full bg-[#16A34A]"
+                      style={{
+                        width: `${
+                          totalLessons > 0
+                            ? Math.min(
+                                100,
+                                Math.round(
+                                  (selectedSession.completedLessonsCount / totalLessons) * 100
+                                )
+                              )
+                            : 0
+                        }%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+
               {selectedSession.passedExercises.length === 0 ? (
                 <div className="text-[12px] text-[#6B7280] dark:text-[#9CA3AF]">
                   Chưa hoàn thành bài tập SQL nào.
                 </div>
               ) : (
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-1.5 pt-1">
                   {selectedSession.passedExercises.map((exId) => (
                     <span
                       key={exId}
