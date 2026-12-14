@@ -811,17 +811,7 @@ export function preprocessTSqlStatement(
     return { kind: 'set', statements: [trimmed] };
   }
 
-  // CREATE PROCEDURE note (SQLite has no stored procs, inform clearly)
-  if (/^CREATE\s+(OR\s+ALTER\s+)?PROC(EDURE)?\b/i.test(trimmed)) {
-    return {
-      kind: 'unsupported',
-      statements: [],
-      unsupportedReason:
-        'Ghi chú môi trường SQLite WASM: Stored Procedure (CREATE PROCEDURE) thuộc kiến trúc SQL Server. Dùng tab "Tra cứu" để xem cú pháp hoặc chạy trực tiếp phần thân SELECT/DML bên trong thủ tục.',
-    };
-  }
-
-  // Token pipeline
+  // Token pipeline (CREATE PROC / FUNCTION / TRIGGER are handled in tsqlProcedural before this)
   let tokens = tokenizeTSql(trimmed);
   tokens = rewriteFunctions(tokens);
   tokens = rewriteSelectTop(tokens);

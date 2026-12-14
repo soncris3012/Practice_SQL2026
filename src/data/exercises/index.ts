@@ -1,6 +1,7 @@
 import { Exercise } from '@/types';
+import { advancedPracticeExercises } from './advancedExercises';
 
-export const practiceExercises: Exercise[] = [
+const basePracticeExercises: Exercise[] = [
   // =========================================================================
   // PHẦN 1: SELECT & LỌC DỮ LIỆU CƠ BẢN (Chương 1, 2, 9)
   // =========================================================================
@@ -1754,4 +1755,9 @@ export const practiceExercises: Exercise[] = [
       'CREATE TRIGGER trg_GiamTonKho\nAFTER INSERT ON CTHoaDon\nBEGIN\n  UPDATE SanPham\n  SET SoLuongTon = SoLuongTon - NEW.SoLuong\n  WHERE MaSP = NEW.MaSP;\nEND;',
     explanation: 'Trigger tự động thực thi nghiệp vụ đồng bộ tồn kho ngay khi phát sinh chi tiết hóa đơn mới (tương ứng bảng ảo INSERTED trong SQL Server).',
   },
+];
+
+export const practiceExercises: Exercise[] = [
+  ...basePracticeExercises,
+  ...advancedPracticeExercises,
 ];

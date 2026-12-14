@@ -14,6 +14,7 @@ import {
   NormalFormAnalysis,
 } from '@/lib/normalizationEngine';
 import { MathText } from './MathText';
+import { PracticeExamRoom } from './PracticeExamRoom';
 
 interface StudyToolsWorkspaceProps {
   mode: 'normalization' | 'quiz';
@@ -34,6 +35,7 @@ export const StudyToolsWorkspace: React.FC<StudyToolsWorkspaceProps> = ({ mode }
   const [nfResult, setNfResult] = useState<NormalFormAnalysis | null>(null);
 
   // Quiz state
+  const [examSubTab, setExamSubTab] = useState<'sql_exam' | 'theory_quiz'>('sql_exam');
   const [selectedQuizId, setSelectedQuizId] = useState('mock-final-exam');
   const [quizAnswers, setQuizAnswers] = useState<Record<string, string>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
@@ -320,10 +322,37 @@ export const StudyToolsWorkspace: React.FC<StudyToolsWorkspaceProps> = ({ mode }
     );
   }
 
-  // Quiz Mode
+  // Quiz Mode (SQL Practical Exam 30m + Theory Quiz)
   return (
-    <div className="flex-1 overflow-y-auto bg-[#FFFFFF] dark:bg-[#0B0D10] text-[#111827] dark:text-[#F3F4F6]">
-      <div className="max-w-[840px] mx-auto px-6 py-7 space-y-6">
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-[#FFFFFF] dark:bg-[#0B0D10] text-[#111827] dark:text-[#F3F4F6]">
+      <div className="px-5 h-[40px] border-b border-[#E5E7EB] dark:border-[#242933] bg-[#F8F9FA] dark:bg-[#14171D] flex items-center gap-2 shrink-0">
+        <button
+          onClick={() => setExamSubTab('sql_exam')}
+          className={`h-[28px] px-3 rounded-[6px] text-[12.5px] font-medium transition-colors ${
+            examSubTab === 'sql_exam'
+              ? 'bg-[#2563EB] text-white'
+              : 'text-[#374151] dark:text-[#D1D5DB] hover:bg-[#EFEFF1] dark:hover:bg-[#1B1F27]'
+          }`}
+        >
+          Thi Thực hành SQL (5 câu · 30 phút)
+        </button>
+        <button
+          onClick={() => setExamSubTab('theory_quiz')}
+          className={`h-[28px] px-3 rounded-[6px] text-[12.5px] font-medium transition-colors ${
+            examSubTab === 'theory_quiz'
+              ? 'bg-[#2563EB] text-white'
+              : 'text-[#374151] dark:text-[#D1D5DB] hover:bg-[#EFEFF1] dark:hover:bg-[#1B1F27]'
+          }`}
+        >
+          Thi Trắc nghiệm Lý thuyết
+        </button>
+      </div>
+
+      {examSubTab === 'sql_exam' ? (
+        <PracticeExamRoom />
+      ) : (
+        <div className="flex-1 overflow-y-auto">
+          <div className="max-w-[840px] mx-auto px-6 py-7 space-y-6">
         <div className="pb-4 border-b border-[#E5E7EB] dark:border-[#242933] flex flex-wrap items-center justify-between gap-3">
           <select
             value={selectedQuizId}
@@ -447,7 +476,9 @@ export const StudyToolsWorkspace: React.FC<StudyToolsWorkspaceProps> = ({ mode }
             </button>
           </div>
         )}
-      </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

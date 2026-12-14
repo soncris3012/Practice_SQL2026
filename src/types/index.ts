@@ -125,14 +125,24 @@ export interface SampleDatabase {
   tables: TableSchema[];
 }
 
-export type ExerciseGradingMode = 'result' | 'dml_state' | 'ddl_table';
+export type ExerciseGradingMode = 'result' | 'dml_state' | 'ddl_table' | 'procedural';
+
+export type ExerciseTier =
+  | 'tier1_foundation'
+  | 'tier2_guided'
+  | 'tier3_blind'
+  | 'tier4_procedural';
+
+export type ExerciseKind = 'query' | 'dml' | 'ddl' | 'procedure' | 'function' | 'trigger';
 
 export type ExerciseCategory =
   | 'SELECT & Lọc cơ bản'
   | 'JOIN & Đại số quan hệ'
   | 'GROUP BY, HAVING & Hàm T-SQL'
   | 'Subquery, CTE & Window'
-  | 'DDL, DML, Chuẩn hóa & Giao dịch';
+  | 'DDL, DML, Chuẩn hóa & Giao dịch'
+  | 'Đề nghiệp vụ (Blind-Schema)'
+  | 'Thủ tục, Hàm & Trigger (T-SQL)';
 
 export interface Exercise {
   id: string;
@@ -144,11 +154,15 @@ export interface Exercise {
   topic: string;
   database: DatabaseId;
   gradingMode?: ExerciseGradingMode;
+  tier?: ExerciseTier;
+  exerciseKind?: ExerciseKind;
   description: string;
+  businessPrompt?: string;
   relatedTables: string[];
   requirements: string[];
   syntaxSummary: string[];
   validationQuery: string;
+  testCalls?: string[];
   checkOrder?: boolean;
   requireExactColumnNames?: boolean;
   hints: string[];

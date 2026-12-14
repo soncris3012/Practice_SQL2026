@@ -1504,7 +1504,11 @@ export function analyzeTSqlSyntax(
         const firstTok = stmtTokens[0];
         const lastTok = stmtTokens[stmtTokens.length - 1];
         const rawStmt = sqlText.slice(firstTok.from, lastTok.to);
-        if (rawStmt.trim()) {
+        const isTSqlProcedural =
+          /^(CREATE\s+(OR\s+ALTER\s+)?(PROC(EDURE)?|FUNCTION|TRIGGER)|EXEC(UTE)?)\b/i.test(
+            rawStmt.trim()
+          );
+        if (rawStmt.trim() && !isTSqlProcedural) {
           const pre = preprocessTSqlStatement(rawStmt, dbId);
           if (pre.kind === 'sql' && pre.statements.length === 1) {
             try {

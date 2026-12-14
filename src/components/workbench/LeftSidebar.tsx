@@ -53,6 +53,8 @@ const EXERCISE_CATEGORIES: ExerciseCategory[] = [
   'GROUP BY, HAVING & Hàm T-SQL',
   'Subquery, CTE & Window',
   'DDL, DML, Chuẩn hóa & Giao dịch',
+  'Đề nghiệp vụ (Blind-Schema)',
+  'Thủ tục, Hàm & Trigger (T-SQL)',
 ];
 
 export const LeftSidebar: React.FC<LeftSidebarProps> = ({
@@ -83,6 +85,8 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
     'GROUP BY, HAVING & Hàm T-SQL': true,
     'Subquery, CTE & Window': true,
     'DDL, DML, Chuẩn hóa & Giao dịch': true,
+    'Đề nghiệp vụ (Blind-Schema)': true,
+    'Thủ tục, Hàm & Trigger (T-SQL)': true,
   });
   const [newQueryTitle, setNewQueryTitle] = useState('');
 
