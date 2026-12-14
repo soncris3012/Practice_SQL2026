@@ -2748,7 +2748,7 @@ export const courseChapters: Chapter[] = [
           {
             "title": "Tạo bảng Khách hàng có ràng buộc kiểm tra Email và Số điện thoại",
             "problem": "Tạo bảng KhachHang(MaKH, TenKH, Email, SoDT, NgayTao) với các ràng buộc chuẩn.",
-            "solution": "CREATE TABLE KhachHang (\n  MaKH VARCHAR(10) PRIMARY KEY,\n  TenKH NVARCHAR(100) NOT NULL,\n  Email VARCHAR(100) UNIQUE NOT NULL,\n  SoDT VARCHAR(15) CHECK (LEN(SoDT) >= 10),\n  NgayTao DATE DEFAULT CURRENT_DATE\n);",
+            "solution": "CREATE TABLE KhachHang (\n  MaKH VARCHAR(10) PRIMARY KEY,\n  TenKH NVARCHAR(100) NOT NULL,\n  Email VARCHAR(100) UNIQUE NOT NULL,\n  SoDT VARCHAR(15) CHECK (LEN(SoDT) >= 10),\n  NgayTao DATE DEFAULT GETDATE()\n);",
             "explanation": "Đảm bảo Email không trùng lặp, Số điện thoại tối thiểu 10 ký tự, ngày tạo tự lấy ngày hiện tại."
           }
         ],
@@ -4004,7 +4004,7 @@ export const courseChapters: Chapter[] = [
           "id": "t2",
           "title": "Viết Thủ tục sp_MuonSach có kiểm tra điều kiện",
           "instruction": "Thủ tục gọi hàm fn_KiemTraSoSachDangMuon, nếu < 5 thì thực hiện chèn bản ghi vào PhieuMuon.",
-          "solution": "CREATE PROC sp_MuonSach\n  @MaPM VARCHAR(10), @MaDG VARCHAR(10), @MaSach VARCHAR(10)\nAS\nBEGIN\n  IF (dbo.fn_KiemTraSoSachDangMuon(@MaDG) >= 5)\n  BEGIN\n    RAISERROR(N'Độc giả đã mượn tối đa 5 cuốn, không thể mượn thêm!', 16, 1);\n    RETURN;\n  END;\n  INSERT INTO PhieuMuon(MaPM, MaDG, MaSach, NgayMuon, TrangThai)\n  VALUES (@MaPM, @MaDG, @MaSach, CURRENT_DATE, 'Đang mượn');\nEND;",
+          "solution": "CREATE PROC sp_MuonSach\n  @MaPM VARCHAR(10), @MaDG VARCHAR(10), @MaSach VARCHAR(10)\nAS\nBEGIN\n  IF (dbo.fn_KiemTraSoSachDangMuon(@MaDG) >= 5)\n  BEGIN\n    RAISERROR(N'Độc giả đã mượn tối đa 5 cuốn, không thể mượn thêm!', 16, 1);\n    RETURN;\n  END;\n  INSERT INTO PhieuMuon(MaPM, MaDG, MaSach, NgayMuon, TrangThai)\n  VALUES (@MaPM, @MaDG, @MaSach, GETDATE(), N'Đang mượn');\nEND;",
           "explanation": "Kết hợp hài hòa giữa Function kiểm tra logic và Stored Procedure ghi dữ liệu."
         }
       ]
