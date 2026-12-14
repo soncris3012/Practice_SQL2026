@@ -2,8 +2,11 @@ import assert from 'node:assert/strict';
 import { practiceExercises } from '../src/data/exercises';
 import {
   evaluateExerciseSubmission,
+  exportActiveDatabaseBinary,
   initDatabaseFromSeed,
   inspectLiveSchema,
+  loadDatabaseFromBinary,
+  runTSqlOnDbInstance,
 } from '../src/engine/sqlEngine';
 import {
   analyzeTSqlSyntax,
@@ -252,9 +255,163 @@ async function verifyLiveDiagnostics(): Promise<void> {
   );
 }
 
+async function verifyProceduralFeatures(): Promise<void> {
+  const db = await initDatabaseFromSeed('QL_SinhVien');
+
+  // 1. WHILE loop with BREAK / CONTINUE
+  const whileRes = runTSqlOnDbInstance(
+    db,
+    `
+      DECLARE @i INT = 0, @sum INT = 0;
+      WHILE @i < 10
+      BEGIN
+        SET @i += 1;
+        IF @i % 2 = 0 CONTINUE;
+        IF @i > 7 BREAK;
+        SET @sum += @i;
+      END;
+      SELECT @i AS LastI, @sum AS OddSum;
+    `,
+    'QL_SinhVien'
+  );
+  assert.equal(whileRes.success, true, 'Expected WHILE loop to succeed');
+  assert.deepEqual(whileRes.results[0]?.values, [[9, 16]]);
+
+  // 2. CURSOR + WHERE CURRENT OF
+  const cursorRes = runTSqlOnDbInstance(
+    db,
+    `
+      DECLARE @ma VARCHAR(10), @hb INT;
+      DECLARE cur_sv CURSOR FOR SELECT MaSV, HocBong FROM SinhVien WHERE MaLop = 'CNTT01';
+      OPEN cur_sv;
+      FETCH NEXT FROM cur_sv INTO @ma, @hb;
+      WHILE @@FETCH_STATUS = 0
+      BEGIN
+        UPDATE SinhVien SET HocBong = ISNULL(@hb, 0) + 100000 WHERE CURRENT OF cur_sv;
+        FETCH NEXT FROM cur_sv INTO @ma, @hb;
+      END;
+      CLOSE cur_sv;
+      DEALLOCATE cur_sv;
+      SELECT COUNT(*) FROM SinhVien WHERE MaLop = 'CNTT01' AND HocBong >= 100000;
+    `,
+    'QL_SinhVien'
+  );
+  assert.equal(cursorRes.success, true, 'Expected CURSOR batch to succeed');
+  assert.equal(cursorRes.results[0]?.values?.[0]?.[0], 5);
+
+  // 3. @Table TABLE(...) variable & Multi-statement TVF
+  const tvfRes = runTSqlOnDbInstance(
+    db,
+    `
+      CREATE FUNCTION fn_TopSV_Test(@MaLop VARCHAR(10), @MinDiem DECIMAL(4,2))
+      RETURNS @KQ TABLE (MaSV VARCHAR(10), HoTen NVARCHAR(100), DiemTB DECIMAL(4,2))
+      AS
+      BEGIN
+        INSERT INTO @KQ
+        SELECT sv.MaSV, sv.HoTen, ROUND(AVG(kq.DiemThi), 2)
+        FROM SinhVien sv JOIN KetQua kq ON sv.MaSV = kq.MaSV
+        WHERE sv.MaLop = @MaLop
+        GROUP BY sv.MaSV, sv.HoTen
+        HAVING AVG(kq.DiemThi) >= @MinDiem;
+        RETURN;
+      END;
+      SELECT * FROM dbo.fn_TopSV_Test('CNTT01', 7.0) ORDER BY MaSV;
+    `,
+    'QL_SinhVien'
+  );
+  assert.equal(tvfRes.success, true, 'Expected multi-statement TVF to succeed');
+  assert.ok((tvfRes.results[0]?.values?.length || 0) >= 3);
+
+  // 4. Complex multi-branch Trigger + TRY/CATCH + Binary Snapshot Rehydration
+  const trgDef = runTSqlOnDbInstance(
+    db,
+    `
+      CREATE TRIGGER trg_ComplexSV ON KetQua
+      AFTER INSERT, UPDATE
+      AS
+      BEGIN
+        IF EXISTS (SELECT 1 FROM inserted WHERE DiemThi < 0 OR DiemThi > 10)
+        BEGIN
+          RAISERROR(N'Diem khong hop le', 16, 1);
+          ROLLBACK TRANSACTION;
+        END
+        ELSE IF UPDATE(DiemThi)
+        BEGIN
+          UPDATE SinhVien SET HocBong = 5000000 WHERE MaSV IN (SELECT MaSV FROM inserted WHERE DiemThi >= 9.5);
+        END
+      END;
+    `,
+    'QL_SinhVien'
+  );
+  assert.equal(trgDef.success, true, 'Expected complex trigger compile to succeed');
+
+  const bin = exportActiveDatabaseBinary();
+  assert.ok(bin && bin.length > 0, 'Expected binary snapshot export');
+  const reloaded = await loadDatabaseFromBinary('QL_SinhVien', bin);
+  const schemaAfterReload = await inspectLiveSchema('QL_SinhVien');
+  assert.ok(
+    !schemaAfterReload.some((t) => t.name === '__tsql_objects'),
+    'Internal __tsql_objects table must stay hidden from Object Explorer'
+  );
+
+  const trgExecGood = runTSqlOnDbInstance(
+    reloaded,
+    `
+      INSERT INTO KetQua(MaSV, MaMH, DiemThi, LanThi) VALUES ('SV002', 'CSDL', 9.8, 2);
+      SELECT HocBong FROM SinhVien WHERE MaSV = 'SV002';
+    `,
+    'QL_SinhVien'
+  );
+  assert.equal(trgExecGood.success, true, 'Expected rehydrated trigger INSERT to succeed');
+  assert.equal(trgExecGood.results[0]?.values?.[0]?.[0], 5000000);
+
+  // 5. Stored Procedure OUTPUT parameter + GETDATE()
+  const outRes = runTSqlOnDbInstance(
+    reloaded,
+    `
+      CREATE TABLE TestLog (Id INT IDENTITY(1,1) PRIMARY KEY, CreatedAt DATE DEFAULT GETDATE());
+      INSERT INTO TestLog DEFAULT VALUES;
+      CREATE PROC sp_DemSVLop_Test @MaLop VARCHAR(10), @Tong INT OUTPUT
+      AS
+      BEGIN
+        SELECT @Tong = COUNT(*) FROM SinhVien WHERE MaLop = @MaLop;
+      END;
+      DECLARE @kq INT;
+      EXEC sp_DemSVLop_Test 'CNTT01', @kq OUTPUT;
+      SELECT @kq AS TongSV, (SELECT COUNT(*) FROM TestLog) AS LogCount;
+    `,
+    'QL_SinhVien'
+  );
+  assert.equal(outRes.success, true, 'Expected OUTPUT param & DEFAULT GETDATE() to succeed');
+  assert.deepEqual(outRes.results[0]?.values, [[5, 1]]);
+
+  // 6. Live Diagnostics 0 false positives on WHILE / CURSOR / @Table / TRY...CATCH / Multi-TVF / Complex Trigger
+  const diagScripts = [
+    "DECLARE @i INT = 0;\nWHILE @i < 5\nBEGIN\n  SET @i += 1;\nEND;\nSELECT @i;",
+    "DECLARE @ma VARCHAR(10);\nDECLARE c CURSOR FOR SELECT MaSV FROM SinhVien;\nOPEN c;\nFETCH NEXT FROM c INTO @ma;\nWHILE @@FETCH_STATUS = 0\nBEGIN\n  FETCH NEXT FROM c INTO @ma;\nEND;\nCLOSE c;\nDEALLOCATE c;",
+    "DECLARE @T TABLE (MaSV VARCHAR(10), Diem DECIMAL(4,2));\nINSERT INTO @T SELECT MaSV, DiemThi FROM KetQua WHERE LanThi = 1;\nSELECT * FROM @T;",
+    "BEGIN TRY\n  INSERT INTO SinhVien(MaSV, HoTen, GioiTinh, MaLop) VALUES ('SV001', N'A', N'Nam', 'CNTT01');\nEND TRY\nBEGIN CATCH\n  SELECT ERROR_MESSAGE();\nEND CATCH;",
+  ];
+  for (const script of diagScripts) {
+    const diags = analyzeTSqlSyntax(script, schemaAfterReload, reloaded, 'QL_SinhVien').filter(
+      (d) => d.severity === 'error'
+    );
+    assert.equal(
+      diags.length,
+      0,
+      `Expected 0 false-positive diagnostics on procedural script, got ${JSON.stringify(diags)}`
+    );
+  }
+
+  console.log(
+    '[PASS] T-SQL Procedural Engine Suite: WHILE, CURSOR, @Table, Multi-TVF, Trigger+Persistence, TRY/CATCH, OUTPUT & GETDATE() passed.'
+  );
+}
+
 async function main(): Promise<void> {
   await verifyExercises();
   await verifyLiveDiagnostics();
+  await verifyProceduralFeatures();
   verifyNormalizationEngine();
   verifyCurriculumAndMath();
 }

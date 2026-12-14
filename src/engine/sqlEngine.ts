@@ -18,11 +18,14 @@ import {
   splitSqlStatements,
 } from './tsqlAdapter';
 import {
+  batchNeedsInterpreter,
+  finishStatement,
+  rehydrateTSqlObjects,
   rewriteRegisteredFunctionCalls,
+  rewriteTsqlMutations,
+  runBatchInterpreted,
   tryExecuteProcedureCall,
-  tryRegisterFunction,
-  tryRegisterProcedure,
-  tryTranspileTSqlTrigger,
+  tryHandleProceduralDDL,
 } from './tsqlProcedural';
 
 let SQL: SqlJsStatic | null = null;
@@ -92,6 +95,7 @@ export async function loadDatabaseFromBinary(
   const db = new sqlInstance.Database(binaryData);
   registerTSqlFunctions(db);
   db.run('PRAGMA foreign_keys = ON;');
+  rehydrateTSqlObjects(db, normalizeDatabaseId(dbId));
 
   activeDb = db;
   activeDbId = normalizeDatabaseId(dbId);
@@ -204,43 +208,47 @@ export function runTSqlOnDbInstance(
 
   for (const batch of batches) {
     const batchVars = new Map<string, string>();
+
+    // Batch có IF / WHILE / CURSOR / TRY...CATCH / biến bảng: chạy bằng trình thông dịch T-SQL
+    if (batchNeedsInterpreter(batch.sql)) {
+      const out = runBatchInterpreted(db, batch.sql, dbId, batchVars, batch.startLine);
+      out.results.forEach((r) => results.push({ ...r, statementIndex: results.length + 1 }));
+      messages.push(...out.messages);
+      totalRowsAffected += out.totalRowsAffected;
+      if (out.hasMutatedSchemaOrData) hasMutatedSchemaOrData = true;
+      if (out.switchedDatabase) switchedDatabase = out.switchedDatabase;
+      if (out.hasError) {
+        hasError = true;
+        break;
+      }
+      continue;
+    }
+
     const statements = splitSqlStatements(batch.sql, batch.startLine);
 
     for (const stmtChunk of statements) {
+      messages.push(...finishStatement(db));
       const sqlWithVars = substituteBatchVars(stmtChunk.sql, batchVars);
 
-      // 1. T-SQL Stored Procedure registration / drop
-      const procReg = tryRegisterProcedure(db, sqlWithVars);
-      if (procReg.handled) {
-        if (procReg.error) {
+      // 1. CREATE / ALTER / DROP PROCEDURE, FUNCTION, TRIGGER (T-SQL)
+      const ddlRes = tryHandleProceduralDDL(db, stmtChunk.sql, dbId);
+      if (ddlRes.handled) {
+        if (ddlRes.error) {
           hasError = true;
-          messages.push({ type: 'error', text: procReg.error });
+          messages.push({ type: 'error', text: ddlRes.error });
           break;
         }
-        if (procReg.message) {
-          messages.push({ type: 'info', text: procReg.message });
+        hasMutatedSchemaOrData = true;
+        if (ddlRes.message) {
+          messages.push({ type: 'info', text: ddlRes.message });
         }
         continue;
       }
 
-      // 2. T-SQL Function registration / drop (Scalar & Table-Valued)
-      const fnReg = tryRegisterFunction(db, sqlWithVars);
-      if (fnReg.handled) {
-        if (fnReg.error) {
-          hasError = true;
-          messages.push({ type: 'error', text: fnReg.error });
-          break;
-        }
-        if (fnReg.message) {
-          messages.push({ type: 'info', text: fnReg.message });
-        }
-        continue;
-      }
-
-      // 3. T-SQL Stored Procedure execution (EXEC / EXECUTE) — pass raw stmtChunk.sql to preserve OUTPUT var names
+      // 2. EXEC / EXECUTE thủ tục (hỗ trợ tham số OUTPUT ghi ngược vào biến batch)
       const procExec = tryExecuteProcedureCall(db, stmtChunk.sql, dbId, batchVars);
       if (procExec.handled && procExec.output) {
-        results.push(...procExec.output.results);
+        procExec.output.results.forEach((r) => results.push({ ...r, statementIndex: results.length + 1 }));
         messages.push(...procExec.output.messages);
         totalRowsAffected += procExec.output.totalRowsAffected;
         if (procExec.output.hasMutatedSchemaOrData) hasMutatedSchemaOrData = true;
@@ -251,27 +259,7 @@ export function runTSqlOnDbInstance(
         continue;
       }
 
-      // 4. T-SQL Trigger transpilation (inserted / deleted -> SQLite NEW / OLD)
-      const trigRes = tryTranspileTSqlTrigger(db, sqlWithVars);
-      if (trigRes.handled && trigRes.sqlStatements) {
-        try {
-          for (const ts of trigRes.sqlStatements) {
-            db.run(ts);
-          }
-          hasMutatedSchemaOrData = true;
-          messages.push({ type: 'info', text: 'Trigger đã được biên dịch thành công.' });
-        } catch (err: any) {
-          hasError = true;
-          messages.push({
-            type: 'error',
-            text: formatSqlServerError(err?.message || String(err), stmtChunk.startLine),
-          });
-          break;
-        }
-        continue;
-      }
-
-      const rewrittenVarsSql = rewriteRegisteredFunctionCalls(db, sqlWithVars);
+      const rewrittenVarsSql = rewriteTsqlMutations(rewriteRegisteredFunctionCalls(db, sqlWithVars));
       const pre = preprocessTSqlStatement(rewrittenVarsSql, dbId);
 
       if (pre.kind === 'use') {
@@ -423,6 +411,7 @@ export function runTSqlOnDbInstance(
       if (hasError) break;
     }
 
+    messages.push(...finishStatement(db));
     if (hasError) break;
   }
 
@@ -468,7 +457,7 @@ export async function inspectLiveSchema(dbId?: DatabaseId): Promise<LiveTableInf
   const seedMap = new Map(seedTables.map((t) => [t.name.toLowerCase(), t]));
 
   const masterRes = db.exec(
-    `SELECT name, type FROM sqlite_master WHERE type IN ('table', 'view') AND name NOT LIKE 'sqlite_%' ORDER BY type, name;`
+    `SELECT name, type FROM sqlite_master WHERE type IN ('table', 'view') AND name NOT LIKE 'sqlite_%' AND name != '__tsql_objects' ORDER BY type, name;`
   );
   if (!masterRes[0]) return [];
 

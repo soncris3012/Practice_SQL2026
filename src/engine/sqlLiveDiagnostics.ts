@@ -1161,7 +1161,13 @@ function analyzeStatementTokens(
       stmtTokens.some((t) => t.upper === 'FROM');
 
     const skipTableCheckThisStmt =
-      firstUpper === 'CREATE' || firstUpper === 'DROP' || firstUpper === 'DECLARE';
+      firstUpper === 'CREATE' ||
+      firstUpper === 'DROP' ||
+      firstUpper === 'DECLARE' ||
+      firstUpper === 'FETCH' ||
+      firstUpper === 'OPEN' ||
+      firstUpper === 'CLOSE' ||
+      firstUpper === 'DEALLOCATE';
 
     if (!skipTableCheckThisStmt) {
       for (let i = 0; i < stmtTokens.length; i++) {
@@ -1169,8 +1175,13 @@ function analyzeStatementTokens(
         const next = stmtTokens[i + 1];
         if (!next) continue;
 
+        const isCursorFetchFrom =
+          tok.upper === 'FROM' &&
+          (['FETCH', 'NEXT', 'PRIOR', 'FIRST', 'LAST'].includes(stmtTokens[i - 1]?.upper || '') ||
+            ['ABSOLUTE', 'RELATIVE'].includes(stmtTokens[i - 2]?.upper || ''));
+
         const isTableSite =
-          tok.upper === 'FROM' ||
+          (tok.upper === 'FROM' && !isCursorFetchFrom) ||
           tok.upper === 'JOIN' ||
           (tok.upper === 'INTO' && stmtTokens[i - 1]?.upper === 'INSERT') ||
           (tok.upper === 'UPDATE' && !hasUpdateSetFrom && stmtTokens[i - 1]?.upper !== 'ON') ||
