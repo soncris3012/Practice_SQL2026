@@ -649,7 +649,8 @@ export function executeProceduralBlock(
 export function tryExecuteProcedureCall(
   db: Database,
   rawSql: string,
-  dbId: DatabaseId
+  dbId: DatabaseId,
+  callerVars?: Map<string, string>
 ): { handled: boolean; output?: ProceduralRunOutput } {
   const trimmed = rawSql.trim().replace(/;+$/, '').trim();
   const execMatch = trimmed.match(
@@ -678,6 +679,7 @@ export function tryExecuteProcedureCall(
   }
 
   const vars = new Map<string, string>();
+  const outputBindings: { paramName: string; callerVar: string }[] = [];
   const argRaw = (execMatch[2] || '').trim();
   const argList = argRaw ? splitTopLevelCommas(argRaw) : [];
 
@@ -687,19 +689,46 @@ export function tryExecuteProcedureCall(
     else vars.set(p.name, 'NULL');
   });
 
-  // Bind positional or named arguments
+  // Bind positional or named arguments (and track OUTPUT bindings)
   argList.forEach((arg, idx) => {
+    const isOut = /\b(OUTPUT|OUT)\b/i.test(arg);
     const named = arg.match(/^(@[A-Za-z0-9_]+)\s*=\s*([\s\S]+)$/);
     if (named) {
+      const paramName = named[1].toLowerCase();
       const valClean = named[2].replace(/\b(OUTPUT|OUT)\b/gi, '').trim();
-      vars.set(named[1].toLowerCase(), valClean);
+      if (isOut && /^@[A-Za-z0-9_]+$/i.test(valClean)) {
+        outputBindings.push({ paramName, callerVar: valClean.toLowerCase() });
+      }
+      const resolved =
+        callerVars && /^@[A-Za-z0-9_]+$/i.test(valClean) && callerVars.has(valClean.toLowerCase())
+          ? (callerVars.get(valClean.toLowerCase()) as string)
+          : valClean;
+      vars.set(paramName, resolved);
     } else if (idx < proc.params.length) {
+      const paramName = proc.params[idx].name;
       const valClean = arg.replace(/\b(OUTPUT|OUT)\b/gi, '').trim();
-      vars.set(proc.params[idx].name, valClean);
+      if (isOut && /^@[A-Za-z0-9_]+$/i.test(valClean)) {
+        outputBindings.push({ paramName, callerVar: valClean.toLowerCase() });
+      }
+      const resolved =
+        callerVars && /^@[A-Za-z0-9_]+$/i.test(valClean) && callerVars.has(valClean.toLowerCase())
+          ? (callerVars.get(valClean.toLowerCase()) as string)
+          : valClean;
+      vars.set(paramName, resolved);
     }
   });
 
   const out = executeProceduralBlock(db, proc.body, dbId, vars);
+
+  // Write OUTPUT parameter values back into caller batch variables
+  if (callerVars && !out.hasError) {
+    for (const binding of outputBindings) {
+      if (vars.has(binding.paramName)) {
+        callerVars.set(binding.callerVar, vars.get(binding.paramName) as string);
+      }
+    }
+  }
+
   return { handled: true, output: out };
 }
 

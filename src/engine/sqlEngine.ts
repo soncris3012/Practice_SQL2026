@@ -237,8 +237,8 @@ export function runTSqlOnDbInstance(
         continue;
       }
 
-      // 3. T-SQL Stored Procedure execution (EXEC / EXECUTE)
-      const procExec = tryExecuteProcedureCall(db, sqlWithVars, dbId);
+      // 3. T-SQL Stored Procedure execution (EXEC / EXECUTE) — pass raw stmtChunk.sql to preserve OUTPUT var names
+      const procExec = tryExecuteProcedureCall(db, stmtChunk.sql, dbId, batchVars);
       if (procExec.handled && procExec.output) {
         results.push(...procExec.output.results);
         messages.push(...procExec.output.messages);
