@@ -17,6 +17,13 @@ import {
   splitGoBatches,
   splitSqlStatements,
 } from './tsqlAdapter';
+import {
+  rewriteRegisteredFunctionCalls,
+  tryExecuteProcedureCall,
+  tryRegisterFunction,
+  tryRegisterProcedure,
+  tryTranspileTSqlTrigger,
+} from './tsqlProcedural';
 
 let SQL: SqlJsStatic | null = null;
 let activeDb: Database | null = null;
@@ -201,7 +208,71 @@ export function runTSqlOnDbInstance(
 
     for (const stmtChunk of statements) {
       const sqlWithVars = substituteBatchVars(stmtChunk.sql, batchVars);
-      const pre = preprocessTSqlStatement(sqlWithVars, dbId);
+
+      // 1. T-SQL Stored Procedure registration / drop
+      const procReg = tryRegisterProcedure(db, sqlWithVars);
+      if (procReg.handled) {
+        if (procReg.error) {
+          hasError = true;
+          messages.push({ type: 'error', text: procReg.error });
+          break;
+        }
+        if (procReg.message) {
+          messages.push({ type: 'info', text: procReg.message });
+        }
+        continue;
+      }
+
+      // 2. T-SQL Function registration / drop (Scalar & Table-Valued)
+      const fnReg = tryRegisterFunction(db, sqlWithVars);
+      if (fnReg.handled) {
+        if (fnReg.error) {
+          hasError = true;
+          messages.push({ type: 'error', text: fnReg.error });
+          break;
+        }
+        if (fnReg.message) {
+          messages.push({ type: 'info', text: fnReg.message });
+        }
+        continue;
+      }
+
+      // 3. T-SQL Stored Procedure execution (EXEC / EXECUTE)
+      const procExec = tryExecuteProcedureCall(db, sqlWithVars, dbId);
+      if (procExec.handled && procExec.output) {
+        results.push(...procExec.output.results);
+        messages.push(...procExec.output.messages);
+        totalRowsAffected += procExec.output.totalRowsAffected;
+        if (procExec.output.hasMutatedSchemaOrData) hasMutatedSchemaOrData = true;
+        if (procExec.output.hasError) {
+          hasError = true;
+          break;
+        }
+        continue;
+      }
+
+      // 4. T-SQL Trigger transpilation (inserted / deleted -> SQLite NEW / OLD)
+      const trigRes = tryTranspileTSqlTrigger(db, sqlWithVars);
+      if (trigRes.handled && trigRes.sqlStatements) {
+        try {
+          for (const ts of trigRes.sqlStatements) {
+            db.run(ts);
+          }
+          hasMutatedSchemaOrData = true;
+          messages.push({ type: 'info', text: 'Trigger đã được biên dịch thành công.' });
+        } catch (err: any) {
+          hasError = true;
+          messages.push({
+            type: 'error',
+            text: formatSqlServerError(err?.message || String(err), stmtChunk.startLine),
+          });
+          break;
+        }
+        continue;
+      }
+
+      const rewrittenVarsSql = rewriteRegisteredFunctionCalls(db, sqlWithVars);
+      const pre = preprocessTSqlStatement(rewrittenVarsSql, dbId);
 
       if (pre.kind === 'use') {
         if (pre.targetDb) {
@@ -540,8 +611,22 @@ export async function computeExpectedPreview(exercise: Exercise): Promise<QueryR
   db.run('PRAGMA foreign_keys = ON;');
 
   try {
-    if (exercise.gradingMode === 'dml_state' || exercise.gradingMode === 'ddl_table') {
+    if (
+      exercise.gradingMode === 'dml_state' ||
+      exercise.gradingMode === 'ddl_table' ||
+      exercise.gradingMode === 'procedural'
+    ) {
       runTSqlOnDbInstance(db, exercise.solution, exercise.database);
+      if (exercise.gradingMode === 'procedural' && exercise.testCalls) {
+        for (const tc of exercise.testCalls) {
+          const r = runTSqlOnDbInstance(db, tc, exercise.database);
+          if (r.results.length > 0) {
+            const lastRes = r.results[r.results.length - 1];
+            db.close();
+            return lastRes;
+          }
+        }
+      }
     }
     const execRes = runTSqlOnDbInstance(db, exercise.validationQuery, exercise.database);
     const lastRes = execRes.results[execRes.results.length - 1] || null;
@@ -583,6 +668,176 @@ export async function evaluateExerciseSubmission(
   };
 
   const mode = exercise.gradingMode || 'result';
+
+  // Mode 0: Procedural (CREATE PROC / CREATE FUNCTION / CREATE TRIGGER) verification
+  if (mode === 'procedural') {
+    const expectedClone = createSeededClone();
+    const userClone = createSeededClone();
+
+    try {
+      const expDef = runTSqlOnDbInstance(expectedClone, exercise.solution, exercise.database);
+      if (!expDef.success) {
+        expectedClone.close();
+        userClone.close();
+        return { isCorrect: false, message: 'Lỗi cấu hình đáp án mẫu thủ tục/hàm.' };
+      }
+
+      const userDef = runTSqlOnDbInstance(userClone, userSql, exercise.database);
+      if (!userDef.success) {
+        const errLine = userDef.messages.find((m) => m.type === 'error')?.text;
+        expectedClone.close();
+        userClone.close();
+        return {
+          isCorrect: false,
+          message: 'Lỗi biên dịch Thủ tục / Hàm / Trigger.',
+          diagnosticDetails: errLine,
+        };
+      }
+
+      const calls =
+        exercise.testCalls && exercise.testCalls.length > 0
+          ? exercise.testCalls
+          : [exercise.validationQuery];
+
+      let lastExpectedResult: QueryResult | undefined;
+      let lastUserResult: QueryResult | undefined;
+
+      for (let i = 0; i < calls.length; i++) {
+        const callSql = calls[i];
+        const expRun = runTSqlOnDbInstance(expectedClone, callSql, exercise.database);
+        const usrRun = runTSqlOnDbInstance(userClone, callSql, exercise.database);
+
+        if (expRun.results.length > 0) {
+          lastExpectedResult = expRun.results[expRun.results.length - 1];
+        }
+        if (usrRun.results.length > 0) {
+          lastUserResult = usrRun.results[usrRun.results.length - 1];
+        }
+
+        // Case A: Expected to reject/abort (e.g. validation trigger or RAISERROR in proc)
+        if (!expRun.success) {
+          if (usrRun.success) {
+            expectedClone.close();
+            userClone.close();
+            return {
+              isCorrect: false,
+              message: `Chưa chặn được trường hợp vi phạm (Test case ${i + 1}).`,
+              diagnosticDetails: `Khi chạy "${callSql}", hệ thống cần phát hiện vi phạm và báo lỗi/ROLLBACK, nhưng lệnh của bạn vẫn cho phép chạy qua.`,
+            };
+          }
+          continue;
+        }
+
+        // Case B: Expected to succeed
+        if (!usrRun.success) {
+          const errLine = usrRun.messages.find((m) => m.type === 'error')?.text;
+          expectedClone.close();
+          userClone.close();
+          return {
+            isCorrect: false,
+            message: `Lỗi khi chạy thử nghiệm Test case ${i + 1}.`,
+            diagnosticDetails: `Lệnh "${callSql}" bị lỗi: ${errLine || 'Không xác định'}`,
+            expectedResult: lastExpectedResult,
+          };
+        }
+
+        if (expRun.results.length > 0) {
+          const expRes = expRun.results[expRun.results.length - 1];
+          const usrRes = usrRun.results[usrRun.results.length - 1];
+          if (!usrRes) {
+            expectedClone.close();
+            userClone.close();
+            return {
+              isCorrect: false,
+              message: `Test case ${i + 1} không trả về dữ liệu.`,
+              diagnosticDetails: `Khi chạy "${callSql}", đáp án trả về bảng dữ liệu nhưng bài làm của bạn không có kết quả SELECT.`,
+              expectedResult: expRes,
+            };
+          }
+          const cmp = compareQueryResults(
+            usrRes,
+            expRes,
+            Boolean(exercise.checkOrder),
+            Boolean(exercise.requireExactColumnNames)
+          );
+          if (!cmp.match) {
+            expectedClone.close();
+            userClone.close();
+            return {
+              isCorrect: false,
+              message: `Kết quả Test case ${i + 1} chưa khớp.`,
+              diagnosticDetails: `Test "${callSql}": ${cmp.details}`,
+              userResult: usrRes,
+              expectedResult: expRes,
+            };
+          }
+        }
+      }
+
+      // Final DB state verification via validationQuery if specified
+      if (exercise.validationQuery && exercise.validationQuery.trim()) {
+        const expCheck = runTSqlOnDbInstance(
+          expectedClone,
+          exercise.validationQuery,
+          exercise.database
+        );
+        const usrCheck = runTSqlOnDbInstance(
+          userClone,
+          exercise.validationQuery,
+          exercise.database
+        );
+        const expState = expCheck.results[expCheck.results.length - 1];
+        const usrState = usrCheck.results[usrCheck.results.length - 1];
+        if (expState) {
+          lastExpectedResult = expState;
+          if (!usrState) {
+            expectedClone.close();
+            userClone.close();
+            return {
+              isCorrect: false,
+              message: 'Không kiểm tra được trạng thái dữ liệu sau khi chạy.',
+              expectedResult: expState,
+            };
+          }
+          lastUserResult = usrState;
+          const cmpState = compareQueryResults(
+            usrState,
+            expState,
+            Boolean(exercise.checkOrder),
+            Boolean(exercise.requireExactColumnNames)
+          );
+          if (!cmpState.match) {
+            expectedClone.close();
+            userClone.close();
+            return {
+              isCorrect: false,
+              message: 'Trạng thái dữ liệu sau khi thực thi Thủ tục / Trigger chưa khớp.',
+              diagnosticDetails: cmpState.details,
+              userResult: usrState,
+              expectedResult: expState,
+            };
+          }
+        }
+      }
+
+      expectedClone.close();
+      userClone.close();
+      return {
+        isCorrect: true,
+        message: `Chính xác (${exercise.id.toUpperCase()}): Đã vượt qua toàn bộ ${calls.length} test case kiểm thử.`,
+        userResult: lastUserResult,
+        expectedResult: lastExpectedResult,
+      };
+    } catch (err: any) {
+      expectedClone.close();
+      userClone.close();
+      return {
+        isCorrect: false,
+        message: 'Lỗi hệ thống khi chấm bài Thủ tục / Hàm / Trigger.',
+        diagnosticDetails: err?.message || String(err),
+      };
+    }
+  }
 
   // Mode 1: DDL / DML state verification
   if (mode === 'dml_state' || mode === 'ddl_table') {

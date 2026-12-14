@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ChevronDown,
   ChevronRight,
@@ -9,6 +9,7 @@ import {
   BookOpen,
   ArrowRight,
   Eye,
+  Lock,
 } from 'lucide-react';
 import { Exercise, QueryResult, ValidationResult } from '@/types';
 import { MathText } from './MathText';
@@ -33,13 +34,34 @@ export const ExercisePromptBar: React.FC<ExercisePromptBarProps> = ({
   onNextExercise,
 }) => {
   const [collapsed, setCollapsed] = useState(false);
+  const [examMode, setExamMode] = useState(false);
   const [showExpected, setShowExpected] = useState(false);
   const [showHints, setShowHints] = useState(false);
+  const [revealedHints, setRevealedHints] = useState(1);
   const [showSolution, setShowSolution] = useState(false);
+
+  useEffect(() => {
+    setShowExpected(false);
+    setShowHints(false);
+    setRevealedHints(1);
+    setShowSolution(false);
+  }, [exercise?.id]);
 
   if (!exercise) {
     return null;
   }
+
+  const isLockedInExam = examMode && !validationResult?.isCorrect;
+
+  const toggleExamMode = () => {
+    const next = !examMode;
+    setExamMode(next);
+    if (next) {
+      setShowExpected(false);
+      setShowHints(false);
+      setShowSolution(false);
+    }
+  };
 
   return (
     <div className="shrink-0 bg-[#FFFFFF] dark:bg-[#0B0D10] border-b border-[#E5E7EB] dark:border-[#242933] text-[13px] text-[#111827] dark:text-[#F3F4F6]">
@@ -71,10 +93,24 @@ export const ExercisePromptBar: React.FC<ExercisePromptBarProps> = ({
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
           <button
-            onClick={() => setShowExpected(!showExpected)}
+            onClick={toggleExamMode}
+            title="Ẩn bảng liên quan, ẩn điều kiện chi tiết và khóa Gợi ý / Đáp án để tự làm như đi thi"
             className={`h-[28px] px-2.5 rounded-[6px] border text-[12px] font-medium inline-flex items-center gap-1.5 transition-colors ${
+              examMode
+                ? 'bg-[#2563EB] border-[#2563EB] text-white'
+                : 'bg-[#FFFFFF] dark:bg-[#0B0D10] border-[#E5E7EB] dark:border-[#242933] hover:bg-[#EFEFF1] dark:hover:bg-[#1B1F27]'
+            }`}
+          >
+            <Lock className="w-[12px] h-[12px]" />
+            <span>Chế độ Thi</span>
+          </button>
+
+          <button
+            onClick={() => !isLockedInExam && setShowExpected(!showExpected)}
+            disabled={isLockedInExam}
+            className={`h-[28px] px-2.5 rounded-[6px] border text-[12px] font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-45 disabled:cursor-not-allowed ${
               showExpected
                 ? 'bg-[#2563EB] border-[#2563EB] text-white'
                 : 'bg-[#FFFFFF] dark:bg-[#0B0D10] border-[#E5E7EB] dark:border-[#242933] hover:bg-[#EFEFF1] dark:hover:bg-[#1B1F27]'
@@ -85,8 +121,9 @@ export const ExercisePromptBar: React.FC<ExercisePromptBarProps> = ({
           </button>
 
           <button
-            onClick={() => setShowHints(!showHints)}
-            className={`h-[28px] px-2.5 rounded-[6px] border text-[12px] font-medium inline-flex items-center gap-1.5 transition-colors ${
+            onClick={() => !isLockedInExam && setShowHints(!showHints)}
+            disabled={isLockedInExam}
+            className={`h-[28px] px-2.5 rounded-[6px] border text-[12px] font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-45 disabled:cursor-not-allowed ${
               showHints
                 ? 'bg-[#2563EB] border-[#2563EB] text-white'
                 : 'bg-[#FFFFFF] dark:bg-[#0B0D10] border-[#E5E7EB] dark:border-[#242933] hover:bg-[#EFEFF1] dark:hover:bg-[#1B1F27]'
@@ -97,8 +134,9 @@ export const ExercisePromptBar: React.FC<ExercisePromptBarProps> = ({
           </button>
 
           <button
-            onClick={() => setShowSolution(!showSolution)}
-            className={`h-[28px] px-2.5 rounded-[6px] border text-[12px] font-medium inline-flex items-center gap-1.5 transition-colors ${
+            onClick={() => !isLockedInExam && setShowSolution(!showSolution)}
+            disabled={isLockedInExam}
+            className={`h-[28px] px-2.5 rounded-[6px] border text-[12px] font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-45 disabled:cursor-not-allowed ${
               showSolution
                 ? 'bg-[#2563EB] border-[#2563EB] text-white'
                 : 'bg-[#FFFFFF] dark:bg-[#0B0D10] border-[#E5E7EB] dark:border-[#242933] hover:bg-[#EFEFF1] dark:hover:bg-[#1B1F27]'
@@ -124,24 +162,36 @@ export const ExercisePromptBar: React.FC<ExercisePromptBarProps> = ({
         <div className="px-3.5 py-2.5 space-y-2.5 max-h-[240px] overflow-y-auto">
           <div className="space-y-1.5">
             <p className="text-[13px] text-[#111827] dark:text-[#F3F4F6] leading-[1.6]">
-              <MathText text={exercise.description} />
+              <MathText
+                text={
+                  examMode && exercise.businessPrompt
+                    ? exercise.businessPrompt
+                    : exercise.description
+                }
+              />
             </p>
-            <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#6B7280] dark:text-[#9CA3AF]">
-              <span>Bảng liên quan:</span>
-              {exercise.relatedTables.map((tbl) => (
-                <code
-                  key={tbl}
-                  className="font-mono text-[12px] text-[#111827] dark:text-[#F3F4F6] bg-[#F8F9FA] dark:bg-[#14171D] px-1.5 py-0.5 border border-[#E5E7EB] dark:border-[#242933] rounded-[6px]"
-                >
-                  {tbl}
-                </code>
-              ))}
-              {exercise.requirements.map((req, idx) => (
-                <span key={idx}>
-                  · <MathText text={req} />
-                </span>
-              ))}
-            </div>
+            {examMode ? (
+              <div className="text-[12px] text-[#6B7280] dark:text-[#9CA3AF]">
+                Đang bật Chế độ Thi: tự tra cứu bảng/cột ở Object Explorer bên trái.
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#6B7280] dark:text-[#9CA3AF]">
+                <span>Bảng liên quan:</span>
+                {exercise.relatedTables.map((tbl) => (
+                  <code
+                    key={tbl}
+                    className="font-mono text-[12px] text-[#111827] dark:text-[#F3F4F6] bg-[#F8F9FA] dark:bg-[#14171D] px-1.5 py-0.5 border border-[#E5E7EB] dark:border-[#242933] rounded-[6px]"
+                  >
+                    {tbl}
+                  </code>
+                ))}
+                {exercise.requirements.map((req, idx) => (
+                  <span key={idx}>
+                    · <MathText text={req} />
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Grading Diagnostic */}
@@ -228,19 +278,31 @@ export const ExercisePromptBar: React.FC<ExercisePromptBarProps> = ({
             </div>
           )}
 
-          {/* Hints */}
+          {/* Progressive Hints */}
           {showHints && (
-            <div className="p-3 rounded-[8px] bg-[#F8F9FA] dark:bg-[#14171D] border border-[#E5E7EB] dark:border-[#242933] space-y-1.5 text-[12.5px] leading-[1.6]">
-              {exercise.syntaxSummary.map((line, i) => (
-                <div key={`syn-${i}`} className="font-mono text-[12px] text-[#6B7280] dark:text-[#9CA3AF]">
-                  <MathText text={line} />
-                </div>
-              ))}
-              {exercise.hints.map((h, i) => (
+            <div className="p-3 rounded-[8px] bg-[#F8F9FA] dark:bg-[#14171D] border border-[#E5E7EB] dark:border-[#242933] space-y-2 text-[12.5px] leading-[1.6]">
+              {exercise.hints.slice(0, revealedHints).map((h, i) => (
                 <div key={`h-${i}`} className="text-[#111827] dark:text-[#E5E7EB]">
-                  {i + 1}. <MathText text={h} />
+                  Gợi ý {i + 1}: <MathText text={h} />
                 </div>
               ))}
+              {revealedHints >= exercise.hints.length &&
+                exercise.syntaxSummary.map((line, i) => (
+                  <div
+                    key={`syn-${i}`}
+                    className="font-mono text-[12px] text-[#6B7280] dark:text-[#9CA3AF]"
+                  >
+                    <MathText text={line} />
+                  </div>
+                ))}
+              {revealedHints < exercise.hints.length && (
+                <button
+                  onClick={() => setRevealedHints((c) => c + 1)}
+                  className="h-[26px] px-2.5 rounded-[6px] border border-[#E5E7EB] dark:border-[#242933] bg-[#FFFFFF] dark:bg-[#0B0D10] hover:border-[#2563EB] text-[11.5px] font-medium text-[#2563EB]"
+                >
+                  Mở gợi ý tiếp theo ({revealedHints}/{exercise.hints.length})
+                </button>
+              )}
             </div>
           )}
 
