@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { practiceExercises } from '../src/data/exercises';
+import { practiceExamSets } from '../src/data/practiceExams';
 import {
   evaluateExerciseSubmission,
   exportActiveDatabaseBinary,
@@ -28,11 +29,25 @@ async function verifyExercises(): Promise<void> {
   const failures: string[] = [];
 
   for (const ex of practiceExercises) {
+    assert.ok(
+      ex.businessPrompt && ex.businessPrompt.trim().length > 0,
+      `Expected businessPrompt on exercise ${ex.id}`
+    );
     const res = await evaluateExerciseSubmission(ex.solution, ex);
     if (res.isCorrect) {
       passed++;
     } else {
       failures.push(`${ex.id}: ${res.message} (${res.diagnosticDetails || 'no details'})`);
+    }
+  }
+
+  // Also verify every PracticeExamSet question solution passes auto-grading
+  for (const exam of practiceExamSets) {
+    for (const q of exam.questions) {
+      const res = await evaluateExerciseSubmission(q.exercise.solution, q.exercise);
+      if (!res.isCorrect) {
+        failures.push(`${exam.id} Q${q.number} (${q.exercise.id}): ${res.message} (${res.diagnosticDetails || ''})`);
+      }
     }
   }
 

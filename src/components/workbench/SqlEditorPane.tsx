@@ -109,6 +109,7 @@ interface SqlEditorPaneProps {
   onCursorChange: (pos: { line: number; col: number }) => void;
   activeExerciseId: string | null;
   runtimeMessages?: ConsoleMessage[];
+  paperExamMode?: boolean;
 }
 
 const lightHighlight = HighlightStyle.define([
@@ -197,6 +198,7 @@ export const SqlEditorPane = forwardRef<SqlEditorHandle, SqlEditorPaneProps>(
       onCursorChange,
       activeExerciseId,
       runtimeMessages,
+      paperExamMode = false,
     },
     ref
   ) => {
@@ -362,18 +364,26 @@ export const SqlEditorPane = forwardRef<SqlEditorHandle, SqlEditorPaneProps>(
       []
     );
 
-    const extensions = useMemo(
-      () => [
+    const extensions = useMemo(() => {
+      const base = [
         sql({
           dialect: TSQL_MSSQL_DIALECT,
-          schema: schemaDict,
+          schema: paperExamMode ? undefined : schemaDict,
           upperCaseKeywords: true,
         }),
         darkMode ? darkEditorTheme : lightEditorTheme,
         syntaxHighlighting(darkMode ? darkHighlight : lightHighlight),
-        lintGutter(),
-        sqlLinterExtension,
-        createSqlErrorLensExtension(darkMode, errorLensEnabled),
+      ];
+
+      if (!paperExamMode) {
+        base.push(
+          lintGutter(),
+          sqlLinterExtension,
+          createSqlErrorLensExtension(darkMode, errorLensEnabled)
+        );
+      }
+
+      base.push(
         Prec.highest(
           keymap.of([
             {
@@ -398,10 +408,11 @@ export const SqlEditorPane = forwardRef<SqlEditorHandle, SqlEditorPaneProps>(
               },
             },
           ])
-        ),
-      ],
-      [schemaDict, darkMode, sqlLinterExtension, errorLensEnabled]
-    );
+        )
+      );
+
+      return base;
+    }, [schemaDict, darkMode, sqlLinterExtension, errorLensEnabled, paperExamMode]);
 
     const handleJumpToFirstDiagnostic = useCallback(() => {
       const view = viewRef.current;
@@ -425,47 +436,55 @@ export const SqlEditorPane = forwardRef<SqlEditorHandle, SqlEditorPaneProps>(
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            {(diagMeta.errorCount > 0 || diagMeta.warningCount > 0) && (
-              <button
-                type="button"
-                onClick={handleJumpToFirstDiagnostic}
-                title="Nhảy tới dòng lỗi đầu tiên"
-                className={`h-[20px] px-2 rounded-[5px] border text-[11px] font-mono inline-flex items-center gap-1 cursor-pointer transition-colors ${
-                  diagMeta.errorCount > 0
-                    ? 'border-[#DC2626]/40 bg-[#DC2626]/10 text-[#DC2626] dark:border-[#F87171]/40 dark:bg-[#EF4444]/15 dark:text-[#FCA5A5] hover:bg-[#DC2626]/20'
-                    : 'border-[#D97706]/40 bg-[#D97706]/10 text-[#B45309] dark:border-[#FBBF24]/40 dark:bg-[#F59E0B]/15 dark:text-[#FCD34D] hover:bg-[#D97706]/20'
-                }`}
-              >
-                {diagMeta.errorCount > 0 ? (
-                  <AlertCircle className="w-[11px] h-[11px]" />
-                ) : (
-                  <AlertTriangle className="w-[11px] h-[11px]" />
+            {paperExamMode ? (
+              <span className="h-[20px] px-2 rounded-[5px] border border-[#2563EB]/40 bg-[#2563EB]/10 text-[11px] font-mono text-[#2563EB] dark:text-[#60A5FA] inline-flex items-center">
+                Thi viết tay · Đã tắt gợi ý &amp; báo lỗi
+              </span>
+            ) : (
+              <>
+                {(diagMeta.errorCount > 0 || diagMeta.warningCount > 0) && (
+                  <button
+                    type="button"
+                    onClick={handleJumpToFirstDiagnostic}
+                    title="Nhảy tới dòng lỗi đầu tiên"
+                    className={`h-[20px] px-2 rounded-[5px] border text-[11px] font-mono inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                      diagMeta.errorCount > 0
+                        ? 'border-[#DC2626]/40 bg-[#DC2626]/10 text-[#DC2626] dark:border-[#F87171]/40 dark:bg-[#EF4444]/15 dark:text-[#FCA5A5] hover:bg-[#DC2626]/20'
+                        : 'border-[#D97706]/40 bg-[#D97706]/10 text-[#B45309] dark:border-[#FBBF24]/40 dark:bg-[#F59E0B]/15 dark:text-[#FCD34D] hover:bg-[#D97706]/20'
+                    }`}
+                  >
+                    {diagMeta.errorCount > 0 ? (
+                      <AlertCircle className="w-[11px] h-[11px]" />
+                    ) : (
+                      <AlertTriangle className="w-[11px] h-[11px]" />
+                    )}
+                    <span>
+                      {diagMeta.errorCount > 0
+                        ? `${diagMeta.errorCount} lỗi`
+                        : `${diagMeta.warningCount} cảnh báo`}
+                    </span>
+                  </button>
                 )}
-                <span>
-                  {diagMeta.errorCount > 0
-                    ? `${diagMeta.errorCount} lỗi`
-                    : `${diagMeta.warningCount} cảnh báo`}
-                </span>
-              </button>
-            )}
 
-            <button
-              type="button"
-              onClick={toggleErrorLens}
-              title="Bật/tắt Error Lens (hiển thị lỗi ngay trên dòng SQL)"
-              className={`h-[20px] px-2 rounded-[5px] border text-[11px] font-sans inline-flex items-center gap-1 cursor-pointer transition-colors ${
-                errorLensEnabled
-                  ? 'border-[#DC2626]/40 bg-[#DC2626]/10 text-[#DC2626] dark:border-[#F87171]/40 dark:bg-[#EF4444]/15 dark:text-[#FCA5A5]'
-                  : 'border-[#E5E7EB] dark:border-[#242933] bg-transparent text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
-              }`}
-            >
-              {errorLensEnabled ? (
-                <Eye className="w-[11px] h-[11px]" />
-              ) : (
-                <EyeOff className="w-[11px] h-[11px]" />
-              )}
-              <span>Error Lens</span>
-            </button>
+                <button
+                  type="button"
+                  onClick={toggleErrorLens}
+                  title="Bật/tắt Error Lens (hiển thị lỗi ngay trên dòng SQL)"
+                  className={`h-[20px] px-2 rounded-[5px] border text-[11px] font-sans inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                    errorLensEnabled
+                      ? 'border-[#DC2626]/40 bg-[#DC2626]/10 text-[#DC2626] dark:border-[#F87171]/40 dark:bg-[#EF4444]/15 dark:text-[#FCA5A5]'
+                      : 'border-[#E5E7EB] dark:border-[#242933] bg-transparent text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
+                  }`}
+                >
+                  {errorLensEnabled ? (
+                    <Eye className="w-[11px] h-[11px]" />
+                  ) : (
+                    <EyeOff className="w-[11px] h-[11px]" />
+                  )}
+                  <span>Error Lens</span>
+                </button>
+              </>
+            )}
 
             <button
               onClick={() => {
@@ -509,7 +528,7 @@ export const SqlEditorPane = forwardRef<SqlEditorHandle, SqlEditorPaneProps>(
               highlightActiveLineGutter: true,
               highlightActiveLine: true,
               foldGutter: true,
-              autocompletion: true,
+              autocompletion: !paperExamMode,
               bracketMatching: true,
               closeBrackets: true,
               indentOnInput: true,

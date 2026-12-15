@@ -1,5 +1,6 @@
 import { Exercise } from '@/types';
 import { advancedPracticeExercises } from './advancedExercises';
+import { businessPromptsMap } from './businessPrompts';
 
 const basePracticeExercises: Exercise[] = [
   // =========================================================================
@@ -1758,6 +1759,9 @@ const basePracticeExercises: Exercise[] = [
 ];
 
 export const practiceExercises: Exercise[] = [
-  ...basePracticeExercises,
+  ...basePracticeExercises.map((ex) => ({
+    ...ex,
+    businessPrompt: ex.businessPrompt || businessPromptsMap[ex.id],
+  })),
   ...advancedPracticeExercises,
 ];

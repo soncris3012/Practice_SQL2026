@@ -96,6 +96,7 @@ export const SsmsWorkbench: React.FC = () => {
 
   // Exercise state
   const [activeExercise, setActiveExercise] = useState<Exercise | null>(practiceExercises[0]);
+  const [examMode, setExamMode] = useState(false);
   const [progressMap, setProgressMap] = useState<Record<string, ExerciseProgressItem>>({});
   const [validationResult, setValidationResult] = useState<ValidationResult | null>(null);
   const [expectedPreview, setExpectedPreview] = useState<QueryResult | null>(null);
@@ -300,11 +301,15 @@ export const SsmsWorkbench: React.FC = () => {
       const savedAttempt = progressMap[ex.id]?.lastSql;
       if (savedAttempt && savedAttempt.trim()) {
         setSqlCode(savedAttempt);
+      } else if (ex.starterSql) {
+        setSqlCode(ex.starterSql);
+      } else if (examMode) {
+        setSqlCode(`-- ${ex.id}\n\n`);
       } else {
         setSqlCode(`-- ${ex.id}: ${ex.title}\n-- Bảng: ${ex.relatedTables.join(', ')}\n\n`);
       }
     },
-    [handleSelectDb, progressMap]
+    [examMode, handleSelectDb, progressMap]
   );
 
   // Manual Save DB Snapshot
@@ -827,6 +832,8 @@ export const SsmsWorkbench: React.FC = () => {
                 }
                 validationResult={validationResult}
                 expectedPreview={expectedPreview}
+                examMode={examMode}
+                onToggleExamMode={() => setExamMode((prev) => !prev)}
                 onLoadSolutionToEditor={(sol) => setSqlCode(sol)}
                 onOpenChapterLesson={handleOpenChapterLesson}
                 onNextExercise={nextExercise ? () => handleSelectExercise(nextExercise) : undefined}
@@ -844,6 +851,7 @@ export const SsmsWorkbench: React.FC = () => {
                 onSaveDb={handleSaveDb}
                 onCursorChange={setCursorPos}
                 activeExerciseId={activeExercise?.id || null}
+                paperExamMode={Boolean(activeExercise) && examMode && !validationResult?.isCorrect}
               />
             </div>
 

@@ -19,6 +19,8 @@ interface ExercisePromptBarProps {
   isPassed: boolean;
   validationResult: ValidationResult | null;
   expectedPreview: QueryResult | null;
+  examMode?: boolean;
+  onToggleExamMode?: () => void;
   onLoadSolutionToEditor: (sql: string) => void;
   onOpenChapterLesson: (chapterId: string) => void;
   onNextExercise?: () => void;
@@ -29,12 +31,15 @@ export const ExercisePromptBar: React.FC<ExercisePromptBarProps> = ({
   isPassed,
   validationResult,
   expectedPreview,
+  examMode: controlledExamMode,
+  onToggleExamMode,
   onLoadSolutionToEditor,
   onOpenChapterLesson,
   onNextExercise,
 }) => {
   const [collapsed, setCollapsed] = useState(false);
-  const [examMode, setExamMode] = useState(false);
+  const [localExamMode, setLocalExamMode] = useState(false);
+  const examMode = controlledExamMode ?? localExamMode;
   const [showExpected, setShowExpected] = useState(false);
   const [showHints, setShowHints] = useState(false);
   const [revealedHints, setRevealedHints] = useState(1);
@@ -55,7 +60,8 @@ export const ExercisePromptBar: React.FC<ExercisePromptBarProps> = ({
 
   const toggleExamMode = () => {
     const next = !examMode;
-    setExamMode(next);
+    if (onToggleExamMode) onToggleExamMode();
+    else setLocalExamMode(next);
     if (next) {
       setShowExpected(false);
       setShowHints(false);

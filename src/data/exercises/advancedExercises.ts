@@ -756,4 +756,368 @@ export const advancedPracticeExercises: Exercise[] = [
       'CREATE TRIGGER trg_MuonSach ON PhieuMuon\nAFTER INSERT\nAS\nBEGIN\n  SET NOCOUNT ON;\n  UPDATE Sach\n  SET SoLuongTon = Sach.SoLuongTon - 1\n  FROM Sach\n  JOIN inserted ins ON Sach.MaSach = ins.MaSach;\nEND;',
     explanation: 'Trigger cập nhật bảng cha (Sach) khi phát sinh bản ghi mới ở bảng giao dịch (PhieuMuon).',
   },
+
+  // =========================================================================
+  // PHẦN 8: CÂU 4–5 KẾT HỢP NÂNG CAO (EX-81 -> EX-86)
+  // =========================================================================
+  {
+    id: 'EX-81',
+    chapterId: 'chuong-12',
+    chapterLabel: 'Ch.12 (T-SQL Nâng cao)',
+    category: 'Thủ tục, Hàm & Trigger (T-SQL)',
+    title: 'Thủ tục lọc sinh viên giỏi theo khoa và ngưỡng điểm',
+    level: 'Nâng cao',
+    topic: 'PROC / JOIN / GROUP BY / HAVING',
+    database: 'QL_SinhVien',
+    gradingMode: 'procedural',
+    tier: 'tier4_procedural',
+    exerciseKind: 'procedure',
+    description:
+      'Viết thủ tục sp_SV_DatNguongKhoa(@MaKhoa VARCHAR(10), @MinDiem DECIMAL(4,2)) trả về MaSV, HoTen, DiemTB (làm tròn 2 chữ số) của các sinh viên thuộc khoa @MaKhoa có điểm trung bình đạt từ @MinDiem trở lên (sắp xếp DiemTB giảm dần, MaSV tăng dần).',
+    businessPrompt:
+      'Xây dựng thủ tục sp_SV_DatNguongKhoa nhận mã khoa và ngưỡng điểm tối thiểu; trả về mã sinh viên, họ tên và điểm trung bình (làm tròn 2 số thập phân) của những sinh viên thuộc khoa đó đạt từ ngưỡng điểm trở lên.',
+    relatedTables: ['SinhVien', 'Lop', 'KetQua'],
+    requirements: [
+      'Nối SinhVien -> Lop -> KetQua để lọc theo MaKhoa',
+      'Dùng GROUP BY sv.MaSV, sv.HoTen và HAVING AVG(kq.DiemThi) >= @MinDiem',
+    ],
+    syntaxSummary: [
+      'CREATE PROC sp_SV_DatNguongKhoa(@MaKhoa VARCHAR(10), @MinDiem DECIMAL(4,2)) AS BEGIN SELECT ... JOIN ... WHERE l.MaKhoa = @MaKhoa GROUP BY ... HAVING AVG(...) >= @MinDiem ORDER BY ...; END;',
+    ],
+    testCalls: [
+      "EXEC sp_SV_DatNguongKhoa 'CNTT', 8.0;",
+      "EXEC sp_SV_DatNguongKhoa 'HTTT', 7.0;",
+    ],
+    validationQuery: '',
+    checkOrder: true,
+    requireExactColumnNames: true,
+    hints: [
+      'Cần nối 3 bảng: SinhVien với Lop (lấy MaKhoa) và KetQua (lấy DiemThi).',
+      'Điều kiện MaKhoa lọc trong WHERE, còn điều kiện AVG(DiemThi) >= @MinDiem phải đặt ở HAVING.',
+    ],
+    solution:
+      'CREATE PROCEDURE sp_SV_DatNguongKhoa(@MaKhoa VARCHAR(10), @MinDiem DECIMAL(4,2))\nAS\nBEGIN\n  SELECT sv.MaSV, sv.HoTen, ROUND(AVG(kq.DiemThi), 2) AS DiemTB\n  FROM SinhVien sv\n  JOIN Lop l ON sv.MaLop = l.MaLop\n  JOIN KetQua kq ON sv.MaSV = kq.MaSV\n  WHERE l.MaKhoa = @MaKhoa\n  GROUP BY sv.MaSV, sv.HoTen\n  HAVING AVG(kq.DiemThi) >= @MinDiem\n  ORDER BY DiemTB DESC, sv.MaSV ASC;\nEND;',
+    explanation: 'Kết hợp Stored Procedure nhiều tham số với JOIN 3 bảng và GROUP BY/HAVING.',
+  },
+  {
+    id: 'EX-82',
+    chapterId: 'chuong-12',
+    chapterLabel: 'Ch.12 (T-SQL Nâng cao)',
+    category: 'Thủ tục, Hàm & Trigger (T-SQL)',
+    title: 'Thủ tục đồng bộ tổng tiền hóa đơn từ chi tiết',
+    level: 'Nâng cao',
+    topic: 'PROC / UPDATE / Subquery / RAISERROR',
+    database: 'QL_BanHang',
+    gradingMode: 'procedural',
+    tier: 'tier4_procedural',
+    exerciseKind: 'procedure',
+    description:
+      'Viết thủ tục sp_DongBoTongTien(@MaHD VARCHAR(10)): nếu @MaHD chưa tồn tại trong HoaDon thì RAISERROR; ngược lại tính tổng SUM(SoLuong * DonGia) từ CTHoaDon (dùng ISNULL về 0) và cập nhật vào cột TongTien của HoaDon.',
+    businessPrompt:
+      'Xây dựng thủ tục sp_DongBoTongTien nhận mã hóa đơn. Nếu mã hóa đơn không tồn tại thì báo lỗi; ngược lại tính lại tổng tiền thực tế từ các mặt hàng đã mua và cập nhật vào hóa đơn tương ứng.',
+    relatedTables: ['HoaDon', 'CTHoaDon'],
+    requirements: ['Kiểm tra NOT EXISTS trong HoaDon', 'Cập nhật TongTien = ISNULL((SELECT SUM(SoLuong * DonGia) ...), 0)'],
+    syntaxSummary: [
+      'UPDATE HoaDon SET TongTien = ISNULL((SELECT SUM(SoLuong * DonGia) FROM CTHoaDon WHERE MaHD = @MaHD), 0) WHERE MaHD = @MaHD;',
+    ],
+    testCalls: [
+      "EXEC sp_DongBoTongTien 'HD_AO';",
+      "EXEC sp_DongBoTongTien 'HD01';",
+    ],
+    validationQuery: "SELECT MaHD, TongTien FROM HoaDon WHERE MaHD = 'HD01';",
+    requireExactColumnNames: true,
+    hints: [
+      'Kiểm tra tồn tại @MaHD trong HoaDon trước bằng IF NOT EXISTS.',
+      'Gán biến @tong hoặc dùng truy vấn con trong UPDATE HoaDon SET TongTien = ...',
+    ],
+    solution:
+      "CREATE PROCEDURE sp_DongBoTongTien(@MaHD VARCHAR(10))\nAS\nBEGIN\n  IF NOT EXISTS (SELECT 1 FROM HoaDon WHERE MaHD = @MaHD)\n  BEGIN\n    RAISERROR(N'Hóa đơn không tồn tại!', 16, 1);\n    RETURN;\n  END;\n  DECLARE @tong DECIMAL(18,2);\n  SELECT @tong = SUM(SoLuong * DonGia) FROM CTHoaDon WHERE MaHD = @MaHD;\n  UPDATE HoaDon SET TongTien = ISNULL(@tong, 0) WHERE MaHD = @MaHD;\nEND;",
+    explanation: 'Mẫu thủ tục xử lý đồng bộ dữ liệu tổng hợp thường xuất hiện ở câu 4–5 đề thi.',
+  },
+  {
+    id: 'EX-83',
+    chapterId: 'chuong-12',
+    chapterLabel: 'Ch.12 (T-SQL Nâng cao)',
+    category: 'Thủ tục, Hàm & Trigger (T-SQL)',
+    title: 'Hàm tính ĐTB tích lũy theo số tín chỉ của sinh viên',
+    level: 'Nâng cao',
+    topic: 'Scalar Function / Weighted AVG',
+    database: 'QL_SinhVien',
+    gradingMode: 'procedural',
+    tier: 'tier4_procedural',
+    exerciseKind: 'function',
+    description:
+      'Viết Scalar Function fn_DiemTB_TinChi(@MaSV VARCHAR(10)) trả về DECIMAL(4,2) là điểm trung bình tích lũy lần thi = 1 theo công thức SUM(DiemThi * SoTinChi) / SUM(SoTinChi) làm tròn 2 chữ số (chưa thi môn nào trả về 0).',
+    businessPrompt:
+      'Viết hàm fn_DiemTB_TinChi nhận mã sinh viên, tính điểm trung bình có nhân hệ số tín chỉ ở lần thi thứ nhất (làm tròn 2 chữ số thập phân; nếu chưa có điểm thì trả về 0).',
+    relatedTables: ['KetQua', 'MonHoc'],
+    requirements: ['Lọc LanThi = 1', 'Dùng ISNULL(..., 0) để xử lý sinh viên chưa có điểm'],
+    syntaxSummary: [
+      'SELECT @tb = ROUND(SUM(kq.DiemThi * mh.SoTinChi) * 1.0 / SUM(mh.SoTinChi), 2) FROM KetQua kq JOIN MonHoc mh ON kq.MaMH = mh.MaMH WHERE kq.MaSV = @MaSV AND kq.LanThi = 1;',
+    ],
+    testCalls: [
+      "SELECT MaSV, HoTen, dbo.fn_DiemTB_TinChi(MaSV) AS DiemTB FROM SinhVien ORDER BY MaSV;",
+    ],
+    validationQuery: '',
+    checkOrder: true,
+    requireExactColumnNames: true,
+    hints: [
+      'Kết nối KetQua với MonHoc để nhân DiemThi * SoTinChi.',
+      'Nhân 1.0 trước khi chia SUM(SoTinChi) rồi bọc ISNULL(@tb, 0).',
+    ],
+    solution:
+      'CREATE FUNCTION fn_DiemTB_TinChi(@MaSV VARCHAR(10))\nRETURNS DECIMAL(4,2)\nAS\nBEGIN\n  DECLARE @tb DECIMAL(4,2);\n  SELECT @tb = ROUND(SUM(kq.DiemThi * mh.SoTinChi) * 1.0 / SUM(mh.SoTinChi), 2)\n  FROM KetQua kq\n  JOIN MonHoc mh ON kq.MaMH = mh.MaMH\n  WHERE kq.MaSV = @MaSV AND kq.LanThi = 1;\n  RETURN ISNULL(@tb, 0);\nEND;',
+    explanation: 'Hàm vô hướng đóng gói logic tính ĐTB tín chỉ giúp tái sử dụng ngay trong câu SELECT.',
+  },
+  {
+    id: 'EX-84',
+    chapterId: 'chuong-12',
+    chapterLabel: 'Ch.12 (T-SQL Nâng cao)',
+    category: 'Thủ tục, Hàm & Trigger (T-SQL)',
+    title: 'Hàm bảng nhiều câu lệnh lọc khách hàng VIP',
+    level: 'Nâng cao',
+    topic: 'Multi-statement TVF (@Table)',
+    database: 'QL_BanHang',
+    gradingMode: 'procedural',
+    tier: 'tier4_procedural',
+    exerciseKind: 'function',
+    description:
+      "Viết Multi-statement Table-Valued Function fn_KhachVIP(@MinChiTieu DECIMAL(18,2)) RETURNS @KQ TABLE (MaKH VARCHAR(10), TenKH NVARCHAR(100), TongChiTieu DECIMAL(18,2)) đưa vào @KQ những khách hàng có tổng TongTien hóa đơn 'Đã thanh toán' >= @MinChiTieu.",
+    businessPrompt:
+      'Xây dựng hàm trả về bảng nhiều câu lệnh fn_KhachVIP nhận ngưỡng chi tiêu tối thiểu, trả về danh sách mã khách hàng, tên khách hàng và tổng tiền các đơn đã thanh toán đạt từ ngưỡng đó trở lên.',
+    relatedTables: ['KhachHang', 'HoaDon'],
+    requirements: ['Dùng RETURNS @KQ TABLE (...) AS BEGIN INSERT INTO @KQ ... RETURN; END'],
+    syntaxSummary: [
+      'CREATE FUNCTION fn_Ten(@p Kieu) RETURNS @KQ TABLE (...) AS BEGIN INSERT INTO @KQ SELECT ...; RETURN; END;',
+    ],
+    testCalls: ["SELECT * FROM dbo.fn_KhachVIP(20000000) ORDER BY TongChiTieu DESC, MaKH ASC;"],
+    validationQuery: '',
+    checkOrder: true,
+    requireExactColumnNames: true,
+    hints: [
+      'Khai báo biến bảng trả về RETURNS @KQ TABLE (MaKH VARCHAR(10), TenKH NVARCHAR(100), TongChiTieu DECIMAL(18,2)).',
+      "Trong BEGIN ... END thực hiện INSERT INTO @KQ SELECT ... WHERE hd.TrangThai = N'Đã thanh toán' GROUP BY ... HAVING SUM(...) >= @MinChiTieu rồi RETURN;.",
+    ],
+    solution:
+      "CREATE FUNCTION fn_KhachVIP(@MinChiTieu DECIMAL(18,2))\nRETURNS @KQ TABLE (MaKH VARCHAR(10), TenKH NVARCHAR(100), TongChiTieu DECIMAL(18,2))\nAS\nBEGIN\n  INSERT INTO @KQ\n  SELECT kh.MaKH, kh.TenKH, SUM(hd.TongTien)\n  FROM KhachHang kh\n  JOIN HoaDon hd ON kh.MaKH = hd.MaKH\n  WHERE hd.TrangThai = N'Đã thanh toán'\n  GROUP BY kh.MaKH, kh.TenKH\n  HAVING SUM(hd.TongTien) >= @MinChiTieu;\n  RETURN;\nEND;",
+    explanation: 'Multi-statement TVF kết hợp khai báo cấu trúc bảng trả về tường minh với INSERT INTO @KQ.',
+  },
+  {
+    id: 'EX-85',
+    chapterId: 'chuong-13',
+    chapterLabel: 'Ch.13 (Trigger đa dòng)',
+    category: 'Thủ tục, Hàm & Trigger (T-SQL)',
+    title: 'Trigger đa dòng: Chặn bán vượt tồn kho & trừ kho',
+    level: 'Nâng cao',
+    topic: 'TRIGGER / inserted / Đa dòng',
+    database: 'QL_BanHang',
+    gradingMode: 'procedural',
+    tier: 'tier4_procedural',
+    exerciseKind: 'trigger',
+    description:
+      'Viết Trigger trg_KiemTraVaTruKho trên CTHoaDon (AFTER INSERT): nếu có mặt hàng trong inserted có ins.SoLuong > SanPham.SoLuongTon thì RAISERROR và ROLLBACK TRANSACTION; ngược lại cập nhật giảm SoLuongTon bằng JOIN inserted (đảm bảo chạy đúng khi chèn nhiều dòng cùng lúc).',
+    businessPrompt:
+      'Xây dựng Trigger khi thêm chi tiết hóa đơn: kiểm tra nếu số lượng đặt mua của mặt hàng bất kỳ vượt quá tồn kho hiện tại thì báo lỗi và hủy giao dịch; nếu đủ hàng thì trừ tồn kho tương ứng (xử lý được khi thêm nhiều mặt hàng cùng lúc).',
+    relatedTables: ['CTHoaDon', 'SanPham'],
+    requirements: [
+      'Không gán đơn lẻ DECLARE @sl ... = (SELECT ... FROM inserted)',
+      'Dùng IF EXISTS (... JOIN inserted ...) + UPDATE SanPham ... FROM SanPham JOIN inserted ...',
+    ],
+    syntaxSummary: [
+      'IF EXISTS (SELECT 1 FROM inserted ins JOIN SanPham sp ON ins.MaSP = sp.MaSP WHERE ins.SoLuong > sp.SoLuongTon) ...',
+      'UPDATE SanPham SET SoLuongTon = SanPham.SoLuongTon - ins.SoLuong FROM SanPham JOIN inserted ins ON SanPham.MaSP = ins.MaSP;',
+    ],
+    testCalls: [
+      "INSERT INTO CTHoaDon (MaHD, MaSP, SoLuong, DonGia) VALUES ('HD02', 'SP01', 9999, 38000000);",
+      "INSERT INTO CTHoaDon (MaHD, MaSP, SoLuong, DonGia) VALUES ('HD02', 'SP01', 1, 38000000), ('HD02', 'SP02', 2, 11500000);",
+    ],
+    validationQuery: "SELECT MaSP, SoLuongTon FROM SanPham WHERE MaSP IN ('SP01', 'SP02') ORDER BY MaSP;",
+    checkOrder: true,
+    requireExactColumnNames: true,
+    hints: [
+      'Bước 1: Dùng IF EXISTS nối bảng inserted với SanPham theo MaSP kiểm tra ins.SoLuong > sp.SoLuongTon.',
+      'Bước 2: Cập nhật trừ tồn kho qua UPDATE ... FROM SanPham JOIN inserted.',
+    ],
+    solution:
+      "CREATE TRIGGER trg_KiemTraVaTruKho ON CTHoaDon\nAFTER INSERT\nAS\nBEGIN\n  IF EXISTS (\n    SELECT 1 FROM inserted ins\n    JOIN SanPham sp ON ins.MaSP = sp.MaSP\n    WHERE ins.SoLuong > sp.SoLuongTon\n  )\n  BEGIN\n    RAISERROR(N'Số lượng đặt vượt quá tồn kho!', 16, 1);\n    ROLLBACK TRANSACTION;\n    RETURN;\n  END;\n  UPDATE SanPham\n  SET SoLuongTon = SanPham.SoLuongTon - ins.SoLuong\n  FROM SanPham\n  JOIN inserted ins ON SanPham.MaSP = ins.MaSP;\nEND;",
+    explanation: 'Khi thi viết tay, việc dùng JOIN inserted thay vì gán biến vô hướng giúp trigger xử lý chuẩn ngay cả khi INSERT nhiều dòng cùng lúc.',
+  },
+  {
+    id: 'EX-86',
+    chapterId: 'chuong-13',
+    chapterLabel: 'Ch.13 (Trigger hoàn kho)',
+    category: 'Thủ tục, Hàm & Trigger (T-SQL)',
+    title: 'Trigger AFTER DELETE hoàn trả tồn kho (deleted)',
+    level: 'Trung bình',
+    topic: 'CREATE TRIGGER / deleted',
+    database: 'QL_BanHang',
+    gradingMode: 'procedural',
+    tier: 'tier4_procedural',
+    exerciseKind: 'trigger',
+    description:
+      'Viết Trigger trg_HoanTonKhoKhiXoa trên CTHoaDon (AFTER DELETE) sử dụng bảng ảo deleted để cộng trả lại SoLuongTon cho các sản phẩm bị xóa khỏi chi tiết hóa đơn.',
+    businessPrompt:
+      'Xây dựng Trigger tự động hoàn trả lại số lượng tồn kho cho sản phẩm khi một dòng chi tiết hóa đơn bị xóa khỏi đơn hàng.',
+    relatedTables: ['CTHoaDon', 'SanPham'],
+    requirements: ['Đặt trigger AFTER DELETE trên CTHoaDon', 'Nối SanPham với deleted theo MaSP'],
+    syntaxSummary: [
+      'UPDATE SanPham SET SoLuongTon = SanPham.SoLuongTon + del.SoLuong FROM SanPham JOIN deleted del ON SanPham.MaSP = del.MaSP;',
+    ],
+    testCalls: ["DELETE FROM CTHoaDon WHERE MaHD = 'HD01' AND MaSP = 'SP01';"],
+    validationQuery: "SELECT MaSP, SoLuongTon FROM SanPham WHERE MaSP = 'SP01';",
+    requireExactColumnNames: true,
+    hints: [
+      'Dùng AFTER DELETE trên CTHoaDon và bảng ảo deleted.',
+      'Cộng lại SoLuongTon + del.SoLuong qua JOIN deleted del ON SanPham.MaSP = del.MaSP.',
+    ],
+    solution:
+      'CREATE TRIGGER trg_HoanTonKhoKhiXoa ON CTHoaDon\nAFTER DELETE\nAS\nBEGIN\n  SET NOCOUNT ON;\n  UPDATE SanPham\n  SET SoLuongTon = SanPham.SoLuongTon + del.SoLuong\n  FROM SanPham\n  JOIN deleted del ON SanPham.MaSP = del.MaSP;\nEND;',
+    explanation: 'Bảng ảo deleted lưu các dòng vừa bị xóa khỏi CTHoaDon.',
+  },
+
+  // =========================================================================
+  // PHẦN 9: SỬA LỖI VIẾT TAY PHÒNG THI (EX-87 -> EX-90)
+  // =========================================================================
+  {
+    id: 'EX-87',
+    chapterId: 'chuong-10',
+    chapterLabel: 'Ôn thi Soát lỗi',
+    category: 'Sửa lỗi viết tay (Phòng thi)',
+    title: 'Sửa lỗi GROUP BY thiếu cột và AVG trong WHERE',
+    level: 'Trung bình',
+    topic: 'GROUP BY / HAVING Trap',
+    database: 'QL_SinhVien',
+    tier: 'tier3_blind',
+    exerciseKind: 'query',
+    description:
+      'Đoạn SQL trong Editor có 2 lỗi viết tay kinh điển khi thống kê sinh viên đạt ĐTB >= 8.0 (MaSV, HoTen, DiemTB làm tròn 2 chữ số, sắp xếp DiemTB giảm dần). Hãy tự đọc bằng mắt và sửa lại cho đúng chuẩn.',
+    businessPrompt:
+      'Tìm và sửa toàn bộ lỗi sai trong truy vấn thống kê mã sinh viên, họ tên và điểm trung bình (làm tròn 2 chữ số, đặt tên DiemTB) của các sinh viên đạt điểm trung bình >= 8.0 (sắp xếp giảm dần theo DiemTB).',
+    starterSql:
+      '-- Đoạn code dưới đây bị sai 2 chỗ rất hay gặp khi viết tay trên giấy:\nSELECT sv.MaSV, sv.HoTen, ROUND(AVG(kq.DiemThi), 2) AS DiemTB\nFROM SinhVien sv\nJOIN KetQua kq ON sv.MaSV = kq.MaSV\nWHERE AVG(kq.DiemThi) >= 8.0\nGROUP BY sv.MaSV\nORDER BY DiemTB DESC;',
+    relatedTables: ['SinhVien', 'KetQua'],
+    requirements: ['Đưa AVG(kq.DiemThi) >= 8.0 sang HAVING', 'Bổ sung sv.HoTen vào GROUP BY'],
+    syntaxSummary: ['GROUP BY sv.MaSV, sv.HoTen HAVING AVG(kq.DiemThi) >= 8.0'],
+    validationQuery:
+      'SELECT sv.MaSV, sv.HoTen, ROUND(AVG(kq.DiemThi), 2) AS DiemTB FROM SinhVien sv JOIN KetQua kq ON sv.MaSV = kq.MaSV GROUP BY sv.MaSV, sv.HoTen HAVING AVG(kq.DiemThi) >= 8.0 ORDER BY DiemTB DESC;',
+    checkOrder: true,
+    requireExactColumnNames: true,
+    hints: [
+      'Lỗi 1: Hàm tổng hợp AVG(...) không được nằm trong mệnh đề WHERE.',
+      'Lỗi 2: Mọi cột không nằm trong hàm tổng hợp ở SELECT (sv.HoTen) đều phải liệt kê trong GROUP BY.',
+    ],
+    solution:
+      'SELECT sv.MaSV, sv.HoTen, ROUND(AVG(kq.DiemThi), 2) AS DiemTB\nFROM SinhVien sv\nJOIN KetQua kq ON sv.MaSV = kq.MaSV\nGROUP BY sv.MaSV, sv.HoTen\nHAVING AVG(kq.DiemThi) >= 8.0\nORDER BY DiemTB DESC;',
+    explanation: 'Hai lỗi sai kinh điển nhất khi viết tay: nhầm WHERE thành HAVING và quên liệt kê đủ cột không tổng hợp ở GROUP BY.',
+  },
+  {
+    id: 'EX-88',
+    chapterId: 'chuong-10',
+    chapterLabel: 'Ôn thi Soát lỗi',
+    category: 'Sửa lỗi viết tay (Phòng thi)',
+    title: 'Sửa lỗi so sánh = NULL và bẫy NOT IN với NULL',
+    level: 'Trung bình',
+    topic: 'IS NULL / NOT EXISTS Trap',
+    database: 'QL_ThuVien',
+    tier: 'tier3_blind',
+    exerciseKind: 'query',
+    description:
+      'Đoạn SQL trong Editor tìm phiếu mượn chưa trả sách (NgayTra NULL) nhưng dùng sai toán tử `= NULL` và sai điều kiện sắp xếp. Hãy sửa lại cho đúng (MaPM, MaDG, MaSach, NgayMuon, xếp tăng dần theo MaPM).',
+    businessPrompt:
+      'Tìm và sửa lỗi trong truy vấn liệt kê mã phiếu mượn, mã độc giả, mã sách và ngày mượn của các phiếu chưa trả sách (ngày trả đang trống), sắp xếp theo mã phiếu tăng dần.',
+    starterSql:
+      '-- Đoạn code dưới đây bị mất điểm viết tay vì lỗi so sánh NULL:\nSELECT MaPM, MaDG, MaSach, NgayMuon\nFROM PhieuMuon\nWHERE NgayTra = NULL\nORDER BY MaPM ASC;',
+    relatedTables: ['PhieuMuon'],
+    requirements: ['Đổi = NULL thành IS NULL'],
+    syntaxSummary: ['WHERE NgayTra IS NULL'],
+    validationQuery: 'SELECT MaPM, MaDG, MaSach, NgayMuon FROM PhieuMuon WHERE NgayTra IS NULL ORDER BY MaPM ASC;',
+    checkOrder: true,
+    requireExactColumnNames: true,
+    hints: ['Trong SQL, phép so sánh = NULL luôn trả về UNKNOWN; phải viết NgayTra IS NULL.'],
+    solution:
+      'SELECT MaPM, MaDG, MaSach, NgayMuon\nFROM PhieuMuon\nWHERE NgayTra IS NULL\nORDER BY MaPM ASC;',
+    explanation: 'Viết = NULL khi đi thi là lỗi mất điểm trực tiếp ở cả câu truy vấn lẫn Trigger.',
+  },
+  {
+    id: 'EX-89',
+    chapterId: 'chuong-12',
+    chapterLabel: 'Ôn thi Soát lỗi',
+    category: 'Sửa lỗi viết tay (Phòng thi)',
+    title: 'Sửa lỗi cú pháp Stored Procedure thiếu AS / BEGIN / @',
+    level: 'Trung bình',
+    topic: 'CREATE PROC Syntax Check',
+    database: 'QL_SinhVien',
+    gradingMode: 'procedural',
+    tier: 'tier4_procedural',
+    exerciseKind: 'procedure',
+    description:
+      'Sửa lại Stored Procedure sp_ThemMonHoc(@MaMH VARCHAR(10), @TenMH NVARCHAR(100), @SoTinChi INT) bị sai cú pháp viết tay (thiếu AS, thiếu BEGIN...END cho nhánh IF, thiếu @ trước tham số trong VALUES).',
+    businessPrompt:
+      'Đọc kỹ và sửa toàn bộ lỗi cú pháp T-SQL trong thủ tục sp_ThemMonHoc (kiểm tra trùng mã môn học trước khi thêm mới).',
+    starterSql:
+      "-- Đoạn code thủ tục này đang thiếu AS, thiếu BEGIN..END cho IF và thiếu dấu @ ở VALUES:\nCREATE PROC sp_ThemMonHoc(@MaMH VARCHAR(10), @TenMH NVARCHAR(100), @SoTinChi INT)\nBEGIN\n  IF EXISTS (SELECT 1 FROM MonHoc WHERE MaMH = @MaMH)\n    RAISERROR(N'Mã môn học đã tồn tại!', 16, 1);\n    RETURN;\n  INSERT INTO MonHoc(MaMH, TenMH, SoTinChi) VALUES (MaMH, TenMH, @SoTinChi);\nEND;",
+    relatedTables: ['MonHoc'],
+    requirements: [
+      'Thêm từ khóa AS trước BEGIN thân thủ tục',
+      'Bọc RAISERROR + RETURN trong BEGIN ... END của IF',
+      'Thêm tiền tố @ cho @MaMH, @TenMH ở VALUES',
+    ],
+    syntaxSummary: ['CREATE PROC Ten(@p Kieu) AS BEGIN IF ... BEGIN ... END ... END;'],
+    testCalls: [
+      "EXEC sp_ThemMonHoc 'CSDL', N'Trùng', 3;",
+      "EXEC sp_ThemMonHoc 'SQL99', N'Thực hành SQL', 3;",
+    ],
+    validationQuery: "SELECT MaMH, TenMH, SoTinChi FROM MonHoc WHERE MaMH = 'SQL99';",
+    requireExactColumnNames: true,
+    hints: [
+      'Sau danh sách tham số (...) của CREATE PROC bắt buộc phải có từ khóa AS trước BEGIN.',
+      'Nhánh IF có 2 lệnh (RAISERROR và RETURN) nên bắt buộc phải bọc trong BEGIN ... END, nếu không RETURN luôn chạy cả khi không lỗi!',
+      'Tham số trong VALUES phải viết đủ dấu @: @MaMH, @TenMH, @SoTinChi.',
+    ],
+    solution:
+      "CREATE PROC sp_ThemMonHoc(@MaMH VARCHAR(10), @TenMH NVARCHAR(100), @SoTinChi INT)\nAS\nBEGIN\n  IF EXISTS (SELECT 1 FROM MonHoc WHERE MaMH = @MaMH)\n  BEGIN\n    RAISERROR(N'Mã môn học đã tồn tại!', 16, 1);\n    RETURN;\n  END;\n  INSERT INTO MonHoc(MaMH, TenMH, SoTinChi) VALUES (@MaMH, @TenMH, @SoTinChi);\nEND;",
+    explanation: 'Quên BEGIN...END sau IF khiến lệnh RETURN thực thi vô điều kiện; quên AS hoặc dấu @ cũng là lỗi phổ biến khi viết tay.',
+  },
+  {
+    id: 'EX-90',
+    chapterId: 'chuong-13',
+    chapterLabel: 'Ôn thi Soát lỗi',
+    category: 'Sửa lỗi viết tay (Phòng thi)',
+    title: 'Sửa lỗi Trigger viết nhầm NEW thành inserted và thiếu ROLLBACK',
+    level: 'Nâng cao',
+    topic: 'TRIGGER T-SQL vs SQLite',
+    database: 'QL_SinhVien',
+    gradingMode: 'procedural',
+    tier: 'tier4_procedural',
+    exerciseKind: 'trigger',
+    description:
+      'Sửa lại Trigger trg_ChanHocBongAm trên bảng SinhVien (AFTER INSERT) bị viết sai sang cú pháp không phải SQL Server (nhầm thứ tự ON/AFTER, thiếu bảng ảo inserted và thiếu ROLLBACK TRANSACTION).',
+    businessPrompt:
+      'Tìm và sửa toàn bộ lỗi trong Trigger trg_ChanHocBongAm để chặn thao tác thêm sinh viên nếu HocBong < 0 theo đúng cú pháp chuẩn SQL Server.',
+    starterSql:
+      "-- Trigger này viết sai thứ tự ON, nhầm NEW của SQLite và thiếu ROLLBACK:\nCREATE TRIGGER trg_ChanHocBongAm AFTER INSERT ON SinhVien\nAS\nBEGIN\n  IF (NEW.HocBong < 0)\n  BEGIN\n    RAISERROR(N'Học bổng không được âm!', 16, 1);\n  END;\nEND;",
+    relatedTables: ['SinhVien'],
+    requirements: [
+      'Đặt ON SinhVien trước AFTER INSERT',
+      'Kiểm tra IF EXISTS (SELECT 1 FROM inserted WHERE HocBong < 0)',
+      'Thêm ROLLBACK TRANSACTION sau RAISERROR',
+    ],
+    syntaxSummary: [
+      'CREATE TRIGGER Ten ON Bang AFTER INSERT AS BEGIN IF EXISTS (SELECT 1 FROM inserted WHERE ...) BEGIN RAISERROR(...); ROLLBACK TRANSACTION; END; END;',
+    ],
+    testCalls: [
+      "INSERT INTO SinhVien(MaSV, HoTen, GioiTinh, HocBong, MaLop) VALUES ('SV888', N'Lỗi âm', N'Nam', -100, 'CNTT01');",
+      "INSERT INTO SinhVien(MaSV, HoTen, GioiTinh, HocBong, MaLop) VALUES ('SV889', N'Hợp lệ', N'Nam', 500000, 'CNTT01');",
+    ],
+    validationQuery: "SELECT MaSV, HocBong FROM SinhVien WHERE MaSV IN ('SV888', 'SV889') ORDER BY MaSV;",
+    checkOrder: true,
+    requireExactColumnNames: true,
+    hints: [
+      'Trong SQL Server, tên bảng đứng ngay sau từ khóa ON: CREATE TRIGGER trg_ChanHocBongAm ON SinhVien AFTER INSERT.',
+      'Dùng IF EXISTS (SELECT 1 FROM inserted WHERE HocBong < 0) và gọi thêm ROLLBACK TRANSACTION;.',
+    ],
+    solution:
+      "CREATE TRIGGER trg_ChanHocBongAm ON SinhVien\nAFTER INSERT\nAS\nBEGIN\n  IF EXISTS (SELECT 1 FROM inserted WHERE HocBong < 0)\n  BEGIN\n    RAISERROR(N'Học bổng không được âm!', 16, 1);\n    ROLLBACK TRANSACTION;\n  END;\nEND;",
+    explanation: 'Trong đề thi SQL Server, Trigger luôn viết ON TenBang AFTER ..., đọc dữ liệu qua bảng ảo inserted/deleted và hủy giao dịch bằng ROLLBACK TRANSACTION.',
+  },
 ];
