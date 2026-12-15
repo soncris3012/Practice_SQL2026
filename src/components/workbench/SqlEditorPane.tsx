@@ -12,7 +12,12 @@ import React, {
 } from 'react';
 import type { Database } from 'sql.js';
 import CodeMirror from '@uiw/react-codemirror';
-import { MSSQL, sql } from '@codemirror/lang-sql';
+import { MSSQL, SQLDialect, sql } from '@codemirror/lang-sql';
+
+const TSQL_MSSQL_DIALECT = SQLDialect.define({
+  ...MSSQL.spec,
+  identifierQuotes: '["',
+});
 import { EditorView, keymap } from '@codemirror/view';
 import { Prec } from '@codemirror/state';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
@@ -360,7 +365,7 @@ export const SqlEditorPane = forwardRef<SqlEditorHandle, SqlEditorPaneProps>(
     const extensions = useMemo(
       () => [
         sql({
-          dialect: MSSQL,
+          dialect: TSQL_MSSQL_DIALECT,
           schema: schemaDict,
           upperCaseKeywords: true,
         }),
