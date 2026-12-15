@@ -242,8 +242,8 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                                     {tbl.columns.map((col) => (
                                       <div
                                         key={col.name}
-                                        onClick={() => onInsertToken(col.name)}
-                                        title={`Chèn '${col.name}'${
+                                        onClick={() => onInsertToken(`[${col.name}]`)}
+                                        title={`Chèn [${col.name}]${
                                           col.fk ? ` (FK -> ${col.fk.table}.${col.fk.column})` : ''
                                         }`}
                                         className="flex items-center gap-1.5 px-2 py-1 hover:bg-[#EFEFF1] dark:hover:bg-[#1B1F27] cursor-pointer font-mono text-[11.5px]"

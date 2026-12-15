@@ -403,6 +403,18 @@ async function verifyProceduralFeatures(): Promise<void> {
     );
   }
 
+  // 7. Bracketed identifiers ([Table].[Col]) execute & lint cleanly
+  const bracketSql = 'SELECT TOP 10 [sv].[MaSV], [sv].[HoTen] FROM [SinhVien] [sv] WHERE [sv].[HocBong] > 0;';
+  const bracketExec = runTSqlOnDbInstance(reloaded, bracketSql, 'QL_SinhVien');
+  assert.equal(bracketExec.success, true, 'Expected bracketed identifier query to succeed');
+  const bracketDiags = analyzeTSqlSyntax(
+    bracketSql,
+    schemaAfterReload,
+    reloaded,
+    'QL_SinhVien'
+  ).filter((d) => d.severity === 'error');
+  assert.equal(bracketDiags.length, 0, 'Expected 0 diagnostics on bracketed identifiers');
+
   console.log(
     '[PASS] T-SQL Procedural Engine Suite: WHILE, CURSOR, @Table, Multi-TVF, Trigger+Persistence, TRY/CATCH, OUTPUT & GETDATE() passed.'
   );

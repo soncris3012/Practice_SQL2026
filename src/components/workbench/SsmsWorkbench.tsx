@@ -406,7 +406,7 @@ export const SsmsWorkbench: React.FC = () => {
   // Quick Preview Table: SELECT TOP 100 * FROM ...
   const handlePreviewTable = useCallback(
     async (tableName: string) => {
-      const previewSql = `SELECT TOP 100 * FROM ${tableName};`;
+      const previewSql = `SELECT TOP 100 * FROM [${tableName}];`;
       setSqlCode(previewSql);
       setActiveMode('sql');
       setIsExecuting(true);
