@@ -55,6 +55,7 @@ const EXERCISE_CATEGORIES: ExerciseCategory[] = [
   'DDL, DML, Chuẩn hóa & Giao dịch',
   'Đề nghiệp vụ (Blind-Schema)',
   'Thủ tục, Hàm & Trigger (T-SQL)',
+  'Sửa lỗi viết tay (Phòng thi)',
 ];
 
 export const LeftSidebar: React.FC<LeftSidebarProps> = ({
@@ -87,6 +88,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
     'DDL, DML, Chuẩn hóa & Giao dịch': true,
     'Đề nghiệp vụ (Blind-Schema)': true,
     'Thủ tục, Hàm & Trigger (T-SQL)': true,
+    'Sửa lỗi viết tay (Phòng thi)': true,
   });
   const [newQueryTitle, setNewQueryTitle] = useState('');
 

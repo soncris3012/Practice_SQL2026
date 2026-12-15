@@ -142,7 +142,8 @@ export type ExerciseCategory =
   | 'Subquery, CTE & Window'
   | 'DDL, DML, Chuẩn hóa & Giao dịch'
   | 'Đề nghiệp vụ (Blind-Schema)'
-  | 'Thủ tục, Hàm & Trigger (T-SQL)';
+  | 'Thủ tục, Hàm & Trigger (T-SQL)'
+  | 'Sửa lỗi viết tay (Phòng thi)';
 
 export interface Exercise {
   id: string;
@@ -158,6 +159,7 @@ export interface Exercise {
   exerciseKind?: ExerciseKind;
   description: string;
   businessPrompt?: string;
+  starterSql?: string;
   relatedTables: string[];
   requirements: string[];
   syntaxSummary: string[];
