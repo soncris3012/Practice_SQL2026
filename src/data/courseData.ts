@@ -2742,6 +2742,11 @@ export const courseChapters: Chapter[] = [
             "name": "Cú pháp khai báo Foreign Key ở mức bảng",
             "formula": "CONSTRAINT [Tên_FK] FOREIGN KEY (Cot_FK) REFERENCES Bang_Cha(Cot_PK) [ON DELETE CASCADE]",
             "explanation": "Nên đặt tên constraint rõ ràng để dễ dàng bật/tắt hoặc xóa bỏ khi cần."
+          },
+          {
+            "name": "Quy ước đặt tên Constraint chuẩn Production (SQL Server)",
+            "formula": "PK_<Bang> (Primary Key), FK_<BangCon>_<BangCha> (Foreign Key), UQ_<Bang>_<Cot> (Unique), CK_<Bang>_<Cot> (Check), DF_<Bang>_<Cot> (Default)",
+            "explanation": "Slide cơ bản thường viết tắt PRIMARY KEY / DEFAULT trực tiếp sau kiểu dữ liệu để dễ đọc; trong dự án thực tế SQL Server luôn đặt tên tường minh bằng CONSTRAINT để dễ ALTER/DROP và đọc thông báo lỗi."
           }
         ],
         "examples": [
@@ -2750,6 +2755,12 @@ export const courseChapters: Chapter[] = [
             "problem": "Tạo bảng KhachHang(MaKH, TenKH, Email, SoDT, NgayTao) với các ràng buộc chuẩn.",
             "solution": "CREATE TABLE KhachHang (\n  MaKH VARCHAR(10) PRIMARY KEY,\n  TenKH NVARCHAR(100) NOT NULL,\n  Email VARCHAR(100) UNIQUE NOT NULL,\n  SoDT VARCHAR(15) CHECK (LEN(SoDT) >= 10),\n  NgayTao DATE DEFAULT GETDATE()\n);",
             "explanation": "Đảm bảo Email không trùng lặp, Số điện thoại tối thiểu 10 ký tự, ngày tạo tự lấy ngày hiện tại."
+          },
+          {
+            "title": "Tạo bảng chuẩn Production với dbo, IDENTITY(1,1) và CONSTRAINT đặt tên tường minh",
+            "problem": "Tạo bảng dbo.LichDinhKy dùng IDENTITY(1,1), bit DEFAULT (1), time(0), date và đầy đủ CONSTRAINT PK_/FK_/UQ_/CK_/DF_.",
+            "solution": "CREATE TABLE dbo.LichDinhKy (\n  MaLich INT IDENTITY(1,1) CONSTRAINT PK_LichDinhKy PRIMARY KEY,\n  ThuTrongTuan TINYINT NOT NULL,\n  GioBatDau TIME(0) NOT NULL,\n  GioKetThuc TIME(0) NOT NULL,\n  HoatDong BIT NOT NULL CONSTRAINT DF_Lich_HD DEFAULT (1),\n  CONSTRAINT CK_Lich_Thu CHECK (ThuTrongTuan BETWEEN 1 AND 7),\n  CONSTRAINT CK_Lich_Gio CHECK (GioBatDau < GioKetThuc)\n);\nCREATE INDEX IX_Lich_HD ON dbo.LichDinhKy (HoatDong, ThuTrongTuan);",
+            "explanation": "Dạng viết chuẩn doanh nghiệp trong SQL Server: định danh rõ schema dbo, khóa tự tăng IDENTITY(1,1) đi kèm tên PK_, mọi DEFAULT/CHECK/UNIQUE/FK đều có tên CONSTRAINT riêng."
           }
         ],
         "realWorldApplications": [

@@ -27,6 +27,7 @@ import {
   tryExecuteProcedureCall,
   tryHandleProceduralDDL,
 } from './tsqlProcedural';
+import { tryHandleAlterTable } from './tsqlAlterTable';
 
 let SQL: SqlJsStatic | null = null;
 let activeDb: Database | null = null;
@@ -256,6 +257,25 @@ export function runTSqlOnDbInstance(
           hasError = true;
           break;
         }
+        continue;
+      }
+
+      // 3. ALTER TABLE nâng cao: ADD CONSTRAINT UNIQUE/PK/FK/DEFAULT FOR, ALTER COLUMN
+      const altRes = tryHandleAlterTable(db, sqlWithVars);
+      if (altRes.handled) {
+        if (altRes.error) {
+          hasError = true;
+          messages.push({
+            type: 'error',
+            text: altRes.error.replace(
+              /^(Msg \d+, Level \d+, State \d+)\n/,
+              `$1, Line ${stmtChunk.startLine}\n`
+            ),
+          });
+          break;
+        }
+        hasMutatedSchemaOrData = true;
+        messages.push({ type: 'info', text: altRes.message || 'Commands completed successfully.' });
         continue;
       }
 
