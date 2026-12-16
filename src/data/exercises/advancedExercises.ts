@@ -1120,4 +1120,90 @@ export const advancedPracticeExercises: Exercise[] = [
       "CREATE TRIGGER trg_ChanHocBongAm ON SinhVien\nAFTER INSERT\nAS\nBEGIN\n  IF EXISTS (SELECT 1 FROM inserted WHERE HocBong < 0)\n  BEGIN\n    RAISERROR(N'Học bổng không được âm!', 16, 1);\n    ROLLBACK TRANSACTION;\n  END;\nEND;",
     explanation: 'Trong đề thi SQL Server, Trigger luôn viết ON TenBang AFTER ..., đọc dữ liệu qua bảng ảo inserted/deleted và hủy giao dịch bằng ROLLBACK TRANSACTION.',
   },
+  {
+    id: 'EX-91',
+    chapterId: 'chuong-9',
+    chapterLabel: 'Ch.9 (DDL Production)',
+    category: 'DDL, DML, Chuẩn hóa & Giao dịch',
+    title: 'Tạo bảng chuẩn Production với IDENTITY(1,1) và CONSTRAINT đặt tên tường minh',
+    level: 'Trung bình',
+    topic: 'Named Constraints (PK_, FK_, UQ_, CK_, DF_)',
+    database: 'QL_SinhVien',
+    gradingMode: 'ddl_table',
+    exerciseKind: 'ddl',
+    description:
+      'Tạo bảng dbo.LichHocBoSung mô phỏng chuẩn dự án SQL Server: MaLich INT IDENTITY(1,1) CONSTRAINT PK_LichHocBoSung PRIMARY KEY, MaSV VARCHAR(10) NOT NULL, ThuTrongTuan TINYINT NOT NULL, TuGio TIME(0) NOT NULL, DenGio TIME(0) NOT NULL, HoanThanh BIT NOT NULL CONSTRAINT DF_LichHoc_HoanThanh DEFAULT (0), cùng các ràng buộc đặt tên FK_LichHoc_SinhVien, UQ_LichHoc_Ca(MaSV, ThuTrongTuan, TuGio), CK_LichHoc_Thu (BETWEEN 2 AND 8), CK_LichHoc_Gio (TuGio < DenGio).',
+    businessPrompt:
+      'Viết câu lệnh CREATE TABLE dbo.LichHocBoSung với đầy đủ tên CONSTRAINT chuẩn (PK_, DF_, FK_, UQ_, CK_) như trong script triển khai thực tế của SQL Server.',
+    relatedTables: ['SinhVien'],
+    requirements: [
+      'Khóa chính tự tăng: MaLich INT IDENTITY(1,1) CONSTRAINT PK_LichHocBoSung PRIMARY KEY',
+      'Cột BIT mặc định 0: HoanThanh BIT NOT NULL CONSTRAINT DF_LichHoc_HoanThanh DEFAULT (0)',
+      'Khóa ngoại CONSTRAINT FK_LichHoc_SinhVien FOREIGN KEY (MaSV) REFERENCES dbo.SinhVien(MaSV)',
+      'Ràng buộc duy nhất CONSTRAINT UQ_LichHoc_Ca UNIQUE (MaSV, ThuTrongTuan, TuGio)',
+      'Hai ràng buộc CHECK: ThuTrongTuan BETWEEN 2 AND 8 và TuGio < DenGio',
+    ],
+    syntaxSummary: [
+      'Col INT IDENTITY(1,1) CONSTRAINT PK_Ten PRIMARY KEY,',
+      'Flag BIT NOT NULL CONSTRAINT DF_Ten DEFAULT (0),',
+      'CONSTRAINT FK_Ten FOREIGN KEY (Col) REFERENCES dbo.BangCha(Col),',
+      'CONSTRAINT UQ_Ten UNIQUE (Col1, Col2),',
+      'CONSTRAINT CK_Ten CHECK (DieuKien)',
+    ],
+    validationQuery:
+      "INSERT INTO dbo.LichHocBoSung(MaSV, ThuTrongTuan, TuGio, DenGio) VALUES ('SV001', 2, '07:30:00', '09:30:00'); SELECT MaLich, MaSV, ThuTrongTuan, TuGio, DenGio, HoanThanh FROM dbo.LichHocBoSung;",
+    checkOrder: true,
+    requireExactColumnNames: true,
+    hints: [
+      'Đặt CONSTRAINT PK_LichHocBoSung PRIMARY KEY ngay sau INT IDENTITY(1,1), và CONSTRAINT DF_LichHoc_HoanThanh DEFAULT (0) ngay sau BIT NOT NULL.',
+      'Các ràng buộc mức bảng FK_, UQ_, CK_ đặt ở cuối danh sách cột trong CREATE TABLE.',
+    ],
+    solution:
+      "CREATE TABLE dbo.LichHocBoSung (\n  MaLich       INT IDENTITY(1,1) CONSTRAINT PK_LichHocBoSung PRIMARY KEY,\n  MaSV         VARCHAR(10) NOT NULL,\n  ThuTrongTuan TINYINT NOT NULL,\n  TuGio        TIME(0) NOT NULL,\n  DenGio       TIME(0) NOT NULL,\n  HoanThanh    BIT NOT NULL CONSTRAINT DF_LichHoc_HoanThanh DEFAULT (0),\n  CONSTRAINT FK_LichHoc_SinhVien FOREIGN KEY (MaSV) REFERENCES dbo.SinhVien(MaSV),\n  CONSTRAINT UQ_LichHoc_Ca UNIQUE (MaSV, ThuTrongTuan, TuGio),\n  CONSTRAINT CK_LichHoc_Thu CHECK (ThuTrongTuan BETWEEN 2 AND 8),\n  CONSTRAINT CK_LichHoc_Gio CHECK (TuGio < DenGio)\n);",
+    explanation:
+      'Trong script SQL Server thực tế, mọi ràng buộc đều được đặt tên theo tiền tố PK_, FK_, UQ_, CK_, DF_ để dễ bảo trì, ALTER/DROP và xác định chính xác ràng buộc bị vi phạm khi phát sinh lỗi.',
+  },
+  {
+    id: 'EX-92',
+    chapterId: 'chuong-9',
+    chapterLabel: 'Ch.9 (ALTER CONSTRAINT)',
+    category: 'DDL, DML, Chuẩn hóa & Giao dịch',
+    title: 'ALTER TABLE ADD CONSTRAINT, ALTER COLUMN và tạo INDEX',
+    level: 'Trung bình',
+    topic: 'ALTER TABLE ADD CONSTRAINT & ALTER COLUMN',
+    database: 'QL_SinhVien',
+    gradingMode: 'ddl_table',
+    exerciseKind: 'ddl',
+    description:
+      'Thực hiện chuỗi lệnh chuẩn hóa bảng SinhVien sau khi đã tạo: (1) Thêm cột MaThe NVARCHAR(20) NULL; (2) Cập nhật MaThe = MaSV; (3) Đổi cột MaThe sang NOT NULL bằng ALTER COLUMN; (4) Thêm CONSTRAINT UQ_SinhVien_MaThe UNIQUE (MaThe) và CONSTRAINT CK_SinhVien_HocBong CHECK (HocBong >= 0); (5) Tạo NONCLUSTERED INDEX IX_SinhVien_Lop ON SinhVien (MaLop).',
+    businessPrompt:
+      'Mở rộng bảng SinhVien đang có dữ liệu bằng ALTER TABLE ADD, UPDATE, ALTER COLUMN NOT NULL, ALTER TABLE ADD CONSTRAINT và CREATE NONCLUSTERED INDEX.',
+    relatedTables: ['SinhVien'],
+    requirements: [
+      'ALTER TABLE SinhVien ADD MaThe NVARCHAR(20) NULL;',
+      'UPDATE SinhVien SET MaThe = MaSV;',
+      'ALTER TABLE SinhVien ALTER COLUMN MaThe NVARCHAR(20) NOT NULL;',
+      'ALTER TABLE SinhVien ADD CONSTRAINT UQ_SinhVien_MaThe UNIQUE (MaThe);',
+      'ALTER TABLE SinhVien ADD CONSTRAINT CK_SinhVien_HocBong CHECK (HocBong >= 0);',
+      'CREATE NONCLUSTERED INDEX IX_SinhVien_Lop ON SinhVien (MaLop);',
+    ],
+    syntaxSummary: [
+      'ALTER TABLE Bang ADD Cot Kieu NULL;',
+      'ALTER TABLE Bang ALTER COLUMN Cot Kieu NOT NULL;',
+      'ALTER TABLE Bang ADD CONSTRAINT Ten_UQ UNIQUE (Cot);',
+      'CREATE NONCLUSTERED INDEX IX_Ten ON Bang (Cot);',
+    ],
+    validationQuery:
+      'SELECT TOP 3 MaSV, MaThe FROM SinhVien ORDER BY MaSV ASC;',
+    checkOrder: true,
+    requireExactColumnNames: true,
+    hints: [
+      'Vì bảng SinhVien đã có dữ liệu nên phải thêm cột ở trạng thái NULL, gán giá trị xong mới ALTER COLUMN ... NOT NULL.',
+      'Dùng ALTER TABLE SinhVien ADD CONSTRAINT ... cho từng ràng buộc UNIQUE và CHECK.',
+    ],
+    solution:
+      "ALTER TABLE SinhVien ADD MaThe NVARCHAR(20) NULL;\nUPDATE SinhVien SET MaThe = MaSV;\nALTER TABLE SinhVien ALTER COLUMN MaThe NVARCHAR(20) NOT NULL;\nALTER TABLE SinhVien ADD CONSTRAINT UQ_SinhVien_MaThe UNIQUE (MaThe);\nALTER TABLE SinhVien ADD CONSTRAINT CK_SinhVien_HocBong CHECK (HocBong >= 0);\nCREATE NONCLUSTERED INDEX IX_SinhVien_Lop ON SinhVien (MaLop);",
+    explanation:
+      'Đây là quy trình chuẩn khi thêm cột bắt buộc NOT NULL vào bảng đã có sẵn dữ liệu trong SQL Server, kết hợp bổ sung ràng buộc có tên và chỉ mục.',
+  },
 ];

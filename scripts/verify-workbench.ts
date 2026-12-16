@@ -400,7 +400,41 @@ async function verifyProceduralFeatures(): Promise<void> {
   assert.equal(outRes.success, true, 'Expected OUTPUT param & DEFAULT GETDATE() to succeed');
   assert.deepEqual(outRes.results[0]?.values, [[5, 1]]);
 
-  // 6. Live Diagnostics 0 false positives on WHILE / CURSOR / @Table / TRY...CATCH / Multi-TVF / Complex Trigger
+  // 6. Production DDL: IDENTITY + named constraints, ALTER TABLE ADD CONSTRAINT / ALTER COLUMN, INDEX INCLUDE, sp_rename
+  const prodDdlRes = runTSqlOnDbInstance(
+    reloaded,
+    `
+      CREATE TABLE dbo.LichDinhKy_Test (
+        MaLich INT IDENTITY(1,1) CONSTRAINT PK_LichTest PRIMARY KEY,
+        MaSV VARCHAR(10) NOT NULL,
+        ThuTrongTuan TINYINT NOT NULL,
+        HoatDong BIT NOT NULL CONSTRAINT DF_LichTest_HD DEFAULT (1),
+        CONSTRAINT FK_LichTest_SV FOREIGN KEY (MaSV) REFERENCES dbo.SinhVien(MaSV),
+        CONSTRAINT UQ_LichTest_Ca UNIQUE (MaSV, ThuTrongTuan),
+        CONSTRAINT CK_LichTest_Thu CHECK (ThuTrongTuan BETWEEN 1 AND 7)
+      );
+      INSERT INTO dbo.LichDinhKy_Test(MaSV, ThuTrongTuan) VALUES ('SV001', 2);
+      ALTER TABLE dbo.LichDinhKy_Test ADD GhiChu NVARCHAR(50) NULL;
+      UPDATE dbo.LichDinhKy_Test SET GhiChu = N'Ok';
+      ALTER TABLE dbo.LichDinhKy_Test ALTER COLUMN GhiChu NVARCHAR(50) NOT NULL;
+      ALTER TABLE dbo.LichDinhKy_Test ADD CONSTRAINT UQ_LichTest_GhiChu UNIQUE (GhiChu);
+      CREATE NONCLUSTERED INDEX IX_LichTest_HD ON dbo.LichDinhKy_Test (HoatDong) INCLUDE (ThuTrongTuan);
+      EXEC sp_rename 'dbo.LichDinhKy_Test.GhiChu', 'MoTa', 'COLUMN';
+      SELECT MaLich, MaSV, ThuTrongTuan, HoatDong, MoTa FROM dbo.LichDinhKy_Test;
+    `,
+    'QL_SinhVien'
+  );
+  assert.equal(prodDdlRes.success, true, `Expected production DDL & ALTER TABLE to succeed: ${prodDdlRes.messages.map((m) => m.text).join(' | ')}`);
+  assert.deepEqual(prodDdlRes.results[0]?.values, [[1, 'SV001', 2, 1, 'Ok']]);
+
+  const badCheckRes = runTSqlOnDbInstance(
+    reloaded,
+    "INSERT INTO dbo.LichDinhKy_Test(MaSV, ThuTrongTuan, MoTa) VALUES ('SV002', 9, N'Fail');",
+    'QL_SinhVien'
+  );
+  assert.equal(badCheckRes.success, false, 'Expected CK_LichTest_Thu to reject ThuTrongTuan = 9');
+
+  // 7. Live Diagnostics 0 false positives on WHILE / CURSOR / @Table / TRY...CATCH / Multi-TVF / Complex Trigger
   const diagScripts = [
     "DECLARE @i INT = 0;\nWHILE @i < 5\nBEGIN\n  SET @i += 1;\nEND;\nSELECT @i;",
     "DECLARE @ma VARCHAR(10);\nDECLARE c CURSOR FOR SELECT MaSV FROM SinhVien;\nOPEN c;\nFETCH NEXT FROM c INTO @ma;\nWHILE @@FETCH_STATUS = 0\nBEGIN\n  FETCH NEXT FROM c INTO @ma;\nEND;\nCLOSE c;\nDEALLOCATE c;",

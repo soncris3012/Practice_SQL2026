@@ -6,6 +6,7 @@ import {
   preprocessTSqlStatement,
   tokenizeTSql,
 } from './tsqlAdapter';
+import { tryHandleAlterTable, trySpRename } from './tsqlAlterTable';
 
 /* ==========================================================================
  * T-SQL Procedural Sandbox
@@ -1056,6 +1057,16 @@ function execOne(ctx: Ctx, s: string, line: number): void {
 }
 
 function runRendered(ctx: Ctx, rendered: string, line: number): void {
+  const alt = tryHandleAlterTable(ctx.db, rendered);
+  if (alt.handled) {
+    if (alt.error) {
+      const m = alt.error.match(/^Msg (\d+), Level (\d+), State (\d+)\n([\s\S]*)$/);
+      throw new TsqlError(m ? m[4] : alt.error, m ? Number(m[1]) : 50000, m ? Number(m[2]) : 16, m ? Number(m[3]) : 1, undefined, line);
+    }
+    ctx.out.hasMutated = true;
+    if (!ctx.nocount) ctx.out.messages.push({ type: 'info', text: alt.message || 'Commands completed successfully.' });
+    return;
+  }
   const withFns = rewriteRegisteredFunctionCalls(ctx.db, rendered);
   const withMut = rewriteTsqlMutations(withFns);
   let pre;
@@ -1699,6 +1710,24 @@ function execExec(ctx: Ctx, toks: Tk[]): void {
       if (b.param) dyn.set(b.param, toSqlLiteral(evalScalar(ctx, b.valueToks)));
     }
     runDynamicSql(ctx, stmtText, dyn);
+    return;
+  }
+
+  if (lname === 'sp_rename') {
+    const vals = bindings.map((b) => {
+      const v = evalScalar(ctx, b.valueToks);
+      return v === null || v === undefined ? '' : String(v);
+    });
+    if (vals.length < 2 || !vals[0] || !vals[1]) {
+      throw new TsqlError("Procedure 'sp_rename' cần 2 tham số: @objname, @newname.", 201, 16, 4, undefined, line);
+    }
+    const r = trySpRename(ctx.db, vals[0], vals[1], vals[2]);
+    if (r.error) {
+      const m = r.error.match(/^Msg (\d+), Level (\d+), State (\d+)\n([\s\S]*)$/);
+      throw new TsqlError(m ? m[4] : r.error, m ? Number(m[1]) : 50000, m ? Number(m[2]) : 16, m ? Number(m[3]) : 1, undefined, line);
+    }
+    ctx.out.hasMutated = true;
+    if (r.message) ctx.out.messages.push({ type: 'info', text: r.message });
     return;
   }
 

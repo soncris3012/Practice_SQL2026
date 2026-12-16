@@ -854,15 +854,15 @@ export function preprocessTSqlStatement(
   // DDL column normalizations (CREATE TABLE / ALTER TABLE)
   if (/^\s*(CREATE|ALTER)\s+TABLE\b/i.test(sqlStr)) {
     sqlStr = sqlStr
-      // INT IDENTITY(1,1) PRIMARY KEY -> INTEGER PRIMARY KEY AUTOINCREMENT
+      // INT IDENTITY(1,1) [CONSTRAINT PK_x] PRIMARY KEY -> INTEGER [CONSTRAINT PK_x] PRIMARY KEY AUTOINCREMENT
       .replace(
-        /\b(?:INT|INTEGER|BIGINT|SMALLINT)\s+IDENTITY\s*(?:\(\s*\d+\s*,\s*\d+\s*\))?\s+PRIMARY\s+KEY\b/gi,
-        'INTEGER PRIMARY KEY AUTOINCREMENT'
+        /\b(?:INT|INTEGER|BIGINT|SMALLINT|TINYINT)\s+IDENTITY\s*(?:\(\s*\d+\s*,\s*\d+\s*\))?\s+((?:CONSTRAINT\s+[A-Za-z0-9_"\[\]]+\s+)?)PRIMARY\s+KEY\b/gi,
+        'INTEGER $1PRIMARY KEY AUTOINCREMENT'
       )
-      // INT PRIMARY KEY IDENTITY(1,1) -> INTEGER PRIMARY KEY AUTOINCREMENT
+      // INT [CONSTRAINT PK_x] PRIMARY KEY IDENTITY(1,1) -> INTEGER [CONSTRAINT PK_x] PRIMARY KEY AUTOINCREMENT
       .replace(
-        /\b(?:INT|INTEGER|BIGINT|SMALLINT)\s+PRIMARY\s+KEY\s+IDENTITY\s*(?:\(\s*\d+\s*,\s*\d+\s*\))?\b/gi,
-        'INTEGER PRIMARY KEY AUTOINCREMENT'
+        /\b(?:INT|INTEGER|BIGINT|SMALLINT|TINYINT)\s+((?:CONSTRAINT\s+[A-Za-z0-9_"\[\]]+\s+)?)PRIMARY\s+KEY\s+IDENTITY\s*(?:\(\s*\d+\s*,\s*\d+\s*\))?/gi,
+        'INTEGER $1PRIMARY KEY AUTOINCREMENT'
       )
       // Remaining standalone IDENTITY(1,1)
       .replace(/\bIDENTITY\s*(?:\(\s*\d+\s*,\s*\d+\s*\))?/gi, 'AUTOINCREMENT')
@@ -880,6 +880,15 @@ export function preprocessTSqlStatement(
       // DEFAULT (GETDATE()) / DEFAULT GETDATE()
       .replace(/\bDEFAULT\s*\(\s*GETDATE\s*\(\s*\)\s*\)/gi, 'DEFAULT CURRENT_TIMESTAMP')
       .replace(/\bDEFAULT\s+GETDATE\s*\(\s*\)/gi, 'DEFAULT CURRENT_TIMESTAMP');
+  }
+
+  // CREATE [UNIQUE] [CLUSTERED | NONCLUSTERED] INDEX ... [INCLUDE (...)] [WITH (...)] [ON [PRIMARY]]
+  if (/^\s*CREATE\s+(UNIQUE\s+)?((NON)?CLUSTERED\s+)?INDEX\b/i.test(sqlStr)) {
+    sqlStr = sqlStr
+      .replace(/\b(?:NON)?CLUSTERED\s+/i, '')
+      .replace(/\s+INCLUDE\s*\([^)]*\)/i, '')
+      .replace(/\s+WITH\s*\([^)]*\)/i, '')
+      .replace(/\s+ON\s+["\[]?PRIMARY["\]]?\s*;?\s*$/i, '');
   }
 
   // ALTER TABLE X ADD Col Type (strip unnecessary CONSTRAINT? No, SQLite supports ADD COLUMN)
